@@ -31,7 +31,7 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS memberships (
     orchestra_id TEXT NOT NULL REFERENCES orchestras(id) ON DELETE CASCADE,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    role TEXT NOT NULL DEFAULT 'membro', -- 'admin' | 'membro'
+    role TEXT NOT NULL DEFAULT 'musician', -- 'owner' | 'admin' | 'librarian' | 'musician' (lib/roles.ts)
     joined_at TIMESTAMPTZ DEFAULT now(),
     PRIMARY KEY (orchestra_id, user_id)
   );
@@ -40,8 +40,8 @@ const SCHEMA = `
     orchestra_id TEXT NOT NULL REFERENCES orchestras(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     composer TEXT,
-    category TEXT NOT NULL DEFAULT 'louvor', -- 'louvor' | 'orquestra'
-    instrument TEXT,                         -- chave de INSTRUMENTS (ex.: 'violino')
+    category TEXT NOT NULL DEFAULT 'worship', -- 'worship' | 'orchestra'
+    instrument TEXT,                         -- chave de INSTRUMENTS (ex.: 'violin')
     tags TEXT,
     source_type TEXT NOT NULL,               -- 'pdf' | 'site' | 'drive'
     source_url TEXT,
@@ -61,9 +61,104 @@ const SCHEMA = `
   );
 `;
 
+// Migrações únicas de dados. Cada uma roda uma vez (registrada em schema_migrations), dentro de uma transação.
+const INSTRUMENT_KEYS_SQL = `(VALUES
+      ('grade','full-score'),
+      ('cifra','chords'),
+      ('flautim','piccolo'),
+      ('flauta','flute'),
+      ('corne-ingles','english-horn'),
+      ('clarone','bass-clarinet'),
+      ('clarinete','clarinet'),
+      ('fagote','bassoon'),
+      ('sax-soprano','soprano-sax'),
+      ('sax-alto','alto-sax'),
+      ('sax-tenor','tenor-sax'),
+      ('sax-baritono','baritone-sax'),
+      ('trombone-baixo','bass-trombone'),
+      ('trompa','french-horn'),
+      ('trompete','trumpet'),
+      ('bombardino','euphonium'),
+      ('timpano','timpani'),
+      ('bateria','drums'),
+      ('pratos','cymbals'),
+      ('percussao','percussion'),
+      ('baixo','bass-guitar'),
+      ('violino','violin'),
+      ('violoncelo','cello'),
+      ('contrabaixo','double-bass'),
+      ('violao','acoustic-guitar'),
+      ('guitarra','electric-guitar'),
+      ('orgao','organ'),
+      ('teclado','keyboard'),
+      ('voz','vocals')
+    ) AS k(old_key, new_key)`;
+
+const MIGRATIONS: { id: string; run: (q: (t: string) => Promise<unknown>, hasColumn: (t: string, c: string) => Promise<boolean>) => Promise<void> }[] = [
+  {
+    // Valores em português -> inglês (papéis, categorias e chaves de instrumento).
+    id: "001_english_values",
+    run: async (q, hasColumn) => {
+      await q("ALTER TABLE memberships ALTER COLUMN role SET DEFAULT 'member'");
+      await q("UPDATE memberships SET role = 'member' WHERE role = 'membro'");
+      await q("ALTER TABLE scores ALTER COLUMN category SET DEFAULT 'worship'");
+      await q("UPDATE scores SET category = CASE category WHEN 'louvor' THEN 'worship' WHEN 'orquestra' THEN 'orchestra' ELSE category END WHERE category IN ('louvor','orquestra')");
+      if (await hasColumn("sources", "category")) {
+        await q("ALTER TABLE sources ALTER COLUMN category SET DEFAULT 'worship'");
+        await q("UPDATE sources SET category = CASE category WHEN 'louvor' THEN 'worship' WHEN 'orquestra' THEN 'orchestra' ELSE category END WHERE category IN ('louvor','orquestra')");
+      }
+      // users.instrument = "chave" ou "chave:parte"
+      await q(`UPDATE users u SET instrument = k.new_key || substring(u.instrument from position(':' in u.instrument || ':'))
+               FROM ${INSTRUMENT_KEYS_SQL} WHERE split_part(u.instrument, ':', 1) = k.old_key`);
+      if (await hasColumn("scores", "instrument_key"))
+        await q(`UPDATE scores s SET instrument_key = k.new_key FROM ${INSTRUMENT_KEYS_SQL} WHERE s.instrument_key = k.old_key`);
+      await q(`UPDATE scores s SET instrument = k.new_key FROM ${INSTRUMENT_KEYS_SQL} WHERE s.instrument = k.old_key`);
+    },
+  },
+  {
+    // admin|member -> owner|admin|librarian|musician. The creator becomes owner.
+    id: "002_roles",
+    run: async (q) => {
+      await q("ALTER TABLE memberships ALTER COLUMN role SET DEFAULT 'musician'");
+      await q("UPDATE memberships SET role = 'musician' WHERE role IN ('member', 'membro')");
+      await q(`UPDATE memberships m SET role = 'owner' FROM orchestras o
+               WHERE o.id = m.orchestra_id AND o.created_by = m.user_id`);
+    },
+  },
+];
+
+async function runMigrations() {
+  await pool.query("CREATE TABLE IF NOT EXISTS schema_migrations (id TEXT PRIMARY KEY, applied_at TIMESTAMPTZ DEFAULT now())");
+  const done = new Set((await pool.query<{ id: string }>("SELECT id FROM schema_migrations")).rows.map((r) => r.id));
+  for (const m of MIGRATIONS) {
+    if (done.has(m.id)) continue;
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      // evita rodar duas vezes com vários servidores subindo juntos
+      await c.query("SELECT pg_advisory_xact_lock(hashtext('schema_migrations'))");
+      const again = await c.query("SELECT 1 FROM schema_migrations WHERE id = $1", [m.id]);
+      if (!again.rowCount) {
+        const q = (t: string) => c.query(t);
+        const hasColumn = async (t: string, col: string) =>
+          !!(await c.query("SELECT 1 FROM information_schema.columns WHERE table_name = $1 AND column_name = $2", [t, col])).rowCount;
+        await m.run(q, hasColumn);
+        await c.query("INSERT INTO schema_migrations (id) VALUES ($1)", [m.id]);
+      }
+      await c.query("COMMIT");
+    } catch (e) {
+      await c.query("ROLLBACK");
+      throw e;
+    } finally {
+      c.release();
+    }
+  }
+}
+
 export function ensureSchema() {
   return (g.__schema ??= pool
     .query(SCHEMA)
+    .then(runMigrations)
     .then(() => undefined)
     .catch((e) => {
       g.__schema = undefined;

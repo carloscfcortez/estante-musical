@@ -49,6 +49,6 @@ export async function claimInvites(userId: string) {
        WHERE u.id = $1 AND i.email = lower(u.email) RETURNING i.orchestra_id
      )
      INSERT INTO memberships (orchestra_id, user_id, role)
-     SELECT orchestra_id, $1, 'membro' FROM c ON CONFLICT DO NOTHING`,
+     SELECT orchestra_id, $1, 'musician' FROM c ON CONFLICT DO NOTHING`,
     [userId]);
 }

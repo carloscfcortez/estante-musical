@@ -6,6 +6,9 @@ import Login from "@/components/Login";
 import { errorMessage } from "@/lib/api";
 import { useCreateOrchestra, useJoinOrchestra, useMe, useOrchestras } from "@/lib/queries";
 import { Button, C, Card, Input, s } from "@/lib/ui";
+import { ROLE_COLORS } from "@/lib/roles";
+import { useTranslate } from "@tolgee/react";
+import { roleLabel } from "@/i18n/labels";
 
 export default function Home() {
   const { token, ready } = useAuth();
@@ -15,6 +18,7 @@ export default function Home() {
 }
 
 function Dashboard() {
+  const { t } = useTranslate();
   const { data: me } = useMe();
   const { data: list, isLoading, refetch, isRefetching } = useOrchestras();
   const create = useCreateOrchestra();
@@ -25,44 +29,44 @@ function Dashboard() {
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
-      <Stack.Screen options={{ headerRight: () => <Link href="/perfil" style={{ color: C.primary, fontWeight: "600" }}>Perfil</Link> }} />
+      <Stack.Screen options={{ headerRight: () => <Link href="/profile" style={{ color: C.primary, fontWeight: "600" }}>{t("common.profile")}</Link> }} />
       {me && !me.instrument && (
-        <Pressable onPress={() => router.push("/perfil")} style={[s.card, { backgroundColor: "#eef2ff", borderColor: "#c7d2fe" }]}>
-          <Text style={{ color: "#3730a3" }}>🎻 Informe seu instrumento para ver primeiro as partituras dele. Toque aqui.</Text>
+        <Pressable onPress={() => router.push("/profile")} style={[s.card, { backgroundColor: "#eef2ff", borderColor: "#c7d2fe" }]}>
+          <Text style={{ color: "#3730a3" }}>{t("dashboard.setInstrumentApp")}</Text>
         </Pressable>
       )}
-      <Text style={s.h2}>Minhas orquestras</Text>
+      <Text style={s.h2}>{t("dashboard.myOrchestras")}</Text>
       {isLoading ? <ActivityIndicator /> : list?.length ? list.map((o) => (
-        <Pressable key={o.id} onPress={() => router.push({ pathname: "/o/[id]", params: { id: o.id, name: o.name } })}>
+        <Pressable key={o.id} onPress={() => router.push({ pathname: "/orchestras/[id]", params: { id: o.id, name: o.name } })}>
           <Card>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Text style={s.h2}>{o.name}</Text>
-              {o.role === "admin" && <Text style={[s.badge, { backgroundColor: "#e0e7ff", color: C.primary }]}>admin</Text>}
+              {o.role !== "musician" && <Text style={[s.badge, { backgroundColor: ROLE_COLORS[o.role]?.bg, color: ROLE_COLORS[o.role]?.fg }]}>{roleLabel(t, o.role)}</Text>}
             </View>
             {o.description ? <Text style={s.muted}>{o.description}</Text> : null}
-            <Text style={s.muted}>{o.members} membros · {o.scores} partituras</Text>
+            <Text style={s.muted}>{t("dashboard.counts", { members: o.members, scores: o.scores })}</Text>
           </Card>
         </Pressable>
-      )) : <Text style={s.muted}>Você ainda não participa de nenhuma orquestra.</Text>}
-      {isRefetching ? null : <Text onPress={() => refetch()} style={[s.muted, { textAlign: "center" }]}>Atualizar</Text>}
+      )) : <Text style={s.muted}>{t("dashboard.empty")}</Text>}
+      {isRefetching ? null : <Text onPress={() => refetch()} style={[s.muted, { textAlign: "center" }]}>{t("common.refresh")}</Text>}
 
       {err && <Text style={s.error}>{err}</Text>}
       <Card>
-        <Text style={s.h2}>Entrar em uma orquestra</Text>
-        <Input placeholder="Código de convite" autoCapitalize="characters" maxLength={6} value={code} onChangeText={setCode} />
-        <Button title="Entrar" disabled={join.isPending || !code} onPress={async () => {
+        <Text style={s.h2}>{t("dashboard.joinTitle")}</Text>
+        <Input placeholder={t("dashboard.inviteCodePlaceholder")} autoCapitalize="characters" maxLength={6} value={code} onChangeText={setCode} />
+        <Button title={t("common.join")} disabled={join.isPending || !code} onPress={async () => {
           setErr(null);
-          try { const r = await join.mutateAsync(code); router.push({ pathname: "/o/[id]", params: { id: r.id } }); }
-          catch (e) { setErr(await errorMessage(e)); }
+          try { const r = await join.mutateAsync(code); router.push({ pathname: "/orchestras/[id]", params: { id: r.id } }); }
+          catch (e) { setErr(await errorMessage(e, t)); }
         }} />
       </Card>
       <Card>
-        <Text style={s.h2}>Cadastrar orquestra</Text>
-        <Input placeholder="Nome da orquestra" value={name} onChangeText={setName} />
-        <Button title="Criar" disabled={create.isPending || !name.trim()} onPress={async () => {
+        <Text style={s.h2}>{t("dashboard.createTitle")}</Text>
+        <Input placeholder={t("dashboard.nameAppPlaceholder")} value={name} onChangeText={setName} />
+        <Button title={t("common.create")} disabled={create.isPending || !name.trim()} onPress={async () => {
           setErr(null);
-          try { const r = await create.mutateAsync({ name }); setName(""); router.push({ pathname: "/o/[id]", params: { id: r.id } }); }
-          catch (e) { setErr(await errorMessage(e)); }
+          try { const r = await create.mutateAsync({ name }); setName(""); router.push({ pathname: "/orchestras/[id]", params: { id: r.id } }); }
+          catch (e) { setErr(await errorMessage(e, t)); }
         }} />
       </Card>
     </ScrollView>

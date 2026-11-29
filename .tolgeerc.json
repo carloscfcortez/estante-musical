@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.tolgee.io/cli-schema.json",
+  "format": "JSON_ICU",
+  "push": {
+    "files": [
+      { "path": "i18n/pt-BR.json", "language": "pt-BR" },
+      { "path": "i18n/en.json", "language": "en" }
+    ]
+  },
+  "pull": {
+    "path": "./i18n",
+    "fileStructureTemplate": "{languageTag}.{extension}"
+  }
+}

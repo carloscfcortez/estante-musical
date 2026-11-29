@@ -29,7 +29,7 @@ if (googleEnabled) {
 }
 // Login com e-mail e senha (contas criadas em /cadastro).
 providers.push(CredentialsProvider({
-  id: "senha",
+  id: "password",
   name: "E-mail e senha",
   credentials: { email: { label: "E-mail", type: "email" }, password: { label: "Senha", type: "password" } },
   async authorize(c) {
@@ -87,12 +87,27 @@ export async function issueMobileToken(userId: string) {
 
 // Valida um id_token do Google vindo do app (expo-auth-session).
 export async function verifyGoogleIdToken(idToken: string) {
-  const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
-  if (!res.ok) return null;
+  const t0 = Date.now();
+  const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`, {
+    signal: AbortSignal.timeout(10_000),
+  }).catch((e) => {
+    console.warn(`[auth/mobile] não consegui falar com o Google em ${Date.now() - t0}ms:`, (e as Error).message);
+    return null;
+  });
+  if (!res) return null;
+  console.log(`[auth/mobile] Google tokeninfo ${res.status} em ${Date.now() - t0}ms`);
+  if (!res.ok) {
+    console.warn("[auth/mobile] id_token do Google inválido ou expirado:", res.status);
+    return null;
+  }
   const info = (await res.json()) as { aud: string; email?: string; email_verified?: string; name?: string; picture?: string };
   const allowed = [process.env.GOOGLE_CLIENT_ID, ...(process.env.GOOGLE_MOBILE_CLIENT_IDS ?? "").split(",")]
     .map((s) => s?.trim()).filter(Boolean);
-  if (!allowed.includes(info.aud) || !info.email || info.email_verified !== "true") return null;
+  if (!allowed.includes(info.aud)) {
+    console.warn(`[auth/mobile] client ID ${info.aud} não está em GOOGLE_CLIENT_ID / GOOGLE_MOBILE_CLIENT_IDS`);
+    return null;
+  }
+  if (!info.email || info.email_verified !== "true") return null;
   return info;
 }
 

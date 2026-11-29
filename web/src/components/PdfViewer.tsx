@@ -1,16 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useTranslate } from "@tolgee/react";
 import { http } from "@/lib/http";
 
 type PDFDoc = { numPages: number; getPage: (n: number) => Promise<any>; destroy: () => Promise<void> };
 
 // Visualizador de PDF (pdf.js): rolagem contínua, zoom e tela cheia. Funciona no celular.
 export default function PdfViewer({ scoreId }: { scoreId: string }) {
+  const { t } = useTranslate();
   const wrap = useRef<HTMLDivElement>(null);
   const pagesRef = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<PDFDoc | null>(null);
   const [zoom, setZoom] = useState(1);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState(false);
   const [width, setWidth] = useState(0);
 
   useEffect(() => {
@@ -20,12 +22,12 @@ export default function PdfViewer({ scoreId }: { scoreId: string }) {
       try {
         const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-        const data = await http.get(`partituras/${scoreId}/arquivo`).arrayBuffer();
+        const data = await http.get(`scores/${scoreId}/file`).arrayBuffer();
         loaded = (await pdfjs.getDocument({ data }).promise) as unknown as PDFDoc;
         if (!cancelled) setDoc(loaded);
       } catch (e) {
         console.error(e);
-        if (!cancelled) setErr("Não foi possível abrir o PDF.");
+        if (!cancelled) setErr(true);
       }
     })();
     return () => { cancelled = true; loaded?.destroy(); };
@@ -66,12 +68,12 @@ export default function PdfViewer({ scoreId }: { scoreId: string }) {
   return (
     <div ref={wrap} className="relative overflow-hidden rounded-xl bg-slate-200">
       <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-slate-800/90 px-3 py-2 text-sm text-white">
-        <span>{doc ? `${doc.numPages} página${doc.numPages > 1 ? "s" : ""}` : err ?? "Carregando…"}</span>
+        <span>{doc ? t("score.pages", { count: doc.numPages }) : err ? t("score.pdfError") : t("common.loading")}</span>
         <div className="flex items-center gap-1">
-          <button className="rounded px-2 py-1 hover:bg-white/10" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}>−</button>
+          <button className="rounded px-2 py-1 hover:bg-white/10" aria-label={t("score.zoomOut")} onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}>−</button>
           <span className="w-12 text-center">{Math.round(zoom * 100)}%</span>
-          <button className="rounded px-2 py-1 hover:bg-white/10" onClick={() => setZoom((z) => Math.min(3, z + 0.25))}>+</button>
-          <button className="ml-2 rounded px-2 py-1 hover:bg-white/10" onClick={() => wrap.current?.requestFullscreen?.()}>⛶</button>
+          <button className="rounded px-2 py-1 hover:bg-white/10" aria-label={t("score.zoomIn")} onClick={() => setZoom((z) => Math.min(3, z + 0.25))}>+</button>
+          <button className="ml-2 rounded px-2 py-1 hover:bg-white/10" aria-label={t("score.fullscreen")} onClick={() => wrap.current?.requestFullscreen?.()}>⛶</button>
         </div>
       </div>
       <div className="max-h-[calc(100vh-10rem)] overflow-auto p-2 [:fullscreen_&]:max-h-screen">

@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "Estante Musical",
-    "slug": "partituras",
+    "slug": "estante-musical",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.orquestra.partituras"
+      "bundleIdentifier": "com.connectblue.estantemusical"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.orquestra.partituras"
+      "package": "com.connectblue.estantemusical"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,6 +31,17 @@
     "scheme": "partituras",
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "fa3a059c-e11d-4846-ac5e-8e27f85df325"
+      }
+    },
+    "owner": "connectblue"
   }
 }

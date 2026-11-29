@@ -26,7 +26,7 @@ export type Work = {
 export type SearchParams = {
   orchestraId: string;
   q?: string;
-  /** users.instrument, ex.: "trompete" ou "violino:2" */
+  /** users.instrument, ex.: "trumpet" ou "violin:2" */
   userInstrument?: string | null;
   category?: string;
   /** source_type do app ('pdf'|'site'|'drive') */

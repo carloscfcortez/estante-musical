@@ -30,7 +30,7 @@ export async function addSource(sql: Sql, s: {
   const [r] = await sql<{ id: number }>(
     `INSERT INTO sources(orchestra_id, kind, name, location, category, created_by, auto_sync_hours, crawl_depth)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-    [s.orchestraId, s.kind, s.name, s.location, s.category ?? "louvor", s.createdBy ?? null,
+    [s.orchestraId, s.kind, s.name, s.location, s.category ?? "worship", s.createdBy ?? null,
      clampHours(s.autoSyncHours ?? 24), clampDepth(s.crawlDepth ?? 0)],
   );
   return r.id;
@@ -131,7 +131,7 @@ export async function deleteSource(sql: Sql, id: number): Promise<void> {
   await sql("DELETE FROM sources WHERE id = $1", [id]);
 }
 
-const REFERENCE_KEYS = new Set(["grade", "cifra", "voz"]);
+const REFERENCE_KEYS = new Set(["full-score", "chords", "vocals"]);
 
 async function pool<T>(items: T[], size: number, fn: (t: T) => Promise<void>) {
   let i = 0;

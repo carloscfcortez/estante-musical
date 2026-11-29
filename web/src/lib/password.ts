@@ -18,9 +18,10 @@ export async function verifyPassword(pw: string, stored: string | null | undefin
   return timingSafeEqual(got, expected);
 }
 
-export function passwordProblem(pw: unknown): string | null {
-  if (typeof pw !== "string" || pw.length < 8) return "A senha precisa ter pelo menos 8 caracteres.";
-  if (pw.length > 200) return "Senha muito longa.";
+/** Error code (see i18n "errors.*") or null when the password is acceptable. */
+export function passwordProblem(pw: unknown): "passwordTooShort" | "passwordTooLong" | null {
+  if (typeof pw !== "string" || pw.length < 8) return "passwordTooShort";
+  if (pw.length > 200) return "passwordTooLong";
   return null;
 }
 

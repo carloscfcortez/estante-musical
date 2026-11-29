@@ -1,6 +1,6 @@
 /**
  * Lista canônica de instrumentos. `key` é o que vai em users.instrument
- * (opcionalmente com parte: "violino:2"). `aliases` em minúsculas, sem acento,
+ * (opcionalmente com parte: "violin:2"). `aliases` em minúsculas, sem acento,
  * em português e inglês. A ordem importa: entradas mais específicas primeiro
  * (ex.: "bass clarinet" antes de "clarinet", "alto saxophone" antes de "alto").
  * SUPOSIÇÃO: lista inicial baseada nas pastas dos Hinos da Harpa; ampliar à vontade.
@@ -8,42 +8,42 @@
 export type Instrument = { key: string; label: string; family: string; aliases: string[] };
 
 export const INSTRUMENTS: Instrument[] = [
-  { key: "grade", label: "Grade (partitura geral)", family: "Geral", aliases: ["full score", "partitura geral", "partitura completa", "grade", "score", "maestro", "regente"] },
-  { key: "cifra", label: "Cifra", family: "Geral", aliases: ["cifra reduzida", "cifra", "cifras", "lead sheet", "chords"] },
-  { key: "flautim", label: "Flautim", family: "Madeiras", aliases: ["flautim", "piccolo"] },
-  { key: "flauta", label: "Flauta", family: "Madeiras", aliases: ["flauta transversal", "flauta", "flute"] },
-  { key: "corne-ingles", label: "Corne inglês", family: "Madeiras", aliases: ["corne ingles", "english horn", "cor anglais"] },
+  { key: "full-score", label: "Grade (partitura geral)", family: "Geral", aliases: ["full score", "partitura geral", "partitura completa", "grade", "score", "maestro", "regente"] },
+  { key: "chords", label: "Cifra", family: "Geral", aliases: ["cifra reduzida", "cifra", "cifras", "lead sheet", "chords"] },
+  { key: "piccolo", label: "Flautim", family: "Madeiras", aliases: ["flautim", "piccolo"] },
+  { key: "flute", label: "Flauta", family: "Madeiras", aliases: ["flauta transversal", "flauta", "flute"] },
+  { key: "english-horn", label: "Corne inglês", family: "Madeiras", aliases: ["corne ingles", "english horn", "cor anglais"] },
   { key: "oboe", label: "Oboé", family: "Madeiras", aliases: ["oboe"] },
-  { key: "clarone", label: "Clarone", family: "Madeiras", aliases: ["clarone", "clarinete baixo", "bass clarinet"] },
-  { key: "clarinete", label: "Clarinete", family: "Madeiras", aliases: ["clarinete", "clarinet", "requinta"] },
-  { key: "fagote", label: "Fagote", family: "Madeiras", aliases: ["fagote", "bassoon", "contrafagote", "contrabassoon"] },
-  { key: "sax-soprano", label: "Sax soprano", family: "Madeiras", aliases: ["sax soprano", "saxofone soprano", "soprano saxophone", "soprano sax"] },
-  { key: "sax-alto", label: "Sax alto", family: "Madeiras", aliases: ["sax alto", "saxofone alto", "alto saxophone", "alto sax"] },
-  { key: "sax-tenor", label: "Sax tenor", family: "Madeiras", aliases: ["sax tenor", "saxofone tenor", "tenor saxophone", "tenor sax"] },
-  { key: "sax-baritono", label: "Sax barítono", family: "Madeiras", aliases: ["sax baritono", "saxofone baritono", "baritone saxophone", "baritone sax"] },
-  { key: "trompa", label: "Trompa", family: "Metais", aliases: ["trompa", "french horn", "horn"] },
+  { key: "bass-clarinet", label: "Clarone", family: "Madeiras", aliases: ["clarone", "clarinete baixo", "bass clarinet"] },
+  { key: "clarinet", label: "Clarinete", family: "Madeiras", aliases: ["clarinete", "clarinet", "requinta"] },
+  { key: "bassoon", label: "Fagote", family: "Madeiras", aliases: ["fagote", "bassoon", "contrafagote", "contrabassoon"] },
+  { key: "soprano-sax", label: "Sax soprano", family: "Madeiras", aliases: ["sax soprano", "saxofone soprano", "soprano saxophone", "soprano sax"] },
+  { key: "alto-sax", label: "Sax alto", family: "Madeiras", aliases: ["sax alto", "saxofone alto", "alto saxophone", "alto sax"] },
+  { key: "tenor-sax", label: "Sax tenor", family: "Madeiras", aliases: ["sax tenor", "saxofone tenor", "tenor saxophone", "tenor sax"] },
+  { key: "baritone-sax", label: "Sax barítono", family: "Madeiras", aliases: ["sax baritono", "saxofone baritono", "baritone saxophone", "baritone sax"] },
+  { key: "french-horn", label: "Trompa", family: "Metais", aliases: ["trompa", "french horn", "horn"] },
   { key: "flugelhorn", label: "Flugelhorn", family: "Metais", aliases: ["flugelhorn", "flugel"] },
-  { key: "trompete", label: "Trompete", family: "Metais", aliases: ["trompete", "trumpet", "cornet", "cornetim"] },
-  { key: "trombone-baixo", label: "Trombone baixo", family: "Metais", aliases: ["trombone baixo", "bass trombone"] },
+  { key: "trumpet", label: "Trompete", family: "Metais", aliases: ["trompete", "trumpet", "cornet", "cornetim"] },
+  { key: "bass-trombone", label: "Trombone baixo", family: "Metais", aliases: ["trombone baixo", "bass trombone"] },
   { key: "trombone", label: "Trombone", family: "Metais", aliases: ["trombone"] },
-  { key: "bombardino", label: "Bombardino", family: "Metais", aliases: ["bombardino", "euphonium", "eufonio", "baritone horn", "baritono"] },
+  { key: "euphonium", label: "Bombardino", family: "Metais", aliases: ["bombardino", "euphonium", "eufonio", "baritone horn", "baritono"] },
   { key: "tuba", label: "Tuba", family: "Metais", aliases: ["tuba", "souza", "sousaphone"] },
-  { key: "timpano", label: "Tímpano", family: "Percussão", aliases: ["timpano", "timpanos", "timpani", "tympani"] },
-  { key: "bateria", label: "Bateria", family: "Percussão", aliases: ["bateria", "drum set", "drumset", "drums", "drum kit"] },
-  { key: "pratos", label: "Pratos", family: "Percussão", aliases: ["pratos", "cymbals", "cymbal"] },
+  { key: "timpani", label: "Tímpano", family: "Percussão", aliases: ["timpano", "timpanos", "timpani", "tympani"] },
+  { key: "drums", label: "Bateria", family: "Percussão", aliases: ["bateria", "drum set", "drumset", "drums", "drum kit"] },
+  { key: "cymbals", label: "Pratos", family: "Percussão", aliases: ["pratos", "cymbals", "cymbal"] },
   { key: "glockenspiel", label: "Glockenspiel / Lira", family: "Percussão", aliases: ["glockenspiel", "lira", "bells", "xilofone", "xylophone", "vibrafone"] },
-  { key: "percussao", label: "Percussão", family: "Percussão", aliases: ["percussao", "percussion", "caixa", "snare", "bumbo", "bass drum"] },
-  { key: "baixo", label: "Baixo elétrico", family: "Banda", aliases: ["baixo eletrico", "bass guitar", "electric bass", "contrabaixo eletrico"] },
-  { key: "violino", label: "Violino", family: "Cordas", aliases: ["violino", "violinos", "violin", "violins"] },
+  { key: "percussion", label: "Percussão", family: "Percussão", aliases: ["percussao", "percussion", "caixa", "snare", "bumbo", "bass drum"] },
+  { key: "bass-guitar", label: "Baixo elétrico", family: "Banda", aliases: ["baixo eletrico", "bass guitar", "electric bass", "contrabaixo eletrico"] },
+  { key: "violin", label: "Violino", family: "Cordas", aliases: ["violino", "violinos", "violin", "violins"] },
   { key: "viola", label: "Viola", family: "Cordas", aliases: ["viola", "violas"] },
-  { key: "violoncelo", label: "Violoncelo", family: "Cordas", aliases: ["violoncelo", "violoncello", "cello", "celo"] },
-  { key: "contrabaixo", label: "Contrabaixo acústico", family: "Cordas", aliases: ["contrabaixo acustico", "contrabaixo", "contrabass", "double bass", "string bass"] },
-  { key: "violao", label: "Violão", family: "Banda", aliases: ["violao", "acoustic guitar"] },
-  { key: "guitarra", label: "Guitarra", family: "Banda", aliases: ["guitarra", "electric guitar", "guitar"] },
+  { key: "cello", label: "Violoncelo", family: "Cordas", aliases: ["violoncelo", "violoncello", "cello", "celo"] },
+  { key: "double-bass", label: "Contrabaixo acústico", family: "Cordas", aliases: ["contrabaixo acustico", "contrabaixo", "contrabass", "double bass", "string bass"] },
+  { key: "acoustic-guitar", label: "Violão", family: "Banda", aliases: ["violao", "acoustic guitar"] },
+  { key: "electric-guitar", label: "Guitarra", family: "Banda", aliases: ["guitarra", "electric guitar", "guitar"] },
   { key: "piano", label: "Piano", family: "Teclas", aliases: ["piano"] },
-  { key: "orgao", label: "Órgão", family: "Teclas", aliases: ["orgao", "organ"] },
-  { key: "teclado", label: "Teclado", family: "Teclas", aliases: ["teclado", "keyboard", "synth"] },
-  { key: "voz", label: "Voz / Coral", family: "Vozes", aliases: ["soprano", "contralto", "tenor", "satb", "coral", "coro", "choir", "vocal", "voz", "vozes", "melodia"] },
+  { key: "organ", label: "Órgão", family: "Teclas", aliases: ["orgao", "organ"] },
+  { key: "keyboard", label: "Teclado", family: "Teclas", aliases: ["teclado", "keyboard", "synth"] },
+  { key: "vocals", label: "Voz / Coral", family: "Vozes", aliases: ["soprano", "contralto", "tenor", "satb", "coral", "coro", "choir", "vocal", "voz", "vozes", "melodia"] },
 ];
 
 const BY_KEY = new Map(INSTRUMENTS.map((i) => [i.key, i]));
@@ -104,7 +104,7 @@ export function parseInstrument(text: string): ParsedInstrument | null {
   return null;
 }
 
-/** "violino:2" -> { key: "violino", part: "2" } */
+/** "violin:2" -> { key: "violin", part: "2" } */
 export function parseUserInstrument(value?: string | null): { key: string; part: string } | null {
   if (!value) return null;
   const [key, part = ""] = value.split(":");

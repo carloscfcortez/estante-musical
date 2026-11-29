@@ -1,0 +1,111 @@
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useDeferredValue, useState } from "react";
+import { ActivityIndicator, FlatList, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { INSTRUMENTS } from "@/lib/instruments";
+import { useTranslate } from "@tolgee/react";
+import { categoryLabel, instrumentLabel, type TFn } from "@/i18n/labels";
+import { useOrchestra, useScores } from "@/lib/queries";
+import type { Part, WorkItem } from "@/lib/types";
+import { Button, C, Input, s } from "@/lib/ui";
+
+const SOURCE_BADGE = { pdf: "PDF", drive: "DRIVE", site: "SITE" } as const;
+const partLabel = (t: TFn, p: Part) => [instrumentLabel(t, p.instrument_key ?? p.instrument) ?? t("instrument.fullScoreShort"), p.part].filter(Boolean).join(" ");
+const openPart = (p: Part, title: string) => router.push({ pathname: "/scores/[id]", params: { id: p.id, title } });
+
+export default function OrchestraScreen() {
+  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
+  const { t } = useTranslate();
+  const { data: o } = useOrchestra(id);
+  const [q, setQ] = useState("");
+  const dq = useDeferredValue(q);
+  // filtro de instrumento (fica guardado enquanto a tela está aberta, inclusive ao voltar da partitura)
+  const [instrument, setInstrument] = useState("");
+  // Paginado: 20 obras por vez; a próxima página vem quando a rolagem chega perto do fim.
+  const { data, isFetching, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = useScores(id, dq, instrument);
+  const works = data?.pages.flatMap((p) => p.works) ?? [];
+  const total = data?.pages[0]?.total ?? 0;
+
+  return (
+    <View style={s.screen}>
+      <Stack.Screen options={{ title: o?.name ?? name ?? t("orchestra.title") }} />
+      <FlatList
+        data={works}
+        keyExtractor={(w) => w.work_key}
+        refreshing={isFetching && !isFetchingNextPage && !dq}
+        onRefresh={refetch}
+        onEndReached={() => { if (hasNextPage && !isFetchingNextPage) fetchNextPage(); }}
+        onEndReachedThreshold={0.5}
+        initialNumToRender={12}
+        windowSize={7}
+        removeClippedSubviews
+        contentContainerStyle={[s.pad, { paddingBottom: 40 }]}
+        ListHeaderComponent={
+          <View style={{ gap: 12 }}>
+            {o && (
+              <Pressable onPress={() => Share.share({ message: t("orchestra.shareMessage", { name: o.name, code: o.invite_code }) })}
+                style={[s.card, { borderStyle: "dashed", flexDirection: "row", justifyContent: "space-between" }]}>
+                <Text>{t("orchestra.inviteShort")} <Text style={{ fontWeight: "700", letterSpacing: 3 }}>{o.invite_code}</Text></Text>
+                <Text style={{ color: C.primary }}>{t("common.share")}</Text>
+              </Pressable>
+            )}
+            <Input placeholder={t("orchestra.searchAppPlaceholder")} value={q} onChangeText={setQ} autoCorrect={false} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+              {[{ key: "", label: t("instrument.allShort") }, ...INSTRUMENTS.map((i) => ({ key: i.key, label: instrumentLabel(t, i.key) ?? i.key }))].map((i) => {
+                const active = instrument === i.key;
+                return (
+                  <Pressable key={i.key || "todos"} onPress={() => setInstrument(i.key)}
+                    style={[s.chip, { paddingVertical: 6 }, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                    <Text style={{ color: active ? "#fff" : C.text, fontSize: 13 }}>{i.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {o?.permissions.manageScores ? <View style={{ flex: 1 }}><Button title={t("orchestra.addScore")} onPress={() => router.push({ pathname: "/orchestras/add-score", params: { id } })} /></View> : null}
+              <View style={{ flex: 1 }}><Button title={t("orchestra.settings")} variant="ghost" onPress={() => router.push({ pathname: "/orchestras/settings", params: { id } })} /></View>
+            </View>
+            {data ? <Text style={s.muted}>{t("works.summary", { total, fuzzy: "false", shown: works.length })}</Text> : null}
+          </View>
+        }
+        ListEmptyComponent={<Text style={[s.muted, { textAlign: "center", marginTop: 24 }]}>{data ? t("works.empty") : t("common.loading")}</Text>}
+        ListFooterComponent={isFetchingNextPage ? <ActivityIndicator style={{ marginVertical: 16 }} /> : undefined}
+        renderItem={({ item }) => <WorkRow w={item} />}
+      />
+    </View>
+  );
+}
+
+function WorkRow({ w }: { w: WorkItem }) {
+  const { t } = useTranslate();
+  const [open, setOpen] = useState(false);
+  const main = w.recommended ?? w.parts[0];
+  const rest = w.parts.filter((p) => p.id !== main.id);
+  const others = open ? rest : rest.slice(0, 8);
+  const title = `${w.hymn_number ? `${w.hymn_number}. ` : ""}${w.title}`;
+  return (
+    <View style={s.card}>
+      <Pressable onPress={() => openPart(main, title)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <View style={{ width: 44, paddingVertical: 4, borderRadius: 6, backgroundColor: "#eef2ff", alignItems: "center" }}>
+          <Text style={{ fontSize: 10, fontWeight: "700", color: C.primary }}>{SOURCE_BADGE[main.source_type] ?? "PDF"}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.h2} numberOfLines={1}>{title}</Text>
+          <Text style={s.muted} numberOfLines={1}>
+            {[w.composer, partLabel(t, main), categoryLabel(t, w.category ?? "worship")].filter(Boolean).join(" · ")}
+          </Text>
+        </View>
+        {w.recommended ? <Text style={[s.badge, { backgroundColor: C.okBg, color: C.ok }]}>{t("works.yourInstrument")}</Text> : null}
+      </Pressable>
+      {others.length > 0 && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+          {others.map((p) => (
+            <Pressable key={p.id} onPress={() => openPart(p, title)} style={[s.chip, { paddingVertical: 4, paddingHorizontal: 10 }]}>
+              <Text style={{ fontSize: 12, color: C.text }}>{partLabel(t, p)}</Text>
+            </Pressable>
+          ))}
+          {rest.length > others.length ? <Text onPress={() => setOpen(true)} style={{ alignSelf: "center", color: C.primary }}>+{rest.length - others.length}</Text> : null}
+        </View>
+      )}
+    </View>
+  );
+}

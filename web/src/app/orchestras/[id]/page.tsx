@@ -1,0 +1,119 @@
+"use client";
+import Link from "next/link";
+import { use, useDeferredValue, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Header from "@/components/Header";
+import AddScore from "@/components/AddScore";
+import SourcesPanel from "@/components/SourcesPanel";
+import WorkList from "@/components/WorkList";
+import OrchestraSettings from "@/components/OrchestraSettings";
+import RoleBadge from "@/components/RoleBadge";
+import { useNewInviteCode, useOrchestra, useScores } from "@/lib/queries";
+import { INSTRUMENTS } from "@/lib/search/instruments";
+import { useTranslate } from "@tolgee/react";
+import { instrumentLabel } from "@/i18n/labels";
+
+export default function OrchestraPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const { t } = useTranslate();
+  const { data: o, error } = useOrchestra(id);
+  // Busca e filtros ficam na URL (?q=&category=&source=&instrument=): ao voltar da partitura, a lista volta igual.
+  const router = useRouter();
+  const sp = useSearchParams();
+  const [q, setQ] = useState(sp.get("q") ?? "");
+  const [category, setCategory] = useState(sp.get("category") ?? "");
+  const [source, setSource] = useState(sp.get("source") ?? "");
+  const [instrument, setInstrument] = useState(sp.get("instrument") ?? "");
+  const dq = useDeferredValue(q);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const next = new URLSearchParams();
+      if (q.trim()) next.set("q", q.trim());
+      if (category) next.set("category", category);
+      if (source) next.set("source", source);
+      if (instrument) next.set("instrument", instrument);
+      const qs = next.toString();
+      if (qs !== sp.toString()) router.replace(`/orchestras/${id}${qs ? `?${qs}` : ""}`, { scroll: false });
+    }, 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, category, source, instrument]);
+  const { data: scores, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage } = useScores(id, { q: dq, category, source, instrument });
+  const newCode = useNewInviteCode(id);
+  const [tab, setTab] = useState<"scores" | "sources" | "members" | "settings">(
+    sp.get("tab") === "settings" ? "settings" : "scores");
+  const [adding, setAdding] = useState(false);
+
+  if (error) return (<><Header /><p className="p-8 text-center text-slate-500">{t("orchestra.notFound")}</p></>);
+
+  return (
+    <>
+      <Header />
+      <main className="mx-auto max-w-5xl space-y-4 p-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <Link href="/" className="text-xs text-slate-500 hover:underline">{t("orchestra.backToList")}</Link>
+            <h1 className="text-2xl font-semibold">{o?.name ?? "…"}</h1>
+            {o?.description && <p className="text-sm text-slate-500">{o.description}</p>}
+          </div>
+          {o && (
+            <div className="rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-sm">
+              {t("orchestra.inviteCode")} <b className="font-mono tracking-widest">{o.invite_code}</b>
+              <button className="ml-2 text-xs text-indigo-600" onClick={() => navigator.clipboard?.writeText(o.invite_code)}>{t("common.copy")}</button>
+              {o.permissions.manageMembers && <button className="ml-2 text-xs text-slate-500" onClick={() => newCode.mutate()}>{t("common.newCode")}</button>}
+            </div>
+          )}
+        </div>
+
+        <div className="flex gap-4 border-b border-slate-200 text-sm">
+          {(["scores", "sources", "members", "settings"] as const).map((tab_) => (
+            <button key={tab_} onClick={() => setTab(tab_)} className={`-mb-px border-b-2 px-1 pb-2 ${tab === tab_ ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500"}`}>
+              {t(`orchestra.tabs.${tab_}`)}{tab_ === "members" && o ? ` (${o.members.length})` : ""}
+            </button>
+          ))}
+        </div>
+
+        {tab === "settings" && <OrchestraSettings id={id} />}
+
+        {tab === "sources" && o && <SourcesPanel orchestraId={id} isAdmin={o.permissions.manageSources} />}
+
+        {tab === "members" && o && (
+          <ul className="card divide-y divide-slate-100 p-0">
+            {o.members.map((m) => (
+              <li key={m.id} className="flex items-center gap-3 px-4 py-3">
+                {m.image ? <img src={m.image} alt="" className="h-8 w-8 rounded-full" /> : <div className="h-8 w-8 rounded-full bg-slate-200" />}
+                <div className="flex-1"><p className="text-sm font-medium">{m.name ?? m.email}</p><p className="text-xs text-slate-500">{instrumentLabel(t, m.instrument) ?? t("instrument.notSet")}</p></div>
+                <RoleBadge role={m.role} showMusician />
+              </li>
+            ))}
+            {o.permissions.manageMembers && (
+              <li className="px-4 py-3 text-sm"><button onClick={() => setTab("settings")} className="text-indigo-600 hover:underline">{t("orchestra.manageMembersLink")}</button></li>
+            )}
+          </ul>
+        )}
+
+        {tab === "scores" && (
+          <>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input className="input flex-1" placeholder={t("orchestra.searchPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} />
+              <select className="input sm:w-36" value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="">{t("category.all")}</option><option value="worship">{t("category.worship")}</option><option value="orchestra">{t("category.orchestra")}</option>
+              </select>
+              <select className="input sm:w-40" value={instrument} onChange={(e) => setInstrument(e.target.value)} aria-label={t("instrument.label")}>
+                <option value="">{t("instrument.all")}</option>
+                {INSTRUMENTS.map((i) => <option key={i.key} value={i.key}>{instrumentLabel(t, i.key)}</option>)}
+              </select>
+              <select className="input sm:w-32" value={source} onChange={(e) => setSource(e.target.value)}>
+                <option value="">{t("source.all")}</option><option value="pdf">{t("source.pdf")}</option><option value="drive">{t("source.drive")}</option><option value="site">{t("source.site")}</option>
+              </select>
+              {o?.permissions.manageScores && <button className="btn-primary" onClick={() => setAdding((v) => !v)}>{adding ? t("common.close") : t("orchestra.addScore")}</button>}
+            </div>
+            {adding && <AddScore orchestraId={id} onDone={() => setAdding(false)} />}
+            <WorkList orchestraId={id} pages={scores?.pages} hasNextPage={!!hasNextPage}
+              isFetchingNextPage={isFetchingNextPage} isFetching={isFetching} fetchNextPage={() => fetchNextPage()} />
+          </>
+        )}
+      </main>
+    </>
+  );
+}

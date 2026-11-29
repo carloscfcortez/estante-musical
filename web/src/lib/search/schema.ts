@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS sources (
   kind         TEXT NOT NULL CHECK (kind IN ('upload','website','gdrive')),
   name         TEXT NOT NULL,
   location     TEXT NOT NULL,
-  category     TEXT NOT NULL DEFAULT 'louvor',
+  category     TEXT NOT NULL DEFAULT 'worship',
   created_by   TEXT,
   last_sync    TIMESTAMPTZ,
   last_report  JSONB

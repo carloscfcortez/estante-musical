@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { runScheduledSyncs } from "@/lib/search/jobs";
+import { apiError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -12,7 +13,7 @@ export const maxDuration = 300;
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: "não autorizado" }, { status: 401 });
+    return apiError(401, "unauthorized", undefined, req);
   }
   const results = await runScheduledSyncs(1);
   return NextResponse.json({ ok: true, results });

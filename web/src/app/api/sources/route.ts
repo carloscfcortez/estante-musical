@@ -27,11 +27,11 @@ export async function POST(req: Request) {
   const auth = await requireMember(body?.orchestraId, { admin: true });
   if ("error" in auth) return auth.error;
   const { kind, name, location, category, autoSyncHours, crawlDepth } = body!;
-  if (kind !== "website" && kind !== "gdrive") return fail(400, "kind deve ser 'website' ou 'gdrive'");
-  if (!name?.trim() || !location?.trim()) return fail(400, "Informe o nome e o link");
-  if (kind === "website" && !/^https?:\/\//i.test(location)) return fail(400, "Informe a URL completa do site (https://…)");
-  if (kind === "gdrive" && !driveFolderId(location) && !/^[\w-]{10,}$/.test(location)) return fail(400, "Cole o link de uma pasta do Google Drive");
-  if (category && !["louvor", "orquestra"].includes(category)) return fail(400, "category deve ser 'louvor' ou 'orquestra'");
+  if (kind !== "website" && kind !== "gdrive") return fail(400, "sourceKindInvalid");
+  if (!name?.trim() || !location?.trim()) return fail(400, "sourceNameAndLinkRequired");
+  if (kind === "website" && !/^https?:\/\//i.test(location)) return fail(400, "siteUrlRequired");
+  if (kind === "gdrive" && !driveFolderId(location) && !/^[\w-]{10,}$/.test(location)) return fail(400, "driveFolderRequired");
+  if (category && !["worship", "orchestra"].includes(category)) return fail(400, "categoryInvalid");
   const id = await addSource({
     orchestraId: body!.orchestraId!, kind, name: name.trim(), location: location.trim(), category,
     createdBy: auth.user.id, autoSyncHours, crawlDepth,

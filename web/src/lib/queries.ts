@@ -14,18 +14,18 @@ export function useUpdateMe() {
 }
 
 export const useOrchestras = () =>
-  useQuery({ queryKey: ["orchestras"], queryFn: () => http.get("orquestras").json<OrchestraSummary[]>() });
+  useQuery({ queryKey: ["orchestras"], queryFn: () => http.get("orchestras").json<OrchestraSummary[]>() });
 
 export const useOrchestra = (id: string) =>
-  useQuery({ queryKey: ["orchestra", id], queryFn: () => http.get(`orquestras/${id}`).json<OrchestraDetail>() });
+  useQuery({ queryKey: ["orchestra", id], queryFn: () => http.get(`orchestras/${id}`).json<OrchestraDetail>() });
 
 // Lista paginada (20 obras por página); a próxima página só é buscada quando pedida.
-export const useScores = (id: string, params: { q: string; categoria: string; fonte: string }) =>
+export const useScores = (id: string, params: { q: string; category: string; source: string; instrument: string }) =>
   useInfiniteQuery({
     queryKey: ["scores", id, params],
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
-      http.get(`orquestras/${id}/partituras`, {
+      http.get(`orchestras/${id}/scores`, {
         searchParams: { ...Object.fromEntries(Object.entries(params).filter(([, v]) => v)), page: pageParam },
       }).json<WorksPage>(),
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
@@ -33,12 +33,12 @@ export const useScores = (id: string, params: { q: string; categoria: string; fo
   });
 
 export const useScore = (id: string) =>
-  useQuery({ queryKey: ["score", id], queryFn: () => http.get(`partituras/${id}`).json<ScoreDetail>() });
+  useQuery({ queryKey: ["score", id], queryFn: () => http.get(`scores/${id}`).json<ScoreDetail>() });
 
 export function useCreateOrchestra() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (b: { name: string; description?: string }) => http.post("orquestras", { json: b }).json<{ id: string }>(),
+    mutationFn: (b: { name: string; description?: string }) => http.post("orchestras", { json: b }).json<{ id: string }>(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestras"] }),
   });
 }
@@ -46,7 +46,7 @@ export function useCreateOrchestra() {
 export function useJoinOrchestra() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (code: string) => http.post("orquestras/entrar", { json: { code } }).json<{ id: string }>(),
+    mutationFn: (code: string) => http.post("orchestras/join", { json: { code } }).json<{ id: string }>(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestras"] }),
   });
 }
@@ -54,7 +54,7 @@ export function useJoinOrchestra() {
 export function useNewInviteCode(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => http.post(`orquestras/${id}/codigo`).json<{ invite_code: string }>(),
+    mutationFn: () => http.post(`orchestras/${id}/invite-code`).json<{ invite_code: string }>(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestra", id] }),
   });
 }
@@ -62,7 +62,7 @@ export function useNewInviteCode(id: string) {
 export function useUpdateOrchestra(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (b: { name?: string; description?: string | null }) => http.patch(`orquestras/${id}`, { json: b }).json(),
+    mutationFn: (b: { name?: string; description?: string | null }) => http.patch(`orchestras/${id}`, { json: b }).json(),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
   });
 }
@@ -70,7 +70,7 @@ export function useUpdateOrchestra(id: string) {
 export function useAddMember(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (email: string) => http.post(`orquestras/${id}/membros`, { json: { email } }).json<{ status: "adicionado" | "convidado" }>(),
+    mutationFn: (email: string) => http.post(`orchestras/${id}/members`, { json: { email } }).json<{ status: "added" | "invited" }>(),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
   });
 }
@@ -78,15 +78,47 @@ export function useAddMember(id: string) {
 export function useRemoveMember(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (userId: string) => http.delete(`orquestras/${id}/membros/${userId}`).json(),
+    mutationFn: (userId: string) => http.delete(`orchestras/${id}/members/${userId}`).json(),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
+  });
+}
+
+export function useSetMemberRole(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (b: { userId: string; role: string }) => http.patch(`orchestras/${id}/members/${b.userId}`, { json: { role: b.role } }).json(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestra", id] }),
+  });
+}
+
+export function useTransferOwnership(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => http.post(`orchestras/${id}/transfer`, { json: { userId } }).json(),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
+  });
+}
+
+export function useLeaveOrchestra(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => http.post(`orchestras/${id}/leave`).json(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestras"] }),
+  });
+}
+
+export function useDeleteOrchestra(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => http.delete(`orchestras/${id}`).json(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestras"] }),
   });
 }
 
 export function useCancelInvite(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (email: string) => http.delete(`orquestras/${id}/convites`, { searchParams: { email } }).json(),
+    mutationFn: (email: string) => http.delete(`orchestras/${id}/invites`, { searchParams: { email } }).json(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestra", id] }),
   });
 }
@@ -94,7 +126,7 @@ export function useCancelInvite(id: string) {
 export function useAddScore(orchestraId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (fd: FormData) => http.post(`orquestras/${orchestraId}/partituras`, { body: fd }).json<{ id: string }>(),
+    mutationFn: (fd: FormData) => http.post(`orchestras/${orchestraId}/scores`, { body: fd }).json<{ id: string }>(),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["scores", orchestraId] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
   });
 }
@@ -102,7 +134,7 @@ export function useAddScore(orchestraId: string) {
 export function useDeleteScore(orchestraId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => http.delete(`partituras/${id}`).json(),
+    mutationFn: (id: string) => http.delete(`scores/${id}`).json(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["scores", orchestraId] }),
   });
 }

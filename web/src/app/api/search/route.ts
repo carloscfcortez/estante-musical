@@ -25,6 +25,6 @@ export async function GET(req: Request) {
   try {
     return json(sp.get("flat") ? await searchScores(params) : await searchWorks(params));
   } catch (e) {
-    return fail(400, `Busca inválida: ${(e as Error).message}`);
+    return fail(400, "searchInvalid", { detail: (e as Error).message });
   }
 }

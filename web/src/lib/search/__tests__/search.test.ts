@@ -62,27 +62,27 @@ beforeEach(async () => {
 
 describe("instrumentos", () => {
   it.each([
-    ["001 - Violin 1", "violino", "Violino 1", "1"],
-    ["Clarinet in Bb 2", "clarinete", "Clarinete (Sib) 2", "2"],
-    ["Trumpet in Bb 1,2", "trompete", "Trompete (Sib) 1,2", "1,2"],
-    ["Horn in F 3", "trompa", "Trompa (Fá) 3", "3"],
-    ["Bass Clarinet in Bb", "clarone", "Clarone (Sib)", ""],
-    ["Bass Trombone", "trombone-baixo", "Trombone baixo", ""],
-    ["5-string Bass Guitar", "baixo", "Baixo elétrico", ""],
-    ["Alto Saxophone 1", "sax-alto", "Sax alto 1", "1"],
-    ["Violino II", "violino", "Violino 2", "2"],
-    ["Full Score", "grade", "Grade (partitura geral)", ""],
-    ["Cifra Reduzida", "cifra", "Cifra", ""],
-    ["Violoncello", "violoncelo", "Violoncelo", ""],
-    ["Contrabass", "contrabaixo", "Contrabaixo acústico", ""],
-    ["Euphonium Bb", "bombardino", "Bombardino (Sib)", ""],
+    ["001 - Violin 1", "violin", "Violino 1", "1"],
+    ["Clarinet in Bb 2", "clarinet", "Clarinete (Sib) 2", "2"],
+    ["Trumpet in Bb 1,2", "trumpet", "Trompete (Sib) 1,2", "1,2"],
+    ["Horn in F 3", "french-horn", "Trompa (Fá) 3", "3"],
+    ["Bass Clarinet in Bb", "bass-clarinet", "Clarone (Sib)", ""],
+    ["Bass Trombone", "bass-trombone", "Trombone baixo", ""],
+    ["5-string Bass Guitar", "bass-guitar", "Baixo elétrico", ""],
+    ["Alto Saxophone 1", "alto-sax", "Sax alto 1", "1"],
+    ["Violino II", "violin", "Violino 2", "2"],
+    ["Full Score", "full-score", "Grade (partitura geral)", ""],
+    ["Cifra Reduzida", "chords", "Cifra", ""],
+    ["Violoncello", "cello", "Violoncelo", ""],
+    ["Contrabass", "double-bass", "Contrabaixo acústico", ""],
+    ["Euphonium Bb", "euphonium", "Bombardino (Sib)", ""],
   ])("%s", (text, key, label, part) => {
     expect(parseInstrument(text)).toEqual({ key, label, part });
   });
 
   it("nomes de arquivo", () => {
     expect(parseWorkLabel("001 - Chuvas de Graça (THERE SHALL BE SHOWERS OF BLESSING)")).toEqual({ number: 1, title: "Chuvas de Graça", altTitle: "THERE SHALL BE SHOWERS OF BLESSING" });
-    expect(guessFromFileName("Bach - Jesus Alegria dos Homens - Violino 2.pdf")).toMatchObject({ composer: "Bach", title: "Jesus Alegria dos Homens", instrument: { key: "violino", part: "2" } });
+    expect(guessFromFileName("Bach - Jesus Alegria dos Homens - Violino 2.pdf")).toMatchObject({ composer: "Bach", title: "Jesus Alegria dos Homens", instrument: { key: "violin", part: "2" } });
     expect(guessFromFileName("Ária na corda Sol (Viola).pdf")).toMatchObject({ title: "Ária na corda Sol", instrument: { key: "viola" } });
     expect(toTsQuery('chuvas de "graça" & !')).toBe('chuvas:* & graca:*');
   });
@@ -98,7 +98,7 @@ describe("sincronização de site com pastas do Drive", () => {
     expect(downloads).toBe(6); // Full Score + Cifra de 3 hinos
 
     const [row] = await db("SELECT * FROM scores WHERE file_name = '001 - Trumpet in Bb 1,2.pdf'");
-    expect(row).toMatchObject({ title: "Chuvas de Graça", hymn_number: 1, instrument: "Trompete (Sib) 1,2", instrument_key: "trompete", part: "1,2", source_type: "drive", category: "louvor", alt_title: "THERE SHALL BE SHOWERS OF BLESSING" });
+    expect(row).toMatchObject({ title: "Chuvas de Graça", hymn_number: 1, instrument: "Trompete (Sib) 1,2", instrument_key: "trumpet", part: "1,2", source_type: "drive", category: "worship", alt_title: "THERE SHALL BE SHOWERS OF BLESSING" });
 
     // segunda sync: nada novo; hino 010 some do site -> partes removidas
     siteHtml = SITE.replace(/<a href="https:\/\/www\.google\.com[^]*?<\/a>/, "");
@@ -122,7 +122,7 @@ describe("busca", () => {
   });
 
   it("acha por título sem acento e põe a parte do usuário no topo", async () => {
-    const res = await searchWorks(db, { orchestraId: "o1", q: "chuvas de graca", userInstrument: "trompete" });
+    const res = await searchWorks(db, { orchestraId: "o1", q: "chuvas de graca", userInstrument: "trumpet" });
     expect(res.total).toBe(1);
     const w = res.works[0];
     expect(w).toMatchObject({ title: "Chuvas de Graça", hymn_number: 1 });
@@ -132,7 +132,7 @@ describe("busca", () => {
   });
 
   it("com parte no perfil, a parte certa vem primeiro", async () => {
-    const flat = await searchScores(db, { orchestraId: "o1", q: "plena paz", userInstrument: "violino:2" });
+    const flat = await searchScores(db, { orchestraId: "o1", q: "plena paz", userInstrument: "violin:2" });
     expect(flat.slice(0, 2).map((s) => s.instrument)).toEqual(["Violino 2", "Violino 1"]);
   });
 
@@ -140,7 +140,7 @@ describe("busca", () => {
     expect((await searchWorks(db, { orchestraId: "o1", q: "3" })).works[0].title).toBe("Plena Paz");
     expect((await searchWorks(db, { orchestraId: "o1", q: "hallelujah" })).works[0].title).toBe("Plena Paz");
     const trumpet = await searchScores(db, { orchestraId: "o1", q: "eu te louvo trompete" });
-    expect(trumpet.map((s) => s.instrument_key)).toEqual(["trompete"]);
+    expect(trumpet.map((s) => s.instrument_key)).toEqual(["trumpet"]);
     expect(await searchScores(db, { orchestraId: "o1", q: "louvo trumpet" })).toHaveLength(1);
     const lyr = await searchScores(db, { orchestraId: "o1", q: "pedimos senhor" });
     expect(lyr.length).toBeGreaterThan(0);
@@ -148,13 +148,13 @@ describe("busca", () => {
   });
 
   it("lista plana: partes do usuário de todas as obras primeiro", async () => {
-    const flat = await searchScores(db, { orchestraId: "o1", q: "", userInstrument: "trompete" });
-    expect(flat.slice(0, 3).map((s) => [s.hymn_number, s.instrument_key])).toEqual([[1, "trompete"], [3, "trompete"], [10, "trompete"]]);
+    const flat = await searchScores(db, { orchestraId: "o1", q: "", userInstrument: "trumpet" });
+    expect(flat.slice(0, 3).map((s) => [s.hymn_number, s.instrument_key])).toEqual([[1, "trumpet"], [3, "trumpet"], [10, "trumpet"]]);
     expect(flat.slice(3).some((s) => s.recommended)).toBe(false);
   });
 
   it("filtros e isolamento por orquestra", async () => {
-    expect(await searchScores(db, { orchestraId: "o1", instrumentKey: "violino" })).toHaveLength(6);
+    expect(await searchScores(db, { orchestraId: "o1", instrumentKey: "violin" })).toHaveLength(6);
     expect(await searchScores(db, { orchestraId: "outra", q: "chuvas" })).toHaveLength(0);
     expect((await searchWorks(db, { orchestraId: "o1", q: "" })).works.map((w) => w.hymn_number)).toEqual([1, 3, 10]);
     await expect(searchScores(db, { orchestraId: "o1", q: "a' & !(:* |" })).resolves.toBeDefined();
@@ -164,24 +164,24 @@ describe("busca", () => {
     // 220 hinos x 30 partes = 6.600 linhas, como uma fonte grande
     await db(`INSERT INTO scores (id, orchestra_id, title, work_title, hymn_number, instrument, instrument_key, source_type, category)
       SELECT 'big-' || h || '-' || i, 'big', 'Hino ' || h, 'Hino ' || h, h,
-             CASE WHEN i = 1 THEN 'Trompete 1' ELSE 'Parte ' || i END, CASE WHEN i = 1 THEN 'trompete' END, 'drive', 'louvor'
+             CASE WHEN i = 1 THEN 'Trompete 1' ELSE 'Parte ' || i END, CASE WHEN i = 1 THEN 'trumpet' END, 'drive', 'worship'
       FROM generate_series(1, 220) h, generate_series(1, 30) i`);
-    const p1 = await searchWorks(db, { orchestraId: "big", limit: 20, userInstrument: "trompete" });
+    const p1 = await searchWorks(db, { orchestraId: "big", limit: 20, userInstrument: "trumpet" });
     expect(p1.total).toBe(220);
     expect(p1.works.map((w) => w.hymn_number)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
-    expect(p1.works.every((w) => w.parts.length === 30 && w.parts[0].instrument_key === "trompete")).toBe(true);
+    expect(p1.works.every((w) => w.parts.length === 30 && w.parts[0].instrument_key === "trumpet")).toBe(true);
     const last = await searchWorks(db, { orchestraId: "big", limit: 20, offset: 200 });
     expect(last.works.map((w) => w.hymn_number)).toEqual(Array.from({ length: 20 }, (_, i) => i + 201));
     const q = await searchWorks(db, { orchestraId: "big", q: "hino", limit: 5, offset: 215 });
     expect(q.total).toBe(220);
     expect(q.works).toHaveLength(5);
-    expect(q.facets.instruments).toEqual([{ key: "trompete", count: 220 }]);
+    expect(q.facets.instruments).toEqual([{ key: "trumpet", count: 220 }]);
   });
 
   it("número sem hino correspondente cai na busca por texto sem erro", async () => {
     const r = await searchWorks(db, { orchestraId: "o1", q: "402" });
     expect(r.total).toBe(0);
-    const pageQ = await searchWorks(db, { orchestraId: "o1", q: "402", category: "louvor", instrumentKey: "trompete" });
+    const pageQ = await searchWorks(db, { orchestraId: "o1", q: "402", category: "worship", instrumentKey: "trumpet" });
     expect(pageQ.works).toEqual([]);
   });
 
@@ -201,11 +201,11 @@ describe("busca", () => {
 
 describe("upload", () => {
   it("indexa texto e detecta instrumento sem sobrescrever o que o usuário digitou", async () => {
-    await db("INSERT INTO scores (id, orchestra_id, title, category, source_type, file_name) VALUES ('s1','o1','Grande é o Senhor','orquestra','pdf','grande-e-o-senhor.pdf')");
+    await db("INSERT INTO scores (id, orchestra_id, title, category, source_type, file_name) VALUES ('s1','o1','Grande é o Senhor','orchestra','pdf','grande-e-o-senhor.pdf')");
     await indexUploadedPdf(db, "s1", await pdf(["Grande e o Senhor", "Compositor: Fulano de Tal", "Violino 1"]));
     const [row] = await db("SELECT * FROM scores WHERE id='s1'");
-    expect(row).toMatchObject({ composer: "Fulano de Tal", instrument: "Violino 1", instrument_key: "violino", part: "1" });
-    const hit = await searchScores(db, { orchestraId: "o1", q: "fulano", userInstrument: "violino" });
+    expect(row).toMatchObject({ composer: "Fulano de Tal", instrument: "Violino 1", instrument_key: "violin", part: "1" });
+    const hit = await searchScores(db, { orchestraId: "o1", q: "fulano", userInstrument: "violin" });
     expect(hit[0]).toMatchObject({ id: "s1", recommended: true });
   });
 });

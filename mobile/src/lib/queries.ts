@@ -13,18 +13,20 @@ export function useUpdateMe() {
 }
 
 export const useOrchestras = () =>
-  useQuery({ queryKey: ["orchestras"], queryFn: () => api.get("orquestras").json<OrchestraSummary[]>() });
+  useQuery({ queryKey: ["orchestras"], queryFn: () => api.get("orchestras").json<OrchestraSummary[]>() });
 
 export const useOrchestra = (id: string) =>
-  useQuery({ queryKey: ["orchestra", id], queryFn: () => api.get(`orquestras/${id}`).json<OrchestraDetail>() });
+  useQuery({ queryKey: ["orchestra", id], queryFn: () => api.get(`orchestras/${id}`).json<OrchestraDetail>() });
 
 // Lista paginada (20 obras por página), carregada conforme a rolagem.
-export const useScores = (id: string, q: string) =>
+export const useScores = (id: string, q: string, instrument = "") =>
   useInfiniteQuery({
-    queryKey: ["scores", id, q],
+    queryKey: ["scores", id, q, instrument],
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
-      api.get(`orquestras/${id}/partituras`, { searchParams: q ? { q, page: pageParam } : { page: pageParam } }).json<WorksPage>(),
+      api.get(`orchestras/${id}/scores`, {
+        searchParams: { page: pageParam, ...(q ? { q } : {}), ...(instrument ? { instrument } : {}) },
+      }).json<WorksPage>(),
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     placeholderData: (prev) => prev,
   });
@@ -32,7 +34,7 @@ export const useScores = (id: string, q: string) =>
 export function useCreateOrchestra() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (b: { name: string; description?: string }) => api.post("orquestras", { json: b }).json<{ id: string }>(),
+    mutationFn: (b: { name: string; description?: string }) => api.post("orchestras", { json: b }).json<{ id: string }>(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestras"] }),
   });
 }
@@ -40,7 +42,7 @@ export function useCreateOrchestra() {
 export function useJoinOrchestra() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (code: string) => api.post("orquestras/entrar", { json: { code } }).json<{ id: string }>(),
+    mutationFn: (code: string) => api.post("orchestras/join", { json: { code } }).json<{ id: string }>(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestras"] }),
   });
 }
@@ -48,7 +50,7 @@ export function useJoinOrchestra() {
 export function useAddScore(orchestraId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (fd: FormData) => api.post(`orquestras/${orchestraId}/partituras`, { body: fd }).json<{ id: string }>(),
+    mutationFn: (fd: FormData) => api.post(`orchestras/${orchestraId}/scores`, { body: fd, timeout: 120_000 }).json<{ id: string }>(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["scores", orchestraId] }),
   });
 }
@@ -56,7 +58,7 @@ export function useAddScore(orchestraId: string) {
 export function useUpdateOrchestra(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (b: { name?: string; description?: string | null }) => api.patch(`orquestras/${id}`, { json: b }).json(),
+    mutationFn: (b: { name?: string; description?: string | null }) => api.patch(`orchestras/${id}`, { json: b }).json(),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
   });
 }
@@ -64,7 +66,7 @@ export function useUpdateOrchestra(id: string) {
 export function useAddMember(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (email: string) => api.post(`orquestras/${id}/membros`, { json: { email } }).json<{ status: "adicionado" | "convidado" }>(),
+    mutationFn: (email: string) => api.post(`orchestras/${id}/members`, { json: { email } }).json<{ status: "added" | "invited" }>(),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
   });
 }
@@ -72,7 +74,7 @@ export function useAddMember(id: string) {
 export function useRemoveMember(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (userId: string) => api.delete(`orquestras/${id}/membros/${userId}`).json(),
+    mutationFn: (userId: string) => api.delete(`orchestras/${id}/members/${userId}`).json(),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
   });
 }
@@ -80,7 +82,7 @@ export function useRemoveMember(id: string) {
 export function useCancelInvite(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (email: string) => api.delete(`orquestras/${id}/convites`, { searchParams: { email } }).json(),
+    mutationFn: (email: string) => api.delete(`orchestras/${id}/invites`, { searchParams: { email } }).json(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestra", id] }),
   });
 }
@@ -88,7 +90,31 @@ export function useCancelInvite(id: string) {
 export function useLeaveOrchestra(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => api.delete(`orquestras/${id}`).json(),
+    mutationFn: () => api.post(`orchestras/${id}/leave`).json(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestras"] }),
+  });
+}
+
+export function useSetMemberRole(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (b: { userId: string; role: string }) => api.patch(`orchestras/${id}/members/${b.userId}`, { json: { role: b.role } }).json(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestra", id] }),
+  });
+}
+
+export function useTransferOwnership(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => api.post(`orchestras/${id}/transfer`, { json: { userId } }).json(),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
+  });
+}
+
+export function useDeleteOrchestra(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.delete(`orchestras/${id}`).json(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestras"] }),
   });
 }

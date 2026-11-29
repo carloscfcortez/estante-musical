@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useTranslate } from "@tolgee/react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import SiteFooter from "./site/SiteFooter";
+import { IosBetaSection } from "./site/IosBeta";
 import BrandMark from "@/components/BrandMark";
 
 // Landing pública do Estante Musical (mostrada em "/" para quem não está logado).
@@ -196,6 +197,8 @@ export default function Landing() {
             </div>
           </div>
         </section>
+
+        <IosBetaSection />
 
         {/* Entrar */}
         <section id="get-started" className="scroll-mt-20 px-4 py-20">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useTranslate } from "@tolgee/react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { IosBetaFooter } from "./IosBeta";
 import SiteLogo from "./SiteLogo";
 
 const columns = [
@@ -42,7 +43,10 @@ export default function SiteFooter() {
           <SiteLogo className="text-slate-900" />
           <p className="max-w-sm text-sm text-slate-600">{t("site.footer.about")}</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="block text-sm font-medium text-indigo-700 hover:text-indigo-900">{CONTACT_EMAIL}</a>
-          <LanguageSwitcher />
+          <IosBetaFooter />
+          <div>
+            <LanguageSwitcher />
+          </div>
         </div>
         {columns.map((c) => (
           <nav key={c.title} aria-label={t(c.title)}>

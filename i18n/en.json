@@ -377,7 +377,12 @@
     "loginMissingCredentials": "Invalid login: no token or email was sent.",
     "googleNoToken": "Google did not return the sign-in token. Please try again.",
     "serverTimeout": "The server did not respond within {seconds} s ({url}). Check that `npm run dev` is running and EXPO_PUBLIC_API_URL.",
-    "networkError": "No connection to {url}. On a phone, use the computer’s IP in EXPO_PUBLIC_API_URL, not localhost."
+    "networkError": "No connection to {url}. On a phone, use the computer’s IP in EXPO_PUBLIC_API_URL, not localhost.",
+    "googleUnreachable": "The server couldn't reach Google to check the sign-in. Try again.",
+    "googleTokenInvalid": "Google says the sign-in token is invalid or expired. Try signing in again.",
+    "googleWrongIssuer": "The sign-in token was not issued by Google.",
+    "googleAudience": "This app (client ID {clientId}) isn't allowed on the server. Add the iOS/Android client ID to GOOGLE_MOBILE_CLIENT_IDS on the server and restart it.",
+    "googleEmailUnverified": "This Google account's email isn't verified."
   },
   "email": {
     "resetSubject": "Create a new password · Estante Musical",
@@ -480,7 +485,7 @@
     "faq": {
       "title": "Frequently asked questions",
       "q1": "Do I need to install anything?",
-      "a1": "No. Estante Musical works in the browser on your computer and phone. A mobile app is also on the way.",
+      "a1": "No. Estante Musical works in the browser on your computer and phone. The iPhone app is in testing: request access in the \"iPhone app in testing\" section.",
       "q2": "Where do the scores come from?",
       "a2": "From your orchestra: PDFs you upload and sources you add, like websites and public Google Drive folders.",
       "q3": "How does search know my instrument?",
@@ -516,7 +521,24 @@
     },
     "home": "Home",
     "lastUpdated": "Last updated: {date}",
-    "draftNotice": "Draft: this text will be reviewed by a lawyer before it is officially published."
+    "draftNotice": "Draft: this text will be reviewed by a lawyer before it is officially published.",
+    "iosBeta": {
+      "badge": "Beta",
+      "title": "iPhone app in testing",
+      "text": "The Estante Musical iPhone app is being tested on Apple's TestFlight. Request access, use it at rehearsal and help us improve the app before launch.",
+      "step1": "Request access with the button (opens WhatsApp) and include your Apple account e-mail.",
+      "step2": "You get the TestFlight invite at that e-mail.",
+      "step3": "Install TestFlight from the App Store, then Estante Musical.",
+      "stepLink1": "Open the link on your iPhone and install TestFlight from the App Store.",
+      "stepLink2": "Tap \"Accept\" and then \"Install\" to download Estante Musical.",
+      "request": "Request test access",
+      "join": "Join the TestFlight beta",
+      "android": "Android: coming soon. Meanwhile, use Estante Musical in your phone's browser.",
+      "footerTitle": "iPhone app",
+      "emailSubject": "I'd like to test the Estante Musical iPhone app",
+      "emailBody": "Hi! I'd like to join the test of the Estante Musical iPhone app.\n\nName:\nApple account e-mail (Apple ID):\nOrchestra or church:\n",
+      "whatsappMessage": "Hi! I'd like to join the test of the Estante Musical iPhone app (TestFlight).\n\nName:\nApple account e-mail (Apple ID):\nOrchestra or church:"
+    }
   },
   "about": {
     "title": "About the project",

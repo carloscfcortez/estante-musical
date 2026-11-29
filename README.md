@@ -77,6 +77,8 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 | `NEXT_PUBLIC_TOLGEE_API_URL`, `NEXT_PUBLIC_TOLGEE_API_KEY` | Opcional: editar traduções no Tolgee (ver `i18n/README.md`) |
 | `NEXT_PUBLIC_SITE_URL` | Endereço público do site para canonical, Open Graph, `robots.txt` e `sitemap.xml` (padrão `https://estantemusical.com`) |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | E-mail de contato do rodapé, da página `/contact` e do JSON-LD (padrão `carlos.cfcortez@gmail.com`) |
+| `NEXT_PUBLIC_TESTFLIGHT_URL` | Opcional: link público do TestFlight do app iOS. Se existir, o botão "Solicitar acesso ao teste" vai direto para ele |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp que recebe os pedidos de acesso ao teste iOS (só dígitos, com código do país; padrão `14374357164`). Vazio e sem TestFlight = o botão abre um e-mail para `NEXT_PUBLIC_CONTACT_EMAIL` |
 
 **mobile/.env**
 
@@ -99,6 +101,7 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 ## Site público e SEO
 
 - Páginas públicas: `/` (landing), `/about`, `/contact`, `/terms`, `/privacy`, `/login`, `/signup`. Textos nas chaves `about`, `contact`, `terms`, `privacy` e `site` de `i18n/*.json`.
+- **App iOS em teste**: a landing (seção `#app-ios`) e o rodapé mostram o app para iPhone como Beta. Ordem do botão: `NEXT_PUBLIC_TESTFLIGHT_URL` (link público) > WhatsApp (`NEXT_PUBLIC_WHATSAPP_NUMBER`, mensagem pronta pedindo nome, Apple ID e orquestra) > e-mail de contato. Com o pedido em mãos, convide a pessoa no App Store Connect > TestFlight. Quando o app sair da fase de testes, troque os textos `site.iosBeta.*` do i18n. Para ter um link público: App Store Connect > seu app > TestFlight > crie um grupo de **testadores externos**, adicione um build (o primeiro passa pela revisão Beta da Apple) e ative **Link público**; copie o `https://testflight.apple.com/join/...` para `NEXT_PUBLIC_TESTFLIGHT_URL`.
 - **`LEGAL_IS_DRAFT`** em `web/src/lib/site.ts`: enquanto for `true`, Termos e Privacidade mostram o aviso de rascunho. Depois da revisão jurídica, mude para `false` e atualize `LEGAL_UPDATED_AT`.
 - Versão em inglês para buscadores: `?lang=en` (`web/src/middleware.ts`; só vale se o visitante ainda não escolheu idioma).
 - Áreas logadas têm `noindex` e ficam bloqueadas no `robots.txt`. Página pública nova: adicione em `PUBLIC_PAGES` (`web/src/lib/site.ts`) para entrar no sitemap.

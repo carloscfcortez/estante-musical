@@ -23,7 +23,7 @@ export default function Header() {
                 {me.image ? <img src={me.image} alt="" className="h-7 w-7 rounded-full" /> : null}
                 <span className="hidden sm:inline">{me.name ?? me.email}</span>
               </Link>
-              <button onClick={() => signOut({ callbackUrl: "/" })} className="text-slate-500 hover:text-slate-900">{t("common.signOut")}</button>
+              <button onClick={() => signOut({ callbackUrl: "/login" })} className="text-slate-500 hover:text-slate-900">{t("common.signOut")}</button>
             </>
           )}
         </div>

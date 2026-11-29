@@ -86,7 +86,17 @@ export async function issueMobileToken(userId: string) {
 }
 
 // Valida um id_token do Google vindo do app (expo-auth-session).
-export async function verifyGoogleIdToken(idToken: string) {
+// Devolve o motivo exato da recusa, que o app mostra na tela.
+export type GoogleTokenResult =
+  | { ok: true; email: string; name?: string; picture?: string }
+  | { ok: false; reason: "googleUnreachable" | "googleTokenInvalid" | "googleWrongIssuer" | "googleEmailUnverified" }
+  | { ok: false; reason: "googleAudience"; aud: string };
+
+export const googleAllowedClientIds = () =>
+  [process.env.GOOGLE_CLIENT_ID, ...(process.env.GOOGLE_MOBILE_CLIENT_IDS ?? "").split(",")]
+    .map((s) => s?.trim()).filter((s): s is string => !!s);
+
+export async function verifyGoogleIdToken(idToken: string): Promise<GoogleTokenResult> {
   const t0 = Date.now();
   const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`, {
     signal: AbortSignal.timeout(10_000),
@@ -94,21 +104,24 @@ export async function verifyGoogleIdToken(idToken: string) {
     console.warn(`[auth/mobile] não consegui falar com o Google em ${Date.now() - t0}ms:`, (e as Error).message);
     return null;
   });
-  if (!res) return null;
+  if (!res) return { ok: false, reason: "googleUnreachable" };
   console.log(`[auth/mobile] Google tokeninfo ${res.status} em ${Date.now() - t0}ms`);
   if (!res.ok) {
     console.warn("[auth/mobile] id_token do Google inválido ou expirado:", res.status);
-    return null;
+    return { ok: false, reason: "googleTokenInvalid" };
   }
-  const info = (await res.json()) as { aud: string; email?: string; email_verified?: string; name?: string; picture?: string };
-  const allowed = [process.env.GOOGLE_CLIENT_ID, ...(process.env.GOOGLE_MOBILE_CLIENT_IDS ?? "").split(",")]
-    .map((s) => s?.trim()).filter(Boolean);
+  const info = (await res.json()) as { aud: string; iss?: string; email?: string; email_verified?: string | boolean; name?: string; picture?: string };
+  if (info.iss && !["accounts.google.com", "https://accounts.google.com"].includes(info.iss)) {
+    console.warn(`[auth/mobile] emissor inesperado: ${info.iss}`);
+    return { ok: false, reason: "googleWrongIssuer" };
+  }
+  const allowed = googleAllowedClientIds();
   if (!allowed.includes(info.aud)) {
-    console.warn(`[auth/mobile] client ID ${info.aud} não está em GOOGLE_CLIENT_ID / GOOGLE_MOBILE_CLIENT_IDS`);
-    return null;
+    console.warn(`[auth/mobile] client ID ${info.aud} não está em GOOGLE_CLIENT_ID / GOOGLE_MOBILE_CLIENT_IDS (aceitos: ${allowed.length})`);
+    return { ok: false, reason: "googleAudience", aud: info.aud };
   }
-  if (!info.email || info.email_verified !== "true") return null;
-  return info;
+  if (!info.email || String(info.email_verified) !== "true") return { ok: false, reason: "googleEmailUnverified" };
+  return { ok: true, email: info.email, name: info.name, picture: info.picture };
 }
 
 export type SessionUser = { id: string; instrument: string | null };

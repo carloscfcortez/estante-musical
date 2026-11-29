@@ -15,9 +15,13 @@ async function login(req: Request) {
   };
   let userId: string | null = null;
   if (body.idToken) {
-    const info = await verifyGoogleIdToken(body.idToken);
-    if (!info?.email) return apiError(401, "googleLoginRejected", undefined, req);
-    userId = await upsertUser(info.email, info.name, info.picture);
+    const r = await verifyGoogleIdToken(body.idToken);
+    if (!r.ok) {
+      // Só o fim do client ID vai para o app: basta para comparar com o Google Cloud.
+      const params = r.reason === "googleAudience" ? { clientId: `…${r.aud.replace(".apps.googleusercontent.com", "").slice(-6)}` } : undefined;
+      return apiError(r.reason === "googleUnreachable" ? 502 : 401, r.reason, params, req);
+    }
+    userId = await upsertUser(r.email, r.name, r.picture);
   } else if (body.email && body.password) {
     const u = await checkPassword(body.email, body.password);
     if (!u) return apiError(401, "wrongCredentials", undefined, req);

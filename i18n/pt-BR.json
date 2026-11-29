@@ -377,7 +377,12 @@
     "loginMissingCredentials": "Login inválido: nenhum token ou e-mail enviado.",
     "googleNoToken": "O Google não devolveu o token de login. Tente de novo.",
     "serverTimeout": "O servidor não respondeu em {seconds} s ({url}). Confira se o `npm run dev` está rodando e o EXPO_PUBLIC_API_URL.",
-    "networkError": "Sem conexão com {url}. No celular, use o IP do computador no EXPO_PUBLIC_API_URL, não localhost."
+    "networkError": "Sem conexão com {url}. No celular, use o IP do computador no EXPO_PUBLIC_API_URL, não localhost.",
+    "googleUnreachable": "O servidor não conseguiu falar com o Google para validar o login. Tente de novo.",
+    "googleTokenInvalid": "O Google disse que o token de login é inválido ou expirou. Tente entrar de novo.",
+    "googleWrongIssuer": "O token de login não foi emitido pelo Google.",
+    "googleAudience": "Este app (client ID {clientId}) não está liberado no servidor. Adicione o client ID iOS/Android em GOOGLE_MOBILE_CLIENT_IDS no servidor e reinicie.",
+    "googleEmailUnverified": "O e-mail desta conta Google não está verificado."
   },
   "email": {
     "resetSubject": "Criar nova senha · Estante Musical",
@@ -480,7 +485,7 @@
     "faq": {
       "title": "Perguntas frequentes",
       "q1": "Preciso instalar alguma coisa?",
-      "a1": "Não. O Estante Musical funciona no navegador do computador e do celular. O app para celular também está a caminho.",
+      "a1": "Não. O Estante Musical funciona no navegador do computador e do celular. O app para iPhone está em teste: peça acesso na seção \"App para iPhone em teste\".",
       "q2": "De onde vêm as partituras?",
       "a2": "Da sua orquestra: PDFs que vocês enviam e fontes que vocês adicionam, como sites e pastas públicas do Google Drive.",
       "q3": "Como a busca sabe qual é o meu instrumento?",
@@ -516,7 +521,24 @@
     },
     "home": "Início",
     "lastUpdated": "Última atualização: {date}",
-    "draftNotice": "Rascunho: este texto ainda será revisado juridicamente antes da publicação oficial."
+    "draftNotice": "Rascunho: este texto ainda será revisado juridicamente antes da publicação oficial.",
+    "iosBeta": {
+      "badge": "Beta",
+      "title": "App para iPhone em teste",
+      "text": "O app do Estante Musical para iPhone está em fase de testes pelo TestFlight, da Apple. Peça acesso, use no ensaio e ajude a melhorar o app antes do lançamento.",
+      "step1": "Peça acesso pelo botão (abre o WhatsApp) e informe o e-mail da sua conta Apple.",
+      "step2": "Você recebe o convite do TestFlight nesse e-mail.",
+      "step3": "Instale o TestFlight pela App Store e depois o Estante Musical.",
+      "stepLink1": "Abra o link no iPhone e instale o TestFlight pela App Store.",
+      "stepLink2": "Toque em \"Aceitar\" e depois em \"Instalar\" para baixar o Estante Musical.",
+      "request": "Solicitar acesso ao teste",
+      "join": "Entrar no teste pelo TestFlight",
+      "android": "Android: em breve. Enquanto isso, use o Estante Musical pelo navegador do celular.",
+      "footerTitle": "App para iPhone",
+      "emailSubject": "Quero testar o app do Estante Musical para iPhone",
+      "emailBody": "Olá! Quero participar do teste do app Estante Musical para iPhone.\n\nNome:\nE-mail da conta Apple (Apple ID):\nOrquestra ou igreja:\n",
+      "whatsappMessage": "Olá! Quero participar do teste do app Estante Musical para iPhone (TestFlight).\n\nNome:\nE-mail da conta Apple (Apple ID):\nOrquestra ou igreja:"
+    }
   },
   "about": {
     "title": "Sobre o projeto",

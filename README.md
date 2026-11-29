@@ -1,4 +1,4 @@
-# Partituras: orquestra e louvores
+# Estante Musical: partituras de orquestra e louvor
 
 Primeira versão (v1). Monorepo com:
 
@@ -9,12 +9,14 @@ Banco: **Neon (PostgreSQL)**. Arquivos: **Firebase Storage** (bucket privado; os
 
 ## O que já funciona
 
-- Login com Google (web: NextAuth; app: expo-auth-session, trocando o id_token por um token da API).
+- Login com Google ou com e-mail e senha, com recuperação de senha (web: NextAuth; app: troca o login por um token da API).
 - Cadastrar orquestra, código de convite (copiar/compartilhar, gerar novo), entrar com código, lista de membros.
+- Configurações da orquestra (aba ⚙︎ Configurações): renomear, adicionar membros por e-mail (convite pendente para quem ainda não tem conta), remover membros, trocar papéis, transferir posse e apagar a orquestra.
 - Perfil com o instrumento que a pessoa toca (e parte, ex. violino 2ª). Na busca, a partitura do instrumento dela vem no topo como "Seu instrumento".
 - Enviar PDF (até 30 MB) ou cadastrar link de site / Google Drive.
 - Busca (módulo `web/src/lib/search`): título, compositor, número do hino, instrumento e texto do PDF, sem acento e tolerante a erro de digitação. Fontes (site / pasta do Drive) com sincronização em `/api/sources`.
 - Visualizador de PDF (pdf.js) com rolagem, zoom e tela cheia. No app, o mesmo leitor abre em uma WebView.
+- Interface em português (pt-BR) e inglês (en), com seletor de idioma com bandeira na web e no app. Traduções em `i18n/`, compatíveis com o Tolgee (veja "Idiomas e Tolgee").
 
 ## Rodar localmente
 
@@ -22,36 +24,101 @@ Banco: **Neon (PostgreSQL)**. Arquivos: **Firebase Storage** (bucket privado; os
 
 ```bash
 cd web
-cp .env.example .env.local   # preencha DATABASE_URL, NEXTAUTH_SECRET, Google e Firebase
+cp .env.example .env.local   # preencha as variáveis (tabela abaixo)
 npm install
-npm run dev                  # http://localhost:3000
+npm run dev                  # http://localhost:3000 (escuta em 0.0.0.0, acessível na rede)
 ```
 
-As tabelas são criadas sozinhas na primeira requisição.
-Para testar sem Google, use `DEV_LOGIN=true` no `.env.local` (só em desenvolvimento).
-Sem as variáveis do Firebase, os PDFs ficam em `web/data/uploads` (só em desenvolvimento).
+- As tabelas são criadas sozinhas na primeira requisição, e as migrações de dados (tabela `schema_migrations`) também rodam sozinhas.
+- Para testar sem Google, use `DEV_LOGIN=true` no `.env.local` (só em desenvolvimento).
+- Sem as variáveis do Firebase, os PDFs ficam em `web/data/uploads` (só em desenvolvimento).
+- Sem `RESEND_API_KEY`, o link de recuperação de senha aparece no terminal.
 
 ### 2. App (Expo)
 
 ```bash
 cd mobile
-cp .env.example .env         # EXPO_PUBLIC_API_URL = IP do seu computador, ex. http://192.168.0.10:3000
-npm install
-npx expo start
+cp .env.example .env
+npm install                  # também aplica os patches de mobile/patches (patch-package)
+npx expo start -c            # Expo Go: login com e-mail e senha
+npx expo run:ios             # build nativo: necessário para o login com Google
+npx expo run:android
 ```
 
-O login Google no app precisa de um *development build* (`npx expo run:ios` / `run:android` ou `eas build --profile development`), porque o Expo Go não aceita o redirecionamento do Google.
+**Endereço da API (`EXPO_PUBLIC_API_URL`)**
+
+| Onde o app roda | Valor |
+| --- | --- |
+| Simulador iOS | `http://localhost:3000` |
+| Emulador Android | `http://localhost:3000` (o app troca sozinho para `10.0.2.2`, que é o Mac visto do emulador) |
+| Celular físico | IP do computador na mesma rede, ex. `http://192.168.0.10:3000` (`ipconfig getifaddr en0`) |
+
+Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, o firewall do Mac precisa deixar o "node" receber conexões.
+
+### Logs
+
+- **App** (terminal do `npx expo start`): `[api] servidor: ...` ao abrir, `[api] → POST /api/...` em cada chamada, `[api] ← 200 ... (120 ms)` na resposta e `[api] ✕` em timeout ou erro de rede. Timeout de 20 s (envio de PDF: 120 s).
+- **Servidor** (terminal do `npm run dev`): `[api] POST /api/auth/mobile 200 120ms`, uma linha por chamada (aviso se passar de 3 s ou der erro 500). No login Google do app, também `[auth/mobile] ...` com o tempo do Google e o motivo de uma recusa.
+- Os logs nunca mostram token, senha nem corpo da requisição.
+
+## Variáveis de ambiente
+
+**web/.env.local**
+
+| Variável | Para quê |
+| --- | --- |
+| `DATABASE_URL` | Neon (connection string *pooled*) |
+| `NEXTAUTH_SECRET`, `NEXTAUTH_URL` | Sessão do NextAuth e token do app |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Login Google no web |
+| `GOOGLE_MOBILE_CLIENT_IDS` | IDs dos clientes iOS e Android do app, separados por vírgula |
+| `FIREBASE_STORAGE_BUCKET`, `FIREBASE_SERVICE_ACCOUNT` | Storage dos PDFs |
+| `DEV_LOGIN` | `true` só em desenvolvimento (login de teste) |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` | E-mail de recuperação de senha |
+| `NEXT_PUBLIC_TOLGEE_API_URL`, `NEXT_PUBLIC_TOLGEE_API_KEY` | Opcional: editar traduções no Tolgee (ver `i18n/README.md`) |
+
+**mobile/.env**
+
+| Variável | Para quê |
+| --- | --- |
+| `EXPO_PUBLIC_API_URL` | Endereço da API (tabela acima) |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Login Google no app |
+| `EXPO_PUBLIC_DEV_LOGIN` | `true` mostra o login de teste (o servidor também precisa de `DEV_LOGIN=true`) |
 
 ## Configuração das contas
 
-- **Google OAuth** (Google Cloud Console > Credenciais): um cliente "Aplicativo da Web" (redirect `http://localhost:3000/api/auth/callback/google`) e, para o app, clientes iOS e Android. Coloque os IDs do app em `GOOGLE_MOBILE_CLIENT_IDS` no web.
+- **Google OAuth** (Google Cloud Console > APIs e serviços > Credenciais):
+  - Web: cliente "Aplicativo da Web" com redirect `http://localhost:3000/api/auth/callback/google`.
+  - iOS: cliente "iOS" com bundle ID `com.connectblue.estantemusical`.
+  - Android: cliente "Android" com pacote `com.connectblue.estantemusical` e o SHA-1 de debug (`cd mobile/android && ./gradlew signingReport`). Em configurações avançadas, ative "Esquema de URI personalizado".
+  - Coloque os IDs iOS e Android em `GOOGLE_MOBILE_CLIENT_IDS` (web) e nos `EXPO_PUBLIC_GOOGLE_*` (mobile).
 - **Neon**: crie o projeto e copie a connection string *pooled* para `DATABASE_URL`.
 - **Firebase**: ative o Storage, gere uma chave de conta de serviço e cole o JSON em `FIREBASE_SERVICE_ACCOUNT`; `FIREBASE_STORAGE_BUCKET` = nome do bucket. Deixe as regras do Storage bloqueando acesso direto (`allow read, write: if false;`).
 
 ## Suposições da v1
 
 1. Um app web responsivo + um app Expo que consome a mesma API do Next.js.
-2. Quem cria a orquestra é admin; quem entra por código é membro. Qualquer membro pode enviar partituras; só admin ou quem enviou pode excluir.
+2. Papéis da orquestra (`web/src/lib/roles.ts`): **owner** (Dono: tudo, inclusive apagar e transferir posse), **admin** (nome, membros, papéis, fontes), **librarian** (Arquivista: envia/remove partituras e fontes), **musician** (Músico: vê, busca e baixa). Quem cria é owner; quem entra por código ou convite é musician.
 3. O código de convite é de 6 caracteres e não expira (o admin pode gerar outro).
 4. Links do Google Drive precisam estar compartilhados como "qualquer pessoa com o link".
 5. Nada foi publicado nem hospedado. A escolha de hospedagem (ex.: Vercel) fica para depois.
+
+## Mudanças que exigem atenção
+
+### Sempre (app mobile)
+
+- **Login Google só funciona no build nativo.** O Google recusa o redirect `exp://` do Expo Go (erro 400 `invalid_request`). No Expo Go, entre com e-mail e senha.
+- **Mudou `bundleIdentifier`, `package` ou `scheme` no `app.json`?** Rode `npx expo prebuild --clean` antes do `npx expo run:ios` / `run:android`. O `scheme` inclui `com.connectblue.estantemusical`, que é para onde o Google devolve o login.
+- **Patch `expo-modules-jsi` (Xcode 26).** O Expo SDK 58 é feito para o Xcode 27. No Xcode 26 o build falha com `sending 'slot' risks causing data races` (xcodebuild exit 65). O arquivo `mobile/patches/expo-modules-jsi+58.0.24.patch` corrige isso e é aplicado sozinho no `npm install` (`postinstall: patch-package`). Ao atualizar o Expo ou o Xcode 27, confira se o patch ainda é necessário. Se a versão do pacote mudar, o `patch-package` avisa e o patch precisa ser refeito ou apagado.
+- **Ícone do app** (`mobile/assets/icon.png` e ícones Android) só aparece no build nativo, não no Expo Go.
+
+### 2026-11-29: nomes em inglês (migração `001_english_values`)
+
+- Rotas, parâmetros e valores do banco foram renomeados (ex. `/orchestras/[id]`, `category=worship`, `instrument=trumpet`). A migração `001_english_values` converte os dados existentes na primeira vez que o servidor sobe. Links antigos (`/o/...`) não funcionam mais.
+
+### 2026-11-29: papéis da orquestra (migração `002_roles`)
+
+- **Banco:** na primeira requisição depois de atualizar, a migração `002_roles` converte os papéis: quem criou cada orquestra vira `owner`, `member` vira `musician`, e quem já era `admin` continua `admin`. Não precisa rodar nada à mão, mas faça backup do Neon (branch) antes se houver dados reais.
+- **API:** `DELETE /api/orchestras/:id` agora **apaga a orquestra** (só owner). Para sair, use `POST /api/orchestras/:id/leave`. Cuidado: uma versão antiga do app que use "Sair" chamava esse `DELETE`; se quem tocar for o dono, a orquestra é apagada. Não use builds antigos do app com o servidor novo.
+- **Permissões:** músicos não podem mais enviar partituras (`POST /api/orchestras/:id/scores` exige librarian ou acima).
+- **Novas rotas:** `PATCH /api/orchestras/:id/members/:userId` `{ role }`, `POST /api/orchestras/:id/transfer` `{ userId }`.
+- Atualize web e app juntos.

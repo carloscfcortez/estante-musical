@@ -48,7 +48,10 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <Link href="/" className="text-xs text-slate-500 hover:underline">← Orquestras</Link>
-            <h1 className="text-2xl font-semibold">{o?.name ?? "…"}</h1>
+            <h1 className="flex items-center gap-2 text-2xl font-semibold">
+              {o?.name ?? "…"}
+              {o && <Link href={`/o/${id}/configuracoes`} title="Configurações" className="text-base font-normal text-slate-400 hover:text-slate-700">⚙︎</Link>}
+            </h1>
             {o?.description && <p className="text-sm text-slate-500">{o.description}</p>}
           </div>
           {o && (
@@ -79,6 +82,9 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
                 {m.role === "admin" && <span className="rounded bg-indigo-100 px-2 py-0.5 text-xs text-indigo-700">admin</span>}
               </li>
             ))}
+            {o.role === "admin" && (
+              <li className="px-4 py-3 text-sm"><Link href={`/o/${id}/configuracoes`} className="text-indigo-600 hover:underline">Adicionar ou remover membros →</Link></li>
+            )}
           </ul>
         )}
 

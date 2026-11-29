@@ -1,7 +1,11 @@
 export type Me = { id: string; email: string; name: string | null; image: string | null; instrument: string | null };
 export type OrchestraSummary = { id: string; name: string; description: string | null; role: string; members: number; scores: number };
 export type Member = { id: string; name: string | null; email: string; image: string | null; instrument: string | null; role: string };
-export type OrchestraDetail = { id: string; name: string; description: string | null; invite_code: string; role: string; members: Member[] };
+export type Invite = { email: string; created_at: string };
+export type OrchestraDetail = {
+  id: string; name: string; description: string | null; invite_code: string; created_by: string; role: string;
+  members: Member[]; invites: Invite[];
+};
 export type ScoreItem = {
   id: string; title: string; composer: string | null; category: string; instrument: string | null;
   tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; recommended?: boolean | number;

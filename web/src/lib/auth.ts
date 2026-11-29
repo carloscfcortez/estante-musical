@@ -5,14 +5,16 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { headers } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { one, sql, newId, getUser } from "./db";
+import { normalizeEmail, verifyPassword } from "./password";
+import { tooMany } from "./ratelimit";
 
 export async function upsertUser(email: string, name?: string | null, image?: string | null) {
   await sql(
     `INSERT INTO users (id, email, name, image) VALUES ($1,$2,$3,$4)
      ON CONFLICT (email) DO UPDATE SET name = COALESCE(users.name, EXCLUDED.name), image = COALESCE(EXCLUDED.image, users.image)`,
-    [newId(), email, name ?? null, image ?? null]
+    [newId(), email.trim().toLowerCase(), name ?? null, image ?? null]
   );
-  return (await one<{ id: string }>("SELECT id FROM users WHERE email = $1", [email]))!.id;
+  return (await one<{ id: string }>("SELECT id FROM users WHERE email = $1", [email.trim().toLowerCase()]))!.id;
 }
 
 export const devLoginEnabled = process.env.DEV_LOGIN === "true" && process.env.NODE_ENV !== "production";
@@ -25,6 +27,16 @@ if (googleEnabled) {
     clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
   }));
 }
+// Login com e-mail e senha (contas criadas em /cadastro).
+providers.push(CredentialsProvider({
+  id: "senha",
+  name: "E-mail e senha",
+  credentials: { email: { label: "E-mail", type: "email" }, password: { label: "Senha", type: "password" } },
+  async authorize(c) {
+    const u = await checkPassword(c?.email, c?.password);
+    return u ? { id: u.id, email: u.email, name: u.name } : null;
+  },
+}));
 if (devLoginEnabled) {
   providers.push(CredentialsProvider({
     id: "dev",
@@ -52,6 +64,15 @@ export const authOptions: NextAuthOptions = {
     },
   },
 };
+
+export async function checkPassword(email: unknown, password: unknown) {
+  const e = normalizeEmail(email);
+  if (!e || typeof password !== "string") return null;
+  if (tooMany(`login:${e}`, 10, 15 * 60_000)) return null; // 10 tentativas / 15 min por e-mail
+  const u = await one<{ id: string; email: string; name: string | null; password_hash: string | null }>(
+    "SELECT id, email, name, password_hash FROM users WHERE lower(email) = $1", [e]);
+  return u && (await verifyPassword(password, u.password_hash)) ? u : null;
+}
 
 // ---- Token do app mobile (Bearer) ----
 const secret = () => new TextEncoder().encode(process.env.NEXTAUTH_SECRET || "dev-secret-troque");

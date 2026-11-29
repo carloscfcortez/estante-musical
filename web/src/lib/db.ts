@@ -52,6 +52,13 @@ const SCHEMA = `
     created_at TIMESTAMPTZ DEFAULT now()
   );
   CREATE INDEX IF NOT EXISTS scores_orchestra_idx ON scores (orchestra_id);
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+  CREATE TABLE IF NOT EXISTS password_resets (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ
+  );
 `;
 
 export function ensureSchema() {

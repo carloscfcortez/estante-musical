@@ -22,7 +22,14 @@ export default function OrchestraScreen() {
 
   return (
     <View style={s.screen}>
-      <Stack.Screen options={{ title: o?.name ?? name ?? "Orquestra" }} />
+      <Stack.Screen options={{
+        title: o?.name ?? name ?? "Orquestra",
+        headerRight: () => (
+          <Pressable hitSlop={10} onPress={() => router.push({ pathname: "/o/configuracoes", params: { id } })}>
+            <Text style={{ color: C.primary, fontSize: 15 }}>Ajustes</Text>
+          </Pressable>
+        ),
+      }} />
       <FlatList
         data={works}
         keyExtractor={(w) => w.work_key}

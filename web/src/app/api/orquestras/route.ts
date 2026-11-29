@@ -1,8 +1,10 @@
 import { route, json, HttpError } from "@/lib/api";
 import { sql, tx, newId, newInviteCode } from "@/lib/db";
+import { claimInvites } from "@/lib/invites";
 
-export const GET = route(async (_req, _ctx, user) =>
-  json(
+export const GET = route(async (_req, _ctx, user) => {
+  await claimInvites(user.id); // convites por e-mail viram participação
+  return json(
     await sql(
       `SELECT o.id, o.name, o.description, m.role,
         (SELECT COUNT(*)::int FROM memberships WHERE orchestra_id = o.id) AS members,
@@ -11,8 +13,8 @@ export const GET = route(async (_req, _ctx, user) =>
        WHERE m.user_id = $1 ORDER BY lower(o.name)`,
       [user.id]
     )
-  )
-);
+  );
+});
 
 export const POST = route(async (req, _ctx, user) => {
   const b = (await req.json()) as { name?: string; description?: string };

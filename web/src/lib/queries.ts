@@ -59,6 +59,38 @@ export function useNewInviteCode(id: string) {
   });
 }
 
+export function useUpdateOrchestra(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (b: { name?: string; description?: string | null }) => http.patch(`orquestras/${id}`, { json: b }).json(),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
+  });
+}
+
+export function useAddMember(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (email: string) => http.post(`orquestras/${id}/membros`, { json: { email } }).json<{ status: "adicionado" | "convidado" }>(),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
+  });
+}
+
+export function useRemoveMember(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => http.delete(`orquestras/${id}/membros/${userId}`).json(),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["orchestra", id] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
+  });
+}
+
+export function useCancelInvite(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (email: string) => http.delete(`orquestras/${id}/convites`, { searchParams: { email } }).json(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orchestra", id] }),
+  });
+}
+
 export function useAddScore(orchestraId: string) {
   const qc = useQueryClient();
   return useMutation({

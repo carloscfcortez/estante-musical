@@ -13,6 +13,8 @@ function Inner() {
   return (
     <Stack screenOptions={{ headerTintColor: C.primary, headerStyle: { backgroundColor: "#fff" }, contentStyle: { backgroundColor: C.bg } }}>
       <Stack.Screen name="index" options={{ title: "Estante Musical" }} />
+      <Stack.Screen name="cadastro" options={{ title: "Criar conta" }} />
+      <Stack.Screen name="esqueci-senha" options={{ title: "Esqueci minha senha" }} />
       <Stack.Screen name="perfil" options={{ title: "Meu perfil" }} />
       <Stack.Screen name="o/[id]" options={{ title: "Orquestra" }} />
       <Stack.Screen name="o/adicionar" options={{ title: "Nova partitura", presentation: "modal" }} />

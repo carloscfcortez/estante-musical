@@ -1,35 +1,64 @@
 "use client";
+import Link from "next/link";
 import { signIn } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import AuthCard from "./AuthCard";
+
+const GoogleIcon = () => (
+  <svg viewBox="0 0 48 48" className="h-5 w-5"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+);
 
 export default function Login({ google, dev }: { google: boolean; dev: boolean }) {
-  const [email, setEmail] = useState("");
+  const sp = useSearchParams();
+  const [email, setEmail] = useState(sp.get("email") ?? "");
+  const [password, setPassword] = useState("");
+  const [devEmail, setDevEmail] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const notice = sp.get("ok") === "cadastro" ? "Conta criada! Entre com seu e-mail e senha."
+    : sp.get("ok") === "senha" ? "Senha alterada! Entre com a nova senha." : null;
+
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="card w-full max-w-sm space-y-6 p-8 text-center">
+    <AuthCard title="Entrar" subtitle="Estante Musical · orquestra e louvores">
+      {notice && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
+      {google && (
+        <button className="btn-ghost w-full py-3" onClick={() => signIn("google", { callbackUrl: "/" })}>
+          <GoogleIcon /> Entrar com Google
+        </button>
+      )}
+      {google && <div className="flex items-center gap-3 text-xs text-slate-400"><hr className="flex-1" />ou<hr className="flex-1" /></div>}
+
+      <form className="space-y-3" onSubmit={async (e) => {
+        e.preventDefault(); setErr(null); setBusy(true);
+        const r = await signIn("senha", { email, password, redirect: false });
+        setBusy(false);
+        if (r?.ok) window.location.href = "/";
+        else setErr("E-mail ou senha incorretos.");
+      }}>
+        <div><label className="label">E-mail</label><input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <div>
-          <a href="/" className="block text-5xl">🎼</a>
-          <h1 className="mt-3 text-2xl font-semibold">Estante Musical</h1>
-          <p className="mt-1 text-sm text-slate-500">Orquestra e louvores, tudo em um lugar.</p>
+          <div className="flex items-center justify-between">
+            <label className="label">Senha</label>
+            <Link href={`/esqueci-senha${email ? `?email=${encodeURIComponent(email)}` : ""}`} className="mb-1 text-xs text-indigo-600 hover:underline">Esqueci minha senha</Link>
+          </div>
+          <input className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        {google ? (
-          <button className="btn-ghost w-full py-3" onClick={() => signIn("google", { callbackUrl: "/" })}>
-            <svg viewBox="0 0 48 48" className="h-5 w-5"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-            Entrar com Google
-          </button>
-        ) : (
-          <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
-            Login Google não configurado. Preencha GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET no arquivo .env.local.
-          </p>
-        )}
-        {dev && (
-          <form className="space-y-2 border-t pt-4 text-left" onSubmit={(e) => { e.preventDefault(); signIn("dev", { email, callbackUrl: "/" }); }}>
-            <label className="label">Login de teste (somente desenvolvimento)</label>
-            <input className="input" type="email" required placeholder="voce@exemplo.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button className="btn-primary w-full">Entrar para testar</button>
-          </form>
-        )}
-      </div>
-    </main>
+        {err && <p className="text-sm text-red-600">{err}</p>}
+        <button className="btn-primary w-full py-3" disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
+      </form>
+
+      <p className="text-center text-sm text-slate-600">
+        Ainda não tem conta? <Link href="/cadastro" className="font-medium text-indigo-600 hover:underline">Criar conta</Link>
+      </p>
+
+      {dev && (
+        <form className="space-y-2 border-t border-slate-200 pt-4" onSubmit={(e) => { e.preventDefault(); signIn("dev", { email: devEmail, callbackUrl: "/" }); }}>
+          <label className="label">Login de teste (somente desenvolvimento)</label>
+          <input className="input" type="email" required placeholder="voce@exemplo.com" value={devEmail} onChange={(e) => setDevEmail(e.target.value)} />
+          <button className="btn-ghost w-full">Entrar para testar</button>
+        </form>
+      )}
+    </AuthCard>
   );
 }

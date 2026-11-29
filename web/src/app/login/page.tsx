@@ -1,13 +1,12 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions, devLoginEnabled, googleEnabled } from "@/lib/auth";
-import { getServerT } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import Login from "@/components/Login";
 
 export async function generateMetadata() {
-  const t = await getServerT();
-  return { title: t("meta.loginTitle") };
+  return pageMetadata("/login", "meta.loginTitle", "meta.homeDescription");
 }
 
 export default async function LoginPage() {

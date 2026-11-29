@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useTranslate } from "@tolgee/react";
 import LanguageSwitcher from "./LanguageSwitcher";
+import SiteFooter from "./site/SiteFooter";
 
 // Landing pública do Estante Musical (mostrada em "/" para quem não está logado).
 // Os botões "Entrar" levam para /login.
@@ -207,12 +208,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-slate-500 sm:flex-row">
-          <Logo className="text-slate-700" />
-          <p>{t("landing.footer")}</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,16 +1,16 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { getServerT } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
+import HomeJsonLd from "@/components/site/JsonLd";
 import Landing from "@/components/Landing";
 import Dashboard from "@/components/Dashboard";
 
 export async function generateMetadata() {
-  const t = await getServerT();
-  return { title: t("meta.homeTitle"), description: t("meta.homeDescription") };
+  return pageMetadata("/", "meta.homeTitle", "meta.homeDescription");
 }
 
 export default async function Home() {
   const session = await getServerSession(authOptions);
-  if (!session) return <Landing />;
+  if (!session) return <><HomeJsonLd /><Landing /></>;
   return <Dashboard />;
 }

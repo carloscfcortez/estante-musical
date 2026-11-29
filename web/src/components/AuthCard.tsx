@@ -6,7 +6,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 export default function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <main className="relative flex min-h-screen items-center justify-center p-4">
-      <LanguageSwitcher className="absolute right-4 top-4" />
+      <div className="absolute right-4 top-4"><LanguageSwitcher /></div>
       <div className="card w-full max-w-sm space-y-5 p-8">
         <div className="text-center">
           <Link href="/" className="block text-5xl">🎼</Link>

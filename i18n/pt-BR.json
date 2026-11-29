@@ -37,7 +37,17 @@
     "description": "Partituras da orquestra e dos louvores",
     "homeTitle": "Estante Musical · Partituras da orquestra e do louvor",
     "homeDescription": "Guarde, organize e encontre as partituras da sua orquestra ou grupo de louvor. PDFs, sites e Google Drive em um só lugar, com busca pelo seu instrumento.",
-    "loginTitle": "Entrar · Estante Musical"
+    "loginTitle": "Entrar · Estante Musical",
+    "aboutTitle": "Sobre o projeto · Estante Musical",
+    "aboutDescription": "Conheça o Estante Musical: um lugar para orquestras e grupos de louvor guardarem, organizarem e encontrarem suas partituras.",
+    "contactTitle": "Contato · Estante Musical",
+    "contactDescription": "Fale com a equipe do Estante Musical: dúvidas, sugestões, suporte e pedidos de remoção de conteúdo.",
+    "termsTitle": "Termos de uso · Estante Musical",
+    "termsDescription": "Termos de uso do Estante Musical, app de partituras para orquestras e grupos de louvor.",
+    "privacyTitle": "Política de privacidade · Estante Musical",
+    "privacyDescription": "Como o Estante Musical coleta, usa e protege os seus dados pessoais, de acordo com a LGPD.",
+    "signupTitle": "Criar conta · Estante Musical",
+    "keywords": "partituras, partitura pdf, orquestra, louvor, hinos, harpa cristã, música de igreja, grupo de louvor, regente, organizar partituras"
   },
   "category": {
     "worship": "Louvor",
@@ -483,5 +493,154 @@
       "button": "Entrar com Google"
     },
     "footer": "estantemusical.com · Partituras para orquestras e louvor"
+  },
+  "site": {
+    "footer": {
+      "about": "O Estante Musical ajuda orquestras e grupos de louvor a guardar, organizar e encontrar as partituras certas para cada músico.",
+      "product": "Produto",
+      "project": "Projeto",
+      "legal": "Legal",
+      "features": "Recursos",
+      "howItWorks": "Como funciona",
+      "faq": "Perguntas frequentes",
+      "login": "Entrar",
+      "signup": "Criar conta",
+      "aboutLink": "Sobre o projeto",
+      "contact": "Contato",
+      "terms": "Termos de uso",
+      "privacy": "Política de privacidade",
+      "sitemap": "Mapa do site",
+      "rights": "© {year} Estante Musical. Todos os direitos reservados.",
+      "madeFor": "Feito para quem serve com música."
+    },
+    "home": "Início",
+    "lastUpdated": "Última atualização: {date}",
+    "draftNotice": "Rascunho: este texto ainda será revisado juridicamente antes da publicação oficial."
+  },
+  "about": {
+    "title": "Sobre o projeto",
+    "lead": "O Estante Musical nasceu dentro de uma orquestra de igreja, de um problema simples: no ensaio, ninguém achava a partitura certa.",
+    "s1": {
+      "title": "O problema",
+      "text": "As partituras ficam espalhadas em grupos de mensagem, e-mails, pastas do Google Drive e sites de hinários. Cada músico tem uma versão diferente, e encontrar a parte do próprio instrumento no celular, minutos antes do culto, é difícil."
+    },
+    "s2": {
+      "title": "O que o Estante Musical faz",
+      "text": "Reúne o repertório de cada orquestra ou grupo de louvor em um só lugar. Você envia PDFs ou conecta fontes, como sites e pastas públicas do Drive, e o Estante Musical indexa tudo. A busca entende números de hinos, títulos e autores, e mostra primeiro a partitura do seu instrumento."
+    },
+    "s3": {
+      "title": "Para quem é",
+      "text": "Para regentes, músicos e líderes de louvor de igrejas e projetos sociais: orquestras, bandas, grupos de câmara e corais com acompanhamento instrumental."
+    },
+    "s4": {
+      "title": "Como pensamos",
+      "text": "Simplicidade no dia a dia do ensaio, respeito aos direitos de quem escreveu e arranjou cada música e cuidado com os dados de cada pessoa."
+    },
+    "cta": "Começar agora"
+  },
+  "contact": {
+    "title": "Contato",
+    "lead": "Tem uma dúvida, sugestão ou encontrou um problema? Escreva para a gente.",
+    "emailLabel": "E-mail",
+    "topics": "Pode escrever sobre",
+    "topic1": "Dúvidas sobre como usar o app",
+    "topic2": "Sugestões de novos recursos",
+    "topic3": "Problemas técnicos ou erros",
+    "topic4": "Pedidos de remoção de conteúdo ou questões de direitos autorais",
+    "topic5": "Pedidos sobre os seus dados pessoais (LGPD)",
+    "response": "Respondemos em até 5 dias úteis.",
+    "write": "Enviar e-mail"
+  },
+  "terms": {
+    "title": "Termos de uso",
+    "intro": "Estes termos regem o uso do Estante Musical (estantemusical.com e o app para celular). Ao criar uma conta ou usar o serviço, você concorda com eles.",
+    "s1": {
+      "title": "1. O serviço",
+      "text": "O Estante Musical permite que orquestras e grupos de louvor guardem, organizem, busquem e visualizem partituras. O serviço pode mudar, ganhar ou perder recursos ao longo do tempo."
+    },
+    "s2": {
+      "title": "2. Conta",
+      "text": "Você pode entrar com sua conta Google ou com e-mail e senha. Você é responsável pelas atividades feitas na sua conta e por manter seu acesso seguro. Informe a gente se suspeitar de uso indevido."
+    },
+    "s3": {
+      "title": "3. Orquestras e papéis",
+      "text": "Quem cria uma orquestra é o seu administrador e pode convidar membros por código, definir papéis e remover pessoas ou conteúdos. Os membros veem o repertório da orquestra da qual participam."
+    },
+    "s4": {
+      "title": "4. Conteúdo e direitos autorais",
+      "text": "Você só deve enviar ou conectar partituras que tenha direito de usar e compartilhar com o seu grupo, como obras em domínio público, arranjos próprios ou materiais com permissão dos autores. O conteúdo continua sendo de quem o criou. O Estante Musical não reivindica propriedade sobre ele e remove materiais quando recebe um pedido fundamentado do titular dos direitos."
+    },
+    "s5": {
+      "title": "5. Fontes externas",
+      "text": "Ao adicionar um site ou uma pasta pública do Drive como fonte, você confirma que o uso daquele material pelo seu grupo é permitido. O Estante Musical apenas indexa e organiza os arquivos para o seu grupo e não é responsável pelo conteúdo de sites de terceiros."
+    },
+    "s6": {
+      "title": "6. Uso aceitável",
+      "text": "Não é permitido usar o serviço para distribuir material sem autorização, enviar arquivos maliciosos, tentar acessar dados de outras orquestras ou sobrecarregar o sistema."
+    },
+    "s7": {
+      "title": "7. Disponibilidade",
+      "text": "O serviço é oferecido como está. Trabalhamos para mantê-lo no ar e seguro, mas não garantimos que estará livre de falhas ou disponível o tempo todo. Mantenha cópias das suas partituras importantes."
+    },
+    "s8": {
+      "title": "8. Encerramento",
+      "text": "Você pode deixar de usar o serviço e pedir a exclusão da sua conta a qualquer momento. Podemos suspender contas que violem estes termos."
+    },
+    "s9": {
+      "title": "9. Responsabilidade",
+      "text": "Na medida permitida pela lei, o Estante Musical não responde por danos indiretos decorrentes do uso ou da impossibilidade de uso do serviço."
+    },
+    "s10": {
+      "title": "10. Alterações e lei aplicável",
+      "text": "Podemos atualizar estes termos e avisaremos sobre mudanças importantes. Estes termos seguem as leis do Brasil."
+    },
+    "s11": {
+      "title": "11. Contato",
+      "text": "Dúvidas sobre estes termos podem ser enviadas para o e-mail da página de contato."
+    }
+  },
+  "privacy": {
+    "title": "Política de privacidade",
+    "intro": "Esta política explica quais dados pessoais o Estante Musical coleta, por que, e quais são os seus direitos, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).",
+    "s1": {
+      "title": "1. Dados que coletamos",
+      "text": "Dados da conta: nome, e-mail e foto, recebidos do Google quando você entra com ele, ou informados no cadastro com e-mail e senha (a senha é guardada de forma criptografada). Dados de uso do app: instrumento escolhido no perfil, orquestras das quais participa e seu papel nelas, partituras enviadas e fontes adicionadas. Dados técnicos: registros básicos de acesso e erros, usados para segurança e para corrigir problemas."
+    },
+    "s2": {
+      "title": "2. Para que usamos",
+      "text": "Para criar e manter sua conta, mostrar o repertório das suas orquestras, ordenar a busca pelo seu instrumento, enviar e-mails do serviço (como redefinição de senha) e manter o sistema seguro. Não usamos seus dados para publicidade e não os vendemos."
+    },
+    "s3": {
+      "title": "3. Base legal",
+      "text": "Tratamos os dados para executar o serviço que você pediu ao criar a conta e, no caso de registros técnicos, pelo legítimo interesse de manter o serviço seguro."
+    },
+    "s4": {
+      "title": "4. Com quem compartilhamos",
+      "text": "Seu nome, foto e instrumento ficam visíveis para os membros das orquestras em que você está. Usamos fornecedores para operar o serviço, como Google (login e armazenamento de arquivos no Firebase), Neon (banco de dados) e o serviço de envio de e-mails. Esses fornecedores podem armazenar dados fora do Brasil, com as garantias previstas na LGPD."
+    },
+    "s5": {
+      "title": "5. Cookies",
+      "text": "Usamos apenas cookies necessários: o de sessão, que mantém você logado, e o de idioma, que lembra a língua escolhida. Não usamos cookies de publicidade."
+    },
+    "s6": {
+      "title": "6. Por quanto tempo guardamos",
+      "text": "Enquanto sua conta estiver ativa. Quando você pede a exclusão, apagamos ou anonimizamos seus dados em até 30 dias, exceto o que a lei exigir que seja mantido. Partituras enviadas a uma orquestra podem continuar disponíveis para o grupo, sem vínculo com você."
+    },
+    "s7": {
+      "title": "7. Seus direitos",
+      "text": "Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados, saber com quem eles são compartilhados e revogar consentimentos. Para isso, escreva para o e-mail da página de contato."
+    },
+    "s8": {
+      "title": "8. Segurança",
+      "text": "Usamos conexões criptografadas (HTTPS), senhas protegidas por hash e acesso restrito aos dados. Nenhum sistema é totalmente imune a falhas, mas avisaremos você e a autoridade competente em caso de incidente relevante."
+    },
+    "s9": {
+      "title": "9. Crianças e adolescentes",
+      "text": "Menores de 18 anos devem usar o serviço com autorização e acompanhamento dos pais ou responsáveis, como acontece na orquestra da igreja."
+    },
+    "s10": {
+      "title": "10. Alterações",
+      "text": "Podemos atualizar esta política. A data da última atualização fica no topo da página, e avisaremos sobre mudanças importantes."
+    }
   }
 }

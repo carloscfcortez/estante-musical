@@ -53,7 +53,7 @@ export default function Profile() {
             </div>
           </div>
           <p className="text-xs text-slate-500">{t("profile.hint")}</p>
-          <div><label className="label">{t("language.label")}</label><LanguageSwitcher /></div>
+          <div><label className="label">{t("language.label")}</label><LanguageSwitcher align="left" /></div>
           <div className="flex gap-2">
             <button className="btn-primary" disabled={update.isPending}>{saved ? t("common.saved") : t("common.save")}</button>
             <button type="button" className="btn-ghost" onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}>

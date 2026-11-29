@@ -2,11 +2,18 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import { getLocale, getServerT } from "@/i18n/server";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerT();
   return {
+    metadataBase: new URL(SITE_URL),
     title: t("common.appName"),
+    applicationName: t("common.appName"),
+    keywords: t("meta.keywords"),
+    openGraph: { type: "website", siteName: t("common.appName") },
+    twitter: { card: "summary_large_image" },
+    formatDetection: { telephone: false },
     description: t("meta.description"),
     manifest: "/manifest.webmanifest",
     icons: { icon: "/icon.svg", apple: "/icon.svg" },

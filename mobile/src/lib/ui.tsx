@@ -1,0 +1,31 @@
+import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
+
+export const C = { primary: "#4f46e5", bg: "#f8fafc", border: "#e2e8f0", text: "#0f172a", muted: "#64748b", ok: "#047857", okBg: "#d1fae5" };
+
+export function Button({ title, onPress, variant = "primary", disabled }: { title: string; onPress: () => void; variant?: "primary" | "ghost"; disabled?: boolean }) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [s.btn, variant === "ghost" ? s.ghost : s.primary, (pressed || disabled) && { opacity: 0.6 }]}>
+      <Text style={[s.btnText, variant === "ghost" && { color: C.text }]}>{title}</Text>
+    </Pressable>
+  );
+}
+
+export const Input = (p: TextInputProps) => <TextInput placeholderTextColor={C.muted} {...p} style={[s.input, p.style]} />;
+export const Card = ({ children }: { children: React.ReactNode }) => <View style={s.card}>{children}</View>;
+
+export const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: C.bg },
+  pad: { padding: 16, gap: 12 },
+  h1: { fontSize: 22, fontWeight: "700", color: C.text },
+  h2: { fontSize: 16, fontWeight: "600", color: C.text },
+  muted: { fontSize: 13, color: C.muted },
+  error: { color: "#dc2626", fontSize: 13 },
+  btn: { borderRadius: 10, paddingVertical: 12, paddingHorizontal: 16, alignItems: "center" },
+  primary: { backgroundColor: C.primary },
+  ghost: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border },
+  btnText: { color: "#fff", fontWeight: "600" },
+  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: C.text },
+  card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 14, gap: 10 },
+  badge: { fontSize: 11, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: "hidden" },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff" },
+});

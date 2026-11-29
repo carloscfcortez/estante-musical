@@ -1,0 +1,29 @@
+import { route, json, HttpError } from "@/lib/api";
+import { sql, tx, newId, newInviteCode } from "@/lib/db";
+
+export const GET = route(async (_req, _ctx, user) =>
+  json(
+    await sql(
+      `SELECT o.id, o.name, o.description, m.role,
+        (SELECT COUNT(*)::int FROM memberships WHERE orchestra_id = o.id) AS members,
+        (SELECT COUNT(*)::int FROM scores WHERE orchestra_id = o.id) AS scores
+       FROM orchestras o JOIN memberships m ON m.orchestra_id = o.id
+       WHERE m.user_id = $1 ORDER BY lower(o.name)`,
+      [user.id]
+    )
+  )
+);
+
+export const POST = route(async (req, _ctx, user) => {
+  const b = (await req.json()) as { name?: string; description?: string };
+  const name = b.name?.trim();
+  if (!name) throw new HttpError(400, "Informe o nome da orquestra.");
+  const id = newId();
+  await tx(async (q) => {
+    await q("INSERT INTO orchestras (id, name, description, invite_code, created_by) VALUES ($1,$2,$3,$4,$5)", [
+      id, name, b.description?.trim() || null, newInviteCode(), user.id,
+    ]);
+    await q("INSERT INTO memberships (orchestra_id, user_id, role) VALUES ($1,$2,'admin')", [id, user.id]);
+  });
+  return json({ id }, 201);
+});

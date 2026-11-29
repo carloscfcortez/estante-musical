@@ -28,7 +28,10 @@
       "expo-web-browser",
       "expo-secure-store"
     ],
-    "scheme": "partituras",
+    "scheme": [
+      "partituras",
+      "com.connectblue.estantemusical"
+    ],
     "experiments": {
       "typedRoutes": false
     },

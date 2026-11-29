@@ -126,7 +126,8 @@
       "passwordChanged": "Senha alterada! Entre com a nova senha.",
       "devTitle": "Login de teste (somente desenvolvimento)",
       "devPlaceholder": "voce@exemplo.com",
-      "devSubmit": "Entrar para testar"
+      "devSubmit": "Entrar para testar",
+      "googleNeedsDevBuild": "O login com Google não funciona no Expo Go. Use e-mail e senha aqui, ou rode o app com npx expo run:ios / run:android."
     },
     "signup": {
       "title": "Criar conta",

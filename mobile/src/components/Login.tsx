@@ -1,5 +1,6 @@
 import * as Google from "expo-auth-session/providers/google";
 import * as WebBrowser from "expo-web-browser";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import { Image, ScrollView, Text, View } from "react-native";
@@ -11,6 +12,9 @@ import { useTranslate } from "@tolgee/react";
 import LanguagePicker from "./LanguagePicker";
 
 WebBrowser.maybeCompleteAuthSession();
+
+// O Google não aceita o redirect exp:// do Expo Go; o login com Google só funciona num development build.
+const IN_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 // Login com Google: o app recebe o id_token e troca por um token da nossa API.
 export default function Login() {
@@ -48,7 +52,10 @@ export default function Login() {
       </View>
       {googleConfigured && (
         <>
-          <Button title={t("auth.login.withGoogle")} variant="ghost" disabled={!request} onPress={() => promptAsync()} />
+          <Button title={t("auth.login.withGoogle")} variant="ghost" disabled={!request} onPress={() => {
+            if (IN_EXPO_GO) { setErr(t("auth.login.googleNeedsDevBuild")); return; }
+            promptAsync();
+          }} />
           <Text style={[s.muted, { textAlign: "center" }]}>{t("common.or")}</Text>
         </>
       )}

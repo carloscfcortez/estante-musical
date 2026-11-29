@@ -126,7 +126,8 @@
       "passwordChanged": "Password changed! Sign in with your new password.",
       "devTitle": "Test login (development only)",
       "devPlaceholder": "you@example.com",
-      "devSubmit": "Sign in to test"
+      "devSubmit": "Sign in to test",
+      "googleNeedsDevBuild": "Google sign-in doesn't work in Expo Go. Use email and password here, or run the app with npx expo run:ios / run:android."
     },
     "signup": {
       "title": "Create account",

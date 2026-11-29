@@ -1,3 +1,4 @@
+import "./polyfills"; // must run before Tolgee formats anything
 import { FormatIcu } from "@tolgee/format-icu";
 import { Tolgee, TolgeeProvider, useTolgee } from "@tolgee/react";
 import * as SecureStore from "expo-secure-store";
@@ -16,7 +17,9 @@ const toLocale = (v?: string | null): Locale | null => {
   return l.startsWith("pt") ? "pt-BR" : l.startsWith("en") ? "en" : null;
 };
 // Device language, without extra native modules.
-const deviceLocale = (): Locale => toLocale(Intl.DateTimeFormat().resolvedOptions().locale) ?? DEFAULT_LOCALE;
+const deviceLocale = (): Locale => {
+  try { return toLocale(Intl.DateTimeFormat().resolvedOptions().locale) ?? DEFAULT_LOCALE; } catch { return DEFAULT_LOCALE; }
+};
 
 const KEY = "locale";
 const store = {

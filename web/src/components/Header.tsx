@@ -4,6 +4,7 @@ import { signOut } from "next-auth/react";
 import { useTranslate } from "@tolgee/react";
 import { useMe } from "@/lib/queries";
 import LanguageSwitcher from "./LanguageSwitcher";
+import BrandMark from "@/components/BrandMark";
 
 export default function Header() {
   const { data: me } = useMe();
@@ -12,7 +13,7 @@ export default function Header() {
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
         <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
-          <span className="text-xl">🎼</span> {t("common.appName")}
+          <BrandMark size={28} /> {t("common.appName")}
         </Link>
         <div className="flex items-center gap-3 text-sm">
           <LanguageSwitcher />

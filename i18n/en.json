@@ -147,7 +147,8 @@
       "submit": "Create account",
       "submitting": "Creating…",
       "hasAccount": "Already have an account?",
-      "login": "Sign in"
+      "login": "Sign in",
+      "withGoogle": "Sign up with Google"
     },
     "forgot": {
       "title": "Forgot my password",

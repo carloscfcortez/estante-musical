@@ -147,7 +147,8 @@
       "submit": "Criar conta",
       "submitting": "Criando…",
       "hasAccount": "Já tem conta?",
-      "login": "Entrar"
+      "login": "Entrar",
+      "withGoogle": "Cadastrar com Google"
     },
     "forgot": {
       "title": "Esqueci minha senha",

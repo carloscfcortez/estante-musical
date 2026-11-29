@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     formatDetection: { telephone: false },
     description: t("meta.description"),
     manifest: "/manifest.webmanifest",
-    icons: { icon: "/icon.svg", apple: "/icon.svg" },
+    icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
     appleWebApp: { capable: true, title: t("common.appName") },
   };
 }

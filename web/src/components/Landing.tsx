@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useTranslate } from "@tolgee/react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import SiteFooter from "./site/SiteFooter";
+import BrandMark from "@/components/BrandMark";
 
 // Landing pública do Estante Musical (mostrada em "/" para quem não está logado).
 // Os botões "Entrar" levam para /login.
@@ -22,7 +23,7 @@ function Logo({ className = "" }: { className?: string }) {
   const { t } = useTranslate();
   return (
     <span className={`flex items-center gap-2 font-semibold tracking-tight ${className}`}>
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 text-lg text-white">♪</span>
+      <BrandMark size={32} />
       {t("common.appName")}
     </span>
   );

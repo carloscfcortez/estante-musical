@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
 
 export const C = { primary: "#4f46e5", bg: "#f8fafc", border: "#e2e8f0", text: "#0f172a", muted: "#64748b", ok: "#047857", okBg: "#d1fae5" };
 
@@ -29,3 +29,21 @@ export const s = StyleSheet.create({
   badge: { fontSize: 11, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: "hidden" },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff" },
 });
+
+// Botão "Entrar com Google" no padrão de marca do Google (fundo branco, borda #747775, logo "G").
+export function GoogleButton({ title, onPress, disabled }: { title: string; onPress: () => void; disabled?: boolean }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      style={({ pressed }) => [{
+        height: 44, borderRadius: 22, borderWidth: 1, borderColor: "#747775", backgroundColor: pressed ? "#F8F9FA" : "#fff",
+        flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16,
+      }, disabled && { opacity: 0.6 }]}
+    >
+      <Image source={require("../../assets/google-g.png")} style={{ width: 20, height: 20 }} />
+      <Text style={{ color: "#1F1F1F", fontSize: 15, fontWeight: "500" }}>{title}</Text>
+    </Pressable>
+  );
+}

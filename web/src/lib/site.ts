@@ -1,11 +1,14 @@
 // Public site settings (SEO, footer, legal pages).
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://estantemusical.com").replace(/\/$/, "");
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://estantemusical.com"
+).replace(/\/$/, "");
 // Contact address shown on the site. Override with NEXT_PUBLIC_CONTACT_EMAIL.
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "carlos.cfcortez@gmail.com";
+export const CONTACT_EMAIL =
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL || "carlos.cfcortez@gmail.com";
 /** Last update of the terms and privacy policy (YYYY-MM-DD). */
 export const LEGAL_UPDATED_AT = "2026-11-29";
 /** While true, legal pages show a "draft, pending legal review" notice. */
-export const LEGAL_IS_DRAFT = true;
+export const LEGAL_IS_DRAFT = false;
 /** Indexable public pages, used by the sitemap. */
 export const PUBLIC_PAGES = [
   { path: "/", priority: 1, changeFrequency: "weekly" },

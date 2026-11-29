@@ -75,6 +75,8 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 | `DEV_LOGIN` | `true` só em desenvolvimento (login de teste) |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` | E-mail de recuperação de senha |
 | `NEXT_PUBLIC_TOLGEE_API_URL`, `NEXT_PUBLIC_TOLGEE_API_KEY` | Opcional: editar traduções no Tolgee (ver `i18n/README.md`) |
+| `NEXT_PUBLIC_SITE_URL` | Endereço público do site para canonical, Open Graph, `robots.txt` e `sitemap.xml` (padrão `https://estantemusical.com`) |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | E-mail de contato do rodapé, da página `/contact` e do JSON-LD (padrão `carlos.cfcortez@gmail.com`) |
 
 **mobile/.env**
 
@@ -94,6 +96,14 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 - **Neon**: crie o projeto e copie a connection string *pooled* para `DATABASE_URL`.
 - **Firebase**: ative o Storage, gere uma chave de conta de serviço e cole o JSON em `FIREBASE_SERVICE_ACCOUNT`; `FIREBASE_STORAGE_BUCKET` = nome do bucket. Deixe as regras do Storage bloqueando acesso direto (`allow read, write: if false;`).
 
+## Site público e SEO
+
+- Páginas públicas: `/` (landing), `/about`, `/contact`, `/terms`, `/privacy`, `/login`, `/signup`. Textos nas chaves `about`, `contact`, `terms`, `privacy` e `site` de `i18n/*.json`.
+- **`LEGAL_IS_DRAFT`** em `web/src/lib/site.ts`: enquanto for `true`, Termos e Privacidade mostram o aviso de rascunho. Depois da revisão jurídica, mude para `false` e atualize `LEGAL_UPDATED_AT`.
+- Versão em inglês para buscadores: `?lang=en` (`web/src/middleware.ts`; só vale se o visitante ainda não escolheu idioma).
+- Áreas logadas têm `noindex` e ficam bloqueadas no `robots.txt`. Página pública nova: adicione em `PUBLIC_PAGES` (`web/src/lib/site.ts`) para entrar no sitemap.
+- Imagem de compartilhamento: `web/src/app/opengraph-image.tsx`. Não use emoji nela: o gerador baixa a fonte de emoji da internet e o build falha sem rede.
+
 ## Suposições da v1
 
 1. Um app web responsivo + um app Expo que consome a mesma API do Next.js.
@@ -109,7 +119,7 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 - **Login Google só funciona no build nativo.** O Google recusa o redirect `exp://` do Expo Go (erro 400 `invalid_request`). No Expo Go, entre com e-mail e senha.
 - **Mudou `bundleIdentifier`, `package` ou `scheme` no `app.json`?** Rode `npx expo prebuild --clean` antes do `npx expo run:ios` / `run:android`. O `scheme` inclui `com.connectblue.estantemusical`, que é para onde o Google devolve o login.
 - **Patch `expo-modules-jsi` (Xcode 26).** O Expo SDK 58 é feito para o Xcode 27. No Xcode 26 o build falha com `sending 'slot' risks causing data races` (xcodebuild exit 65). O arquivo `mobile/patches/expo-modules-jsi+58.0.24.patch` corrige isso e é aplicado sozinho no `npm install` (`postinstall: patch-package`). Ao atualizar o Expo ou o Xcode 27, confira se o patch ainda é necessário. Se a versão do pacote mudar, o `patch-package` avisa e o patch precisa ser refeito ou apagado.
-- **Ícone do app** (`mobile/assets/icon.png` e ícones Android) só aparece no build nativo, não no Expo Go.
+- **Logo / ícone do app.** Fonte única: `web/public/icon.svg` (cópia em `mobile/assets/logo.svg`). Os PNGs (`mobile/assets/icon.png`, ícones Android, splash, `web/public/icon-*.png`) são gerados a partir dele. Depois de trocar o ícone, rode `npx expo prebuild --clean` e `npx expo run:ios` / `run:android`. No Expo Go o ícone não muda.
 
 ### 2026-11-29: nomes em inglês (migração `001_english_values`)
 

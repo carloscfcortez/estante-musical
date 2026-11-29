@@ -3,7 +3,8 @@ import { useState } from "react";
 import { ScrollView, Text } from "react-native";
 import { api, errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { Button, Card, Input, s } from "@/lib/ui";
+import { Button, Card, GoogleButton, Input, s } from "@/lib/ui";
+import { useGoogleSignIn } from "@/lib/useGoogleSignIn";
 import { useTranslate } from "@tolgee/react";
 
 // Cadastro com e-mail e senha; ao criar, já entra na conta.
@@ -16,6 +17,7 @@ export default function Signup() {
   const [confirm, setConfirm] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const google = useGoogleSignIn(setErr, () => router.replace("/"));
 
   async function submit() {
     setErr(null);
@@ -34,6 +36,12 @@ export default function Signup() {
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
+      {google.configured && (
+        <>
+          <GoogleButton title={t("auth.signup.withGoogle")} disabled={!google.ready} onPress={() => { setErr(null); google.start(); }} />
+          <Text style={[s.muted, { textAlign: "center" }]}>{t("common.or")}</Text>
+        </>
+      )}
       <Card>
         <Input placeholder={t("common.name")} autoComplete="name" value={name} onChangeText={setName} />
         <Input placeholder={t("common.email")} autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />

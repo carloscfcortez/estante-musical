@@ -6,3 +6,10 @@ export type ScoreItem = {
   id: string; title: string; composer: string | null; category: string; instrument: string | null;
   tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; recommended?: boolean | number;
 };
+
+export type Part = ScoreItem & { instrument_key: string | null; part: string | null; snippet: string };
+export type WorkItem = {
+  work_key: string; title: string; hymn_number: number | null; composer: string | null;
+  category: string | null; recommended: Part | null; parts: Part[];
+};
+export type WorksPage = { works: WorkItem[]; total: number; page: number; pageSize: number; hasMore: boolean; fuzzy: boolean };

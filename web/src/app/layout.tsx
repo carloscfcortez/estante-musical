@@ -3,11 +3,11 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "Partituras",
+  title: "Estante Musical",
   description: "Partituras da orquestra e dos louvores",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
-  appleWebApp: { capable: true, title: "Partituras" },
+  appleWebApp: { capable: true, title: "Estante Musical" },
 };
 export const viewport: Viewport = { themeColor: "#4f46e5", width: "device-width", initialScale: 1 };
 

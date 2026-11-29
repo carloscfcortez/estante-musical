@@ -33,7 +33,7 @@ export default function Login() {
     <View style={[s.screen, s.pad, { justifyContent: "center" }]}>
       <View style={{ alignItems: "center", marginBottom: 24 }}>
         <Text style={{ fontSize: 56 }}>🎼</Text>
-        <Text style={s.h1}>Partituras</Text>
+        <Text style={s.h1}>Estante Musical</Text>
         <Text style={s.muted}>Orquestra e louvores, tudo em um lugar.</Text>
       </View>
       {googleConfigured ? (

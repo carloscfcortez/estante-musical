@@ -1,6 +1,6 @@
 {
-  "name": "Partituras",
-  "short_name": "Partituras",
+  "name": "Estante Musical",
+  "short_name": "Estante",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f8fafc",

@@ -1,26 +1,32 @@
 import { route, json, requireMember, HttpError } from "@/lib/api";
 import { sql, newId } from "@/lib/db";
-import { searchScores } from "@/lib/search";
+import { searchWorks } from "@/lib/search";
 import { classifyUrl } from "@/lib/sources";
 import { putPdf } from "@/lib/storage";
 import { afterUpload } from "@/lib/indexing";
 
 type Ctx = { params: Promise<{ id: string }> };
 
+const PAGE_SIZE = 20;
+
+// Lista paginada, agrupada por obra/hino (cada obra traz suas partes por instrumento).
+// GET ?q=&categoria=&fonte=&page=1&pageSize=20  ->  { works, total, page, pageSize, hasMore }
 export const GET = route<Ctx>(async (req, { params }, user) => {
   const { id } = await params;
   await requireMember(id, user.id);
   const u = new URL(req.url).searchParams;
-  const scores = await searchScores({
-      orchestraId: id,
-      q: u.get("q") ?? undefined,
-      category: u.get("categoria") || undefined,
-      source: u.get("fonte") || undefined,
-      userInstrument: user.instrument,
-      limit: 200,
+  const page = Math.max(parseInt(u.get("page") ?? "1", 10) || 1, 1);
+  const pageSize = Math.min(Math.max(parseInt(u.get("pageSize") ?? "", 10) || PAGE_SIZE, 1), 50);
+  const r = await searchWorks({
+    orchestraId: id,
+    q: u.get("q") ?? undefined,
+    category: u.get("categoria") || undefined,
+    source: u.get("fonte") || undefined,
+    userInstrument: user.instrument,
+    limit: pageSize,
+    offset: (page - 1) * pageSize,
   });
-  // Partitura do instrumento do usuário sempre no topo (ordem estável no resto).
-  return json([...scores.filter((s) => s.recommended), ...scores.filter((s) => !s.recommended)]);
+  return json({ works: r.works, total: r.total, page, pageSize, hasMore: page * pageSize < r.total, fuzzy: r.fuzzy });
 });
 
 // Cadastra partitura: multipart com "arquivo" (PDF) OU "url" (site / Google Drive).

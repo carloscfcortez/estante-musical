@@ -1,8 +1,11 @@
 "use client";
 import Link from "next/link";
-import { use, useDeferredValue, useState } from "react";
+import { use, useDeferredValue, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import AddScore from "@/components/AddScore";
+import SourcesPanel from "@/components/SourcesPanel";
+import WorkList from "@/components/WorkList";
 import { useNewInviteCode, useOrchestra, useScores } from "@/lib/queries";
 import { INSTRUMENTS } from "@/lib/search/instruments";
 
@@ -12,13 +15,28 @@ const instLabel = (k: string | null) => (k ? INSTRUMENTS.find((i) => i.key === k
 export default function OrchestraPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data: o, error } = useOrchestra(id);
-  const [q, setQ] = useState("");
-  const [categoria, setCategoria] = useState("");
-  const [fonte, setFonte] = useState("");
+  // Busca e filtros ficam na URL (?q=&categoria=&fonte=): ao voltar da partitura, a lista volta igual.
+  const router = useRouter();
+  const sp = useSearchParams();
+  const [q, setQ] = useState(sp.get("q") ?? "");
+  const [categoria, setCategoria] = useState(sp.get("categoria") ?? "");
+  const [fonte, setFonte] = useState(sp.get("fonte") ?? "");
   const dq = useDeferredValue(q);
-  const { data: scores, isFetching } = useScores(id, { q: dq, categoria, fonte });
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const next = new URLSearchParams();
+      if (q.trim()) next.set("q", q.trim());
+      if (categoria) next.set("categoria", categoria);
+      if (fonte) next.set("fonte", fonte);
+      const qs = next.toString();
+      if (qs !== sp.toString()) router.replace(`/o/${id}${qs ? `?${qs}` : ""}`, { scroll: false });
+    }, 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, categoria, fonte]);
+  const { data: scores, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage } = useScores(id, { q: dq, categoria, fonte });
   const newCode = useNewInviteCode(id);
-  const [tab, setTab] = useState<"partituras" | "membros">("partituras");
+  const [tab, setTab] = useState<"partituras" | "fontes" | "membros">("partituras");
   const [adding, setAdding] = useState(false);
 
   if (error) return (<><Header /><p className="p-8 text-center text-slate-500">Orquestra não encontrada.</p></>);
@@ -43,12 +61,14 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
         </div>
 
         <div className="flex gap-4 border-b border-slate-200 text-sm">
-          {(["partituras", "membros"] as const).map((t) => (
+          {(["partituras", "fontes", "membros"] as const).map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-1 pb-2 capitalize ${tab === t ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500"}`}>
               {t}{t === "membros" && o ? ` (${o.members.length})` : ""}
             </button>
           ))}
         </div>
+
+        {tab === "fontes" && o && <SourcesPanel orchestraId={id} isAdmin={o.role === "admin"} />}
 
         {tab === "membros" && o && (
           <ul className="card divide-y divide-slate-100 p-0">
@@ -75,21 +95,8 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
               <button className="btn-primary" onClick={() => setAdding((v) => !v)}>{adding ? "Fechar" : "+ Partitura"}</button>
             </div>
             {adding && <AddScore orchestraId={id} onDone={() => setAdding(false)} />}
-            <ul className={`card divide-y divide-slate-100 p-0 ${isFetching ? "opacity-70" : ""}`}>
-              {scores?.length ? scores.map((s) => (
-                <li key={s.id}>
-                  <Link href={`/o/${id}/p/${s.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
-                    <span className="text-xl">{s.source_type === "pdf" ? "📄" : s.source_type === "drive" ? "🗂️" : "🔗"}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{s.title}</p>
-                      <p className="truncate text-xs text-slate-500">{[s.composer, instLabel(s.instrument), s.category === "louvor" ? "Louvor" : "Orquestra"].filter(Boolean).join(" · ")}</p>
-                    </div>
-                    {s.recommended ? <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">Seu instrumento</span> : null}
-                    <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{SOURCE_LABEL[s.source_type]}</span>
-                  </Link>
-                </li>
-              )) : <li className="p-6 text-center text-sm text-slate-500">{scores ? "Nenhuma partitura encontrada." : "Carregando…"}</li>}
-            </ul>
+            <WorkList orchestraId={id} pages={scores?.pages} hasNextPage={!!hasNextPage}
+              isFetchingNextPage={isFetchingNextPage} isFetching={isFetching} fetchNextPage={() => fetchNextPage()} />
           </>
         )}
       </main>

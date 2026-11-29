@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import type { Me, OrchestraDetail, OrchestraSummary, ScoreItem } from "./types";
+import type { Me, OrchestraDetail, OrchestraSummary, WorksPage } from "./types";
 
 export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => api.get("me").json<Me>() });
 
@@ -18,10 +18,14 @@ export const useOrchestras = () =>
 export const useOrchestra = (id: string) =>
   useQuery({ queryKey: ["orchestra", id], queryFn: () => api.get(`orquestras/${id}`).json<OrchestraDetail>() });
 
+// Lista paginada (20 obras por página), carregada conforme a rolagem.
 export const useScores = (id: string, q: string) =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: ["scores", id, q],
-    queryFn: () => api.get(`orquestras/${id}/partituras`, { searchParams: q ? { q } : {} }).json<ScoreItem[]>(),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      api.get(`orquestras/${id}/partituras`, { searchParams: q ? { q, page: pageParam } : { page: pageParam } }).json<WorksPage>(),
+    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     placeholderData: (prev) => prev,
   });
 

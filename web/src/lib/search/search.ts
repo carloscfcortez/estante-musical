@@ -43,7 +43,6 @@ export type Facets = { instruments: { key: string; count: number }[]; sources: {
 export type SearchResult = { total: number; works: Work[]; facets: Facets; fuzzy: boolean };
 
 const STOPWORDS = new Set(["de", "da", "do", "das", "dos", "e", "o", "a", "os", "as", "em", "no", "na", "nos", "nas", "para", "por", "com", "the", "of", "and"]);
-const CANDIDATES = 5000;
 
 function words(q: string): string[] {
   const all = normalize(q).match(/[a-z0-9]+/g) ?? [];
@@ -61,17 +60,18 @@ const COLS = `s.id, s.orchestra_id, s.title, s.composer, s.category, s.instrumen
   s.file_name, s.created_by, s.created_at, s.source_id, s.work_title, s.alt_title, s.hymn_number,
   s.instrument_key, s.part, s.view_url`;
 
-type Row = Omit<Score, "recommended" | "snippet" | "work_key"> & { rank: number };
+type Row = Omit<Score, "recommended" | "snippet"> & { rank: number; ord: number };
 
-function workKey(r: Row) {
-  if (r.hymn_number != null) return `${r.source_id ?? "up"}#${r.hymn_number}`;
-  const t = normalize(r.work_title || r.title).replace(/[^a-z0-9]+/g, " ").trim();
-  return t ? `${r.source_id ?? "up"}:${t}` : r.id;
-}
+/** Chave da obra, calculada no banco: mesmo hino da mesma fonte, ou mesmo título normalizado. */
+const WORK_KEY = `CASE WHEN s.hymn_number IS NOT NULL THEN coalesce(s.source_id::text, 'up') || '#' || s.hymn_number
+  ELSE coalesce(s.source_id::text, 'up') || ':' || trim(regexp_replace(coalesce(search_norm(coalesce(s.work_title, s.title)), ''), '[^a-z0-9]+', ' ', 'g')) END`;
 
 const partMatches = (part: string | null, want: string) => !!part && part.split(",").includes(want);
 
-/** Busca agrupada por obra; dentro de cada obra, a parte do instrumento do usuário vem primeiro. */
+/**
+ * Busca agrupada por obra, paginada no banco (agrupa por obra no SQL e só traz as partes da página).
+ * Dentro de cada obra, a parte do instrumento do usuário vem primeiro.
+ */
 export async function searchWorks(sql: Sql, p: SearchParams): Promise<SearchResult> {
   const params: unknown[] = [p.orchestraId];
   const where = ["s.orchestra_id = $1"];
@@ -81,57 +81,68 @@ export async function searchWorks(sql: Sql, p: SearchParams): Promise<SearchResu
   if (p.sourceId) add("s.source_id = ?", p.sourceId);
   if (p.instrumentKey) add("s.instrument_key = ?", p.instrumentKey);
   const filters = where.join(" AND ");
-  const arg = (v: unknown) => { params.push(v); return `$${params.length}`; };
-
+  const limit = Math.min(Math.max(Math.floor(p.limit ?? 20), 1), 100);
+  const offset = Math.max(Math.floor(p.offset ?? 0), 0);
   const q = (p.q ?? "").trim();
-  let rows: Row[] = [];
+
+  /** Roda a busca com uma condição de match e uma expressão de relevância; `$X` vira o parâmetro extra. */
+  const run = async (cond: string, rank: string, extra?: unknown) => {
+    const ps = extra === undefined ? [...params] : [...params, extra];
+    const x = `$${ps.length}`;
+    const cte = `WITH m AS (
+        SELECT ${COLS}, ${rank.replaceAll("$X", x)} AS rank, ${WORK_KEY} AS work_key
+        FROM scores s WHERE ${filters} ${cond.replaceAll("$X", x)}),
+      w AS (SELECT work_key, max(rank) AS best, min(hymn_number) AS hn, min(lower(coalesce(work_title, title))) AS t
+            FROM m GROUP BY work_key)`;
+    const order = q ? "best DESC, hn NULLS LAST, t, work_key" : "hn NULLS LAST, t, work_key";
+    const [rows, [agg]] = await Promise.all([
+      sql<Row>(`${cte},
+        pg AS (SELECT work_key, row_number() OVER (ORDER BY ${order}) AS ord FROM w ORDER BY ${order} LIMIT ${limit} OFFSET ${offset})
+        SELECT m.*, pg.ord FROM m JOIN pg USING (work_key) ORDER BY pg.ord`, ps),
+      sql<{ total: number; instruments: Facets["instruments"]; sources: Facets["sources"] }>(`${cte}
+        SELECT (SELECT count(*)::int FROM w) AS total,
+          coalesce((SELECT json_agg(json_build_object('key', k, 'count', n) ORDER BY n DESC)
+                    FROM (SELECT instrument_key AS k, count(*)::int AS n FROM m WHERE instrument_key IS NOT NULL GROUP BY 1) f), '[]') AS instruments,
+          coalesce((SELECT json_agg(json_build_object('source_type', k, 'count', n) ORDER BY n DESC)
+                    FROM (SELECT source_type AS k, count(*)::int AS n FROM m WHERE source_type IS NOT NULL GROUP BY 1) f), '[]') AS sources`, ps),
+    ]);
+    return { rows, total: agg.total, facets: { instruments: agg.instruments, sources: agg.sources } };
+  };
+
+  let res: Awaited<ReturnType<typeof run>> | null = null;
   let fuzzy = false;
   let tsq: string | null = null;
 
   if (!q) {
-    rows = await sql<Row>(`SELECT ${COLS}, 0 AS rank FROM scores s WHERE ${filters}
-      ORDER BY s.hymn_number NULLS LAST, lower(coalesce(s.work_title, s.title)) LIMIT ${CANDIDATES}`, params);
+    res = await run("", "0");
   } else {
-    if (/^\d{1,4}$/.test(q)) {
-      // número do hino
-      rows = await sql<Row>(`SELECT ${COLS}, 1 AS rank FROM scores s WHERE ${filters} AND s.hymn_number = ${arg(parseInt(q, 10))}
-        LIMIT ${CANDIDATES}`, params);
-    }
-    tsq = rows.length ? null : toTsQuery(q);
-    if (tsq) {
-      const t = arg(tsq);
-      rows = await sql<Row>(`SELECT ${COLS}, ts_rank_cd('{0.1, 0.4, 0.6, 1.0}', s.search_vector, to_tsquery('simple', ${t})) AS rank
-        FROM scores s WHERE ${filters} AND s.search_vector @@ to_tsquery('simple', ${t})
-        ORDER BY rank DESC LIMIT ${CANDIDATES}`, params);
-      if (rows.length === 0) {
-        // erro de digitação: similaridade de trigramas no título ("chuva de grassa").
-        // Varre só as partituras da orquestra (filtro por orchestra_id), suficiente para milhares de linhas.
-        params.pop();
-        const n = arg(words(q).join(" "));
-        rows = await sql<Row>(`SELECT ${COLS}, word_similarity(${n}, search_norm(coalesce(s.work_title, s.title))) AS rank
-          FROM scores s WHERE ${filters} AND word_similarity(${n}, search_norm(coalesce(s.work_title, s.title))) >= 0.35
-          ORDER BY rank DESC LIMIT ${CANDIDATES}`, params);
-        fuzzy = rows.length > 0;
+    if (/^\d{1,4}$/.test(q)) res = await run("AND s.hymn_number = $X", "1", parseInt(q, 10)); // número do hino
+    if (!res?.total) {
+      tsq = toTsQuery(q);
+      if (tsq) {
+        res = await run("AND s.search_vector @@ to_tsquery('simple', $X)",
+          "ts_rank_cd('{0.1, 0.4, 0.6, 1.0}', s.search_vector, to_tsquery('simple', $X))", tsq);
+      }
+      if (!res?.total && words(q).length) {
+        // erro de digitação: similaridade de trigramas no título ("chuva de grassa")
+        const title = "search_norm(coalesce(s.work_title, s.title))";
+        res = await run(`AND word_similarity($X, ${title}) >= 0.35`, `word_similarity($X, ${title})`, words(q).join(" "));
+        fuzzy = res.total > 0;
         tsq = null;
       }
     }
   }
+  res ??= { rows: [], total: 0, facets: { instruments: [], sources: [] } };
 
   const me = parseUserInstrument(p.userInstrument);
-  const groups = new Map<string, { best: number; order: number; parts: Score[] }>();
-  rows.forEach((r, i) => {
-    const key = workKey(r);
-    const { rank, ...rest } = r;
-    const score: Score = { ...rest, recommended: !!me && r.instrument_key === me.key, snippet: "", work_key: key };
-    const g = groups.get(key) ?? { best: Number(rank), order: i, parts: [] };
-    g.best = Math.max(g.best, Number(rank));
-    g.parts.push(score);
-    groups.set(key, g);
-  });
-
-  const ordered = [...groups.values()].sort((a, b) => b.best - a.best || a.order - b.order);
-  const offset = Math.max(p.offset ?? 0, 0);
-  const page = ordered.slice(offset, offset + Math.min(p.limit ?? 20, 100));
+  const groups = new Map<string, { parts: Score[] }>();
+  for (const r of res.rows) {
+    const { rank: _rank, ord: _ord, ...rest } = r;
+    const g = groups.get(r.work_key) ?? { parts: [] };
+    g.parts.push({ ...rest, recommended: !!me && r.instrument_key === me.key, snippet: "" });
+    groups.set(r.work_key, g);
+  }
+  const page = [...groups.values()];
 
   // trechos do texto do PDF só para a página atual (ts_headline é caro)
   if (tsq && page.length) {
@@ -164,19 +175,7 @@ export async function searchWorks(sql: Sql, p: SearchParams): Promise<SearchResu
     };
   });
 
-  return { total: ordered.length, works, facets: facets(rows), fuzzy };
-}
-
-function facets(rows: Row[]): Facets {
-  const count = (vals: (string | null)[]) => {
-    const m = new Map<string, number>();
-    for (const v of vals) if (v) m.set(v, (m.get(v) ?? 0) + 1);
-    return [...m].sort((a, b) => b[1] - a[1]);
-  };
-  return {
-    instruments: count(rows.map((r) => r.instrument_key)).map(([key, n]) => ({ key, count: n })),
-    sources: count(rows.map((r) => r.source_type)).map(([source_type, n]) => ({ source_type, count: n })),
-  };
+  return { total: res.total, works, facets: res.facets, fuzzy };
 }
 
 /**

@@ -160,6 +160,38 @@ describe("busca", () => {
     await expect(searchScores(db, { orchestraId: "o1", q: "a' & !(:* |" })).resolves.toBeDefined();
   });
 
+  it("paginação por obra no banco, mesmo com mais de 5.000 partes", async () => {
+    // 220 hinos x 30 partes = 6.600 linhas, como uma fonte grande
+    await db(`INSERT INTO scores (id, orchestra_id, title, work_title, hymn_number, instrument, instrument_key, source_type, category)
+      SELECT 'big-' || h || '-' || i, 'big', 'Hino ' || h, 'Hino ' || h, h,
+             CASE WHEN i = 1 THEN 'Trompete 1' ELSE 'Parte ' || i END, CASE WHEN i = 1 THEN 'trompete' END, 'drive', 'louvor'
+      FROM generate_series(1, 220) h, generate_series(1, 30) i`);
+    const p1 = await searchWorks(db, { orchestraId: "big", limit: 20, userInstrument: "trompete" });
+    expect(p1.total).toBe(220);
+    expect(p1.works.map((w) => w.hymn_number)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(p1.works.every((w) => w.parts.length === 30 && w.parts[0].instrument_key === "trompete")).toBe(true);
+    const last = await searchWorks(db, { orchestraId: "big", limit: 20, offset: 200 });
+    expect(last.works.map((w) => w.hymn_number)).toEqual(Array.from({ length: 20 }, (_, i) => i + 201));
+    const q = await searchWorks(db, { orchestraId: "big", q: "hino", limit: 5, offset: 215 });
+    expect(q.total).toBe(220);
+    expect(q.works).toHaveLength(5);
+    expect(q.facets.instruments).toEqual([{ key: "trompete", count: 220 }]);
+  });
+
+  it("número sem hino correspondente cai na busca por texto sem erro", async () => {
+    const r = await searchWorks(db, { orchestraId: "o1", q: "402" });
+    expect(r.total).toBe(0);
+    const pageQ = await searchWorks(db, { orchestraId: "o1", q: "402", category: "louvor", instrumentKey: "trompete" });
+    expect(pageQ.works).toEqual([]);
+  });
+
+  it("página seguinte não repete obras", async () => {
+    const a = await searchWorks(db, { orchestraId: "o1", limit: 2 });
+    const b = await searchWorks(db, { orchestraId: "o1", limit: 2, offset: 2 });
+    expect(a.total).toBe(3);
+    expect([...a.works, ...b.works].map((w) => w.hymn_number)).toEqual([1, 3, 10]);
+  });
+
   it("tolera erro de digitação no título", async () => {
     const res = await searchWorks(db, { orchestraId: "o1", q: "chuva de grassa" });
     expect(res.fuzzy).toBe(true);

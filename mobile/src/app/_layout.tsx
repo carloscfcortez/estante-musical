@@ -12,7 +12,7 @@ function Inner() {
   useEffect(() => setOnUnauthorized(() => void signOut()), [signOut]);
   return (
     <Stack screenOptions={{ headerTintColor: C.primary, headerStyle: { backgroundColor: "#fff" }, contentStyle: { backgroundColor: C.bg } }}>
-      <Stack.Screen name="index" options={{ title: "Partituras" }} />
+      <Stack.Screen name="index" options={{ title: "Estante Musical" }} />
       <Stack.Screen name="perfil" options={{ title: "Meu perfil" }} />
       <Stack.Screen name="o/[id]" options={{ title: "Orquestra" }} />
       <Stack.Screen name="o/adicionar" options={{ title: "Nova partitura", presentation: "modal" }} />

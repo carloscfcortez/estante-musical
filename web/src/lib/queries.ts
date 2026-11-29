@@ -1,7 +1,7 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { http } from "./http";
-import type { Me, OrchestraDetail, OrchestraSummary, ScoreDetail, ScoreItem } from "./types";
+import type { Me, OrchestraDetail, OrchestraSummary, ScoreDetail, WorksPage } from "./types";
 
 export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => http.get("me").json<Me>() });
 
@@ -19,12 +19,16 @@ export const useOrchestras = () =>
 export const useOrchestra = (id: string) =>
   useQuery({ queryKey: ["orchestra", id], queryFn: () => http.get(`orquestras/${id}`).json<OrchestraDetail>() });
 
+// Lista paginada (20 obras por página); a próxima página só é buscada quando pedida.
 export const useScores = (id: string, params: { q: string; categoria: string; fonte: string }) =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: ["scores", id, params],
-    queryFn: () =>
-      http.get(`orquestras/${id}/partituras`, { searchParams: Object.fromEntries(Object.entries(params).filter(([, v]) => v)) })
-        .json<(ScoreItem & { recommended: number })[]>(),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      http.get(`orquestras/${id}/partituras`, {
+        searchParams: { ...Object.fromEntries(Object.entries(params).filter(([, v]) => v)), page: pageParam },
+      }).json<WorksPage>(),
+    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     placeholderData: (prev) => prev,
   });
 

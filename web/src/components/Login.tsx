@@ -8,8 +8,8 @@ export default function Login({ google, dev }: { google: boolean; dev: boolean }
     <main className="flex min-h-screen items-center justify-center p-4">
       <div className="card w-full max-w-sm space-y-6 p-8 text-center">
         <div>
-          <div className="text-5xl">🎼</div>
-          <h1 className="mt-3 text-2xl font-semibold">Partituras</h1>
+          <a href="/" className="block text-5xl">🎼</a>
+          <h1 className="mt-3 text-2xl font-semibold">Estante Musical</h1>
           <p className="mt-1 text-sm text-slate-500">Orquestra e louvores, tudo em um lugar.</p>
         </div>
         {google ? (

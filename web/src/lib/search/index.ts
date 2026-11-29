@@ -32,3 +32,8 @@ export const listSources = async (orchestraId: string) => idx.listSources(await 
 export const getSource = async (id: number) => idx.getSource(await withDb(), id);
 export const deleteSource = async (id: number) => idx.deleteSource(await withDb(), id);
 export const syncSource = async (id: number, o?: Parameters<typeof idx.syncSource>[2]) => idx.syncSource(await withDb(), id, o);
+export const updateSource = async (id: number, u: Parameters<typeof idx.updateSource>[2]) => idx.updateSource(await withDb(), id, u);
+export const claimSource = async (id: number) => idx.claimSource(await withDb(), id);
+export const releaseSource = async (id: number) => idx.releaseSource(await withDb(), id);
+export const runDueSyncs = async (o?: Parameters<typeof idx.runDueSyncs>[1]) => idx.runDueSyncs(await withDb(), o);
+export { SYNC_HOURS_OPTIONS } from "./indexer";

@@ -93,5 +93,6 @@ export function guessFromFileName(fileName: string, pdf?: PdfInfo): FileGuess {
   }
   if (!composer && pdf?.author) composer = pdf.author;
   if ((!title || parts.length === 0) && pdf?.title && !/untitled|microsoft|\.pdf/i.test(pdf.title)) title = pdf.title;
+  if (!title && number !== undefined) title = `${String(number).padStart(3, "0")}`;
   return { title: title || stem, composer, number, instrument };
 }

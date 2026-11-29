@@ -7,3 +7,10 @@ export type ScoreItem = {
   tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; recommended?: number;
 };
 export type ScoreDetail = ScoreItem & { orchestra_id: string; file_name: string | null; embed_url: string | null; can_delete: boolean };
+
+export type Part = ScoreItem & { instrument_key: string | null; part: string | null; snippet: string; hymn_number: number | null };
+export type WorkItem = {
+  work_key: string; title: string; alt_title: string | null; hymn_number: number | null;
+  composer: string | null; category: string | null; recommended: Part | null; parts: Part[];
+};
+export type WorksPage = { works: WorkItem[]; total: number; page: number; pageSize: number; hasMore: boolean; fuzzy: boolean };

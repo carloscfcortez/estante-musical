@@ -40,7 +40,7 @@ if (devLoginEnabled) {
 export const authOptions: NextAuthOptions = {
   providers,
   session: { strategy: "jwt" },
-  pages: { signIn: "/" },
+  pages: { signIn: "/login" },
   callbacks: {
     async jwt({ token, user }) {
       if (user?.email) token.uid = await upsertUser(user.email, user.name, user.image);

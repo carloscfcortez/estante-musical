@@ -32,6 +32,13 @@ CREATE TABLE IF NOT EXISTS sources (
   last_report  JSONB
 );
 CREATE INDEX IF NOT EXISTS sources_orchestra ON sources(orchestra_id);
+-- auto indexador: reindexa a cada N horas (0 = só manual) e segue subpáginas até crawl_depth níveis
+ALTER TABLE sources
+  ADD COLUMN IF NOT EXISTS auto_sync_hours INTEGER NOT NULL DEFAULT 24,
+  ADD COLUMN IF NOT EXISTS crawl_depth     INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS next_sync_at    TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS sync_lock_until TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS sources_due ON sources(next_sync_at) WHERE auto_sync_hours > 0;
 
 ALTER TABLE scores
   ADD COLUMN IF NOT EXISTS source_id        INTEGER REFERENCES sources(id) ON DELETE CASCADE,

@@ -8,6 +8,7 @@ export type SourceKind = "upload" | "website" | "gdrive";
 export type SourceRow = {
   id: number; orchestra_id: string; kind: SourceKind; name: string; location: string;
   category: string; created_by: string | null; last_sync: string | Date | null; last_report: unknown;
+  auto_sync_hours: number; crawl_depth: number; next_sync_at: string | Date | null; sync_lock_until: string | Date | null;
 };
 
 /**
@@ -20,12 +21,98 @@ export type TextMode = "reference" | "all" | "none";
 
 export type SyncReport = { added: number; unchanged: number; removed: number; errors: string[]; finishedAt: string };
 
-export async function addSource(sql: Sql, s: { orchestraId: string; kind: SourceKind; name: string; location: string; category?: string; createdBy?: string }): Promise<number> {
+export const SYNC_HOURS_OPTIONS = [0, 6, 12, 24, 72, 168] as const;
+
+export async function addSource(sql: Sql, s: {
+  orchestraId: string; kind: SourceKind; name: string; location: string; category?: string; createdBy?: string;
+  autoSyncHours?: number; crawlDepth?: number;
+}): Promise<number> {
   const [r] = await sql<{ id: number }>(
-    "INSERT INTO sources(orchestra_id, kind, name, location, category, created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
-    [s.orchestraId, s.kind, s.name, s.location, s.category ?? "louvor", s.createdBy ?? null],
+    `INSERT INTO sources(orchestra_id, kind, name, location, category, created_by, auto_sync_hours, crawl_depth)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+    [s.orchestraId, s.kind, s.name, s.location, s.category ?? "louvor", s.createdBy ?? null,
+     clampHours(s.autoSyncHours ?? 24), clampDepth(s.crawlDepth ?? 0)],
   );
   return r.id;
+}
+
+const clampHours = (h: number) => Math.min(Math.max(Math.round(h) || 0, 0), 24 * 30);
+const clampDepth = (d: number) => Math.min(Math.max(Math.round(d) || 0, 0), 3);
+
+/** Muda nome, frequência ou profundidade. Mudar a frequência reagenda a próxima execução. */
+export async function updateSource(sql: Sql, id: number, u: { name?: string; autoSyncHours?: number; crawlDepth?: number; category?: string }) {
+  await sql(
+    `UPDATE sources SET
+       name = coalesce($2, name),
+       category = coalesce($3, category),
+       crawl_depth = coalesce($4, crawl_depth),
+       auto_sync_hours = coalesce($5, auto_sync_hours),
+       next_sync_at = CASE WHEN $5::int IS NULL THEN next_sync_at
+                           WHEN $5::int = 0 THEN NULL
+                           ELSE coalesce(last_sync, now()) + make_interval(hours => $5::int) END
+     WHERE id = $1`,
+    [id, u.name?.trim() || null, u.category ?? null,
+     u.crawlDepth == null ? null : clampDepth(u.crawlDepth),
+     u.autoSyncHours == null ? null : clampHours(u.autoSyncHours)],
+  );
+}
+
+/**
+ * Trava a fonte para uma sincronização (evita duas ao mesmo tempo, mesmo com vários servidores).
+ * Devolve false se outra sincronização já está rodando.
+ */
+export async function claimSource(sql: Sql, id: number): Promise<boolean> {
+  const r = await sql(
+    `UPDATE sources SET sync_lock_until = now() + interval '2 hours'
+     WHERE id = $1 AND (sync_lock_until IS NULL OR sync_lock_until < now()) RETURNING id`, [id]);
+  return r.length > 0;
+}
+
+export async function releaseSource(sql: Sql, id: number): Promise<void> {
+  await sql("UPDATE sources SET sync_lock_until = NULL WHERE id = $1", [id]);
+}
+
+/** Pega (e trava) as fontes com reindexação vencida. */
+export async function claimDueSources(sql: Sql, limit = 3): Promise<number[]> {
+  const rows = await sql<{ id: number }>(
+    `UPDATE sources SET sync_lock_until = now() + interval '2 hours'
+     WHERE id IN (
+       SELECT id FROM sources
+       WHERE kind <> 'upload' AND auto_sync_hours > 0
+         AND coalesce(next_sync_at, '-infinity') <= now()
+         AND (sync_lock_until IS NULL OR sync_lock_until < now())
+       ORDER BY next_sync_at NULLS FIRST
+       LIMIT $1
+       FOR UPDATE SKIP LOCKED)
+     RETURNING id`, [limit]);
+  return rows.map((r) => r.id);
+}
+
+/**
+ * Auto indexador: reindexa todas as fontes vencidas, uma de cada vez.
+ * Chamado pelo agendador (instrumentation.ts) e pela rota /api/cron/sync.
+ */
+export async function runDueSyncs(
+  sql: Sql,
+  opts: { fetcher?: Fetcher; limit?: number; onStart?: (id: number) => void; onDone?: (id: number, r: SyncReport | Error) => void } = {},
+): Promise<{ id: number; report?: SyncReport; error?: string }[]> {
+  const out: { id: number; report?: SyncReport; error?: string }[] = [];
+  for (const id of await claimDueSources(sql, opts.limit)) {
+    opts.onStart?.(id);
+    try {
+      const report = await syncSource(sql, id, { fetcher: opts.fetcher });
+      out.push({ id, report });
+      opts.onDone?.(id, report);
+    } catch (e) {
+      // tenta de novo em 1 hora
+      await sql("UPDATE sources SET next_sync_at = now() + interval '1 hour' WHERE id = $1", [id]);
+      out.push({ id, error: (e as Error).message });
+      opts.onDone?.(id, e as Error);
+    } finally {
+      await releaseSource(sql, id);
+    }
+  }
+  return out;
 }
 
 export function listSources(sql: Sql, orchestraId: string) {
@@ -89,7 +176,13 @@ export async function syncSource(
   const docs: RemoteDoc[] = [];
   let listedAll = true;
   try {
-    for await (const d of buildSource(src.kind, src.location, opts.fetcher ?? defaultFetcher).listDocs()) docs.push(d);
+    const source = buildSource(src.kind, src.location, opts.fetcher ?? defaultFetcher, { depth: src.crawl_depth });
+    for await (const d of source.listDocs()) docs.push(d);
+    if (source.problems.length) {
+      // algo não abriu (pasta privada, página fora do ar): indexa o resto, mas não remove nada
+      listedAll = false;
+      report.errors.push(...source.problems);
+    }
   } catch (e) {
     listedAll = false;
     report.errors.push(`listagem: ${(e as Error).message}`);
@@ -162,7 +255,10 @@ export async function syncSource(
     report.removed = gone.length;
   }
   report.finishedAt = new Date().toISOString();
-  await sql("UPDATE sources SET last_sync = $1, last_report = $2 WHERE id = $3",
+  await sql(
+    `UPDATE sources SET last_sync = $1, last_report = $2,
+       next_sync_at = CASE WHEN auto_sync_hours > 0 THEN $1::timestamptz + make_interval(hours => auto_sync_hours) END
+     WHERE id = $3`,
     [report.finishedAt, JSON.stringify({ ...report, errors: report.errors.slice(0, 50) }), sourceId]);
   return report;
 }

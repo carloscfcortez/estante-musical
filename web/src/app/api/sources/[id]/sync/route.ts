@@ -11,7 +11,7 @@ export async function POST(_req: Request, ctx: Ctx) {
   if (src.kind === "upload") return fail(400, "Uploads são indexados no envio");
   const auth = await requireMember(src.orchestra_id, { admin: true });
   if ("error" in auth) return auth.error;
-  return json(startSync(src.id, auth.user.id), 202);
+  return json(await startSync(src.id, auth.user.id), 202);
 }
 
 /** GET /api/sources/:id/sync — progresso { running, done, total, report }. */

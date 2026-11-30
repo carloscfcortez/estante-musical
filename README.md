@@ -159,8 +159,12 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
   - `GET|POST /api/orchestras/:id/collections` (`{ name, shared }`; `shared` exige librarian ou acima)
   - `PATCH|DELETE /api/collections/:id`
   - `GET /api/collections/:id/scores` (`{ score_ids }`) e `POST /api/collections/:id/scores` `{ scoreIds }` (até 500 de uma vez, devolve `{ added }`)
+  - `DELETE /api/collections/:id/scores` `{ scoreIds }` (tira várias de uma vez, ex.: todas as partes de um hino; devolve `{ removed }`)
   - `PUT|DELETE /api/collections/:id/scores/:scoreId`
   - `GET /api/orchestras/:id/scores` aceita `favorites=1` e `collection=<id>`.
 - **Aba Coleções** (web e app): criar, renomear, excluir e escolher várias partituras para uma coleção. Na web, `?tab=collections` abre direto nela.
-- **Tela inicial:** nova tabela `score_views` (criada sozinha) guarda a última vez que cada usuário abriu cada partitura. Rota nova `GET /api/me/home` devolve `{ recent, favorites, collections }`.
 - Atualize web e app juntos (o app novo chama rotas que o servidor antigo não tem).
+
+### 2026-11-30: splash do app
+
+- Novo pacote `expo-splash-screen` (já no `mobile/package.json`) e plugin no `app.json`: fundo branco com o logo (`assets/splash-icon.png`) no centro. Rode `cd mobile && npx expo install expo-splash-screen` (ou `npm install`), depois `npx expo prebuild --clean` e `npx expo run:ios` / `run:android`. No Expo Go a splash nativa não muda.

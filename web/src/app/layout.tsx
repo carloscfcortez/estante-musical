@@ -3,6 +3,7 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 import { getLocale, getServerT } from "@/i18n/server";
 import { SITE_URL } from "@/lib/site";
+import { GoogleTagManagerHead, GoogleTagManagerNoScript } from "@/components/GoogleTagManager";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerT();
@@ -27,6 +28,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale}>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+        <GoogleTagManagerNoScript />
+        <GoogleTagManagerHead />
         <Providers locale={locale}>{children}</Providers>
       </body>
     </html>

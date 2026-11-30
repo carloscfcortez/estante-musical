@@ -26,7 +26,9 @@
     "close": "Close",
     "share": "Share",
     "unexpectedError": "Unexpected error",
-    "httpError": "Error {status}"
+    "httpError": "Error {status}",
+    "moreActions": "More actions",
+    "filters": "Filters"
   },
   "language": {
     "label": "Language",
@@ -182,7 +184,13 @@
     "nameAppPlaceholder": "Orchestra name",
     "descriptionPlaceholder": "Description (optional)",
     "joinTitle": "Join an orchestra",
-    "inviteCodePlaceholder": "Invite code"
+    "inviteCodePlaceholder": "Invite code",
+    "recent": "Recently opened",
+    "favorites": "Favorites",
+    "collections": "Collections",
+    "seeAll": "See all",
+    "showLess": "Show less",
+    "homeEmpty": "Open a score, star favorites ★ or create collections and they show up here."
   },
   "orchestra": {
     "title": "Orchestra",
@@ -712,7 +720,13 @@
     "added": "{count, plural, one {# score added} other {# scores added}}",
     "viewScores": "View scores",
     "loadMore": "Load more",
-    "noResults": "No scores found."
+    "noResults": "No scores found.",
+    "removeAllParts": "Remove all",
+    "removed": "{count, plural, one {# score removed} other {# scores removed}}",
+    "confirmRemoveWork": "Remove {count, plural, one {the score} other {all # scores}} of \"{title}\" from the collection?",
+    "editTitle": "Edit collection",
+    "save": "Save",
+    "name": "Name"
   },
   "editScore": {
     "edit": "Edit",

@@ -1,7 +1,7 @@
 "use client";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslate } from "@tolgee/react";
-import { useAddScoresToCollection, useCollectionScoreIds, useScores, useToggleCollectionScore } from "@/lib/queries";
+import { useAddScoresToCollection, useCollectionScoreIds, useRemoveScoresFromCollection, useScores, useToggleCollectionScore } from "@/lib/queries";
 import { instrumentLabel } from "@/i18n/labels";
 import { errorMessage } from "@/lib/http";
 import type { Collection, Part } from "@/lib/types";
@@ -22,6 +22,16 @@ export default function CollectionScorePicker({ orchestraId, collection, onClose
   const works = data?.pages.flatMap((p) => p.works) ?? [];
   const add = useAddScoresToCollection(orchestraId);
   const toggle = useToggleCollectionScore(orchestraId);
+  const remove = useRemoveScoresFromCollection(orchestraId);
+  const removeAll = async (ids: string[], title: string) => {
+    if (!confirm(t("collections.confirmRemoveWork", { title, count: ids.length }))) return;
+    setMsg(null);
+    try {
+      const r = await remove.mutateAsync({ collectionId: collection.id, scoreIds: ids });
+      flip(ids, false);
+      setMsg(t("collections.removed", { count: r.removed }));
+    } catch (x) { setMsg(await errorMessage(x, t)); }
+  };
 
   const label = (p: Part) => [instrumentLabel(t, p.instrument_key ?? p.instrument) ?? t("instrument.fullScoreShort"), p.part].filter(Boolean).join(" ");
   const flip = (ids: string[], on: boolean) => setSelected((prev) => {
@@ -46,11 +56,15 @@ export default function CollectionScorePicker({ orchestraId, collection, onClose
       <ul className="max-h-[55vh] divide-y divide-slate-100 overflow-y-auto">
         {works.map((w) => {
           const free = w.parts.filter((p) => !insideSet.has(p.id)).map((p) => p.id);
+          const ins = w.parts.filter((p) => insideSet.has(p.id)).map((p) => p.id);
           return (
             <li key={w.work_key} className="space-y-1 py-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-sm font-medium">{w.hymn_number ? `${w.hymn_number}. ` : ""}{w.title}{w.composer ? <span className="font-normal text-slate-500"> · {w.composer}</span> : null}</p>
-                {free.length > 1 && <button className="shrink-0 text-xs text-indigo-600" onClick={() => flip(free, true)}>{t("collections.addAllParts")}</button>}
+                <div className="flex shrink-0 gap-3">
+                  {free.length > 1 && <button className="text-xs text-indigo-600" onClick={() => flip(free, true)}>{t("collections.addAllParts")}</button>}
+                  {ins.length > 0 && <button className="text-xs text-red-600" disabled={remove.isPending} onClick={() => removeAll(ins, w.title)}>{t("collections.removeAllParts")}{ins.length > 1 ? ` (${ins.length})` : ""}</button>}
+                </div>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 {w.parts.map((p) => {

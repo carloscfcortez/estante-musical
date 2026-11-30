@@ -1,7 +1,7 @@
 "use client";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { http } from "./http";
-import type { Collection, Me, OrchestraDetail, OrchestraSummary, ScoreDetail, WorksPage } from "./types";
+import type { Collection, Me, OrchestraDetail, OrchestraSummary, ScoreDetail, WorksPage, Home } from "./types";
 
 export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => http.get("me").json<Me>() });
 
@@ -32,8 +32,18 @@ export const useScores = (id: string, params: { q: string; category: string; sou
     placeholderData: (prev) => prev,
   });
 
-export const useScore = (id: string) =>
-  useQuery({ queryKey: ["score", id], queryFn: () => http.get(`scores/${id}`).json<ScoreDetail>() });
+// Abrir a partitura conta como "aberta recentemente": a tela inicial é marcada para recarregar.
+export function useScore(id: string) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ["score", id],
+    queryFn: async () => {
+      const r = await http.get(`scores/${id}`).json<ScoreDetail>();
+      qc.invalidateQueries({ queryKey: ["home"] });
+      return r;
+    },
+  });
+}
 
 export function useCreateOrchestra() {
   const qc = useQueryClient();
@@ -146,6 +156,7 @@ export function useToggleFavorite(orchestraId: string) {
     mutationFn: ({ id, favorite }: { id: string; favorite: boolean }) =>
       (favorite ? http.put(`scores/${id}/favorite`) : http.delete(`scores/${id}/favorite`)).json<{ favorite: boolean }>(),
     onSuccess: (_r, { id }) => {
+      qc.invalidateQueries({ queryKey: ["home"] });
       qc.invalidateQueries({ queryKey: ["score", id] });
       qc.invalidateQueries({ queryKey: ["scores", orchestraId] });
     },
@@ -235,3 +246,21 @@ export function useAddScoresToCollection(orchestraId: string) {
     },
   });
 }
+
+// Tira várias partituras da coleção de uma vez (ex.: todas as partes de um hino).
+export function useRemoveScoresFromCollection(orchestraId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ collectionId, scoreIds }: { collectionId: string; scoreIds: string[] }) =>
+      http.delete(`collections/${collectionId}/scores`, { json: { scoreIds } }).json<{ removed: number }>(),
+    onSuccess: (_r, { collectionId }) => {
+      qc.invalidateQueries({ queryKey: ["collectionScores", collectionId] });
+      qc.invalidateQueries({ queryKey: ["collections", orchestraId] });
+      qc.invalidateQueries({ queryKey: ["scores"] });
+      qc.invalidateQueries({ queryKey: ["score"] });
+    },
+  });
+}
+
+// Tela inicial: recentes, favoritas e coleções do usuário.
+export const useHome = () => useQuery({ queryKey: ["home"], queryFn: () => http.get("me/home").json<Home>() });

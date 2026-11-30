@@ -75,6 +75,15 @@ const SCHEMA = `
     added_at TIMESTAMPTZ DEFAULT now(),
     PRIMARY KEY (collection_id, score_id)
   );
+  -- última vez que cada usuário abriu cada partitura (tela inicial: "Abertas recentemente")
+  CREATE TABLE IF NOT EXISTS score_views (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    score_id TEXT NOT NULL REFERENCES scores(id) ON DELETE CASCADE,
+    viewed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, score_id)
+  );
+  CREATE INDEX IF NOT EXISTS score_views_recent ON score_views (user_id, viewed_at DESC);
+
   CREATE TABLE IF NOT EXISTS password_resets (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

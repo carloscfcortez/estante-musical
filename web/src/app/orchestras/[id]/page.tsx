@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import CollectionsManager from "@/components/CollectionsManager";
 import AddScore from "@/components/AddScore";
+import Modal from "@/components/Modal";
+import ScrollTabs from "@/components/ScrollTabs";
 import SourcesPanel from "@/components/SourcesPanel";
 import WorkList from "@/components/WorkList";
 import OrchestraSettings from "@/components/OrchestraSettings";
@@ -50,6 +52,8 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
   const [tab, setTab] = useState<"scores" | "collections" | "sources" | "members" | "settings">(
     sp.get("tab") === "settings" ? "settings" : sp.get("tab") === "collections" ? "collections" : "scores");
   const [adding, setAdding] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const activeFilters = [category, source, instrument, collection].filter(Boolean).length + (favorites ? 1 : 0);
   const [linkCopied, setLinkCopied] = useState(false);
 
   if (error) return (<><Header /><p className="p-8 text-center text-slate-500">{t("orchestra.notFound")}</p></>);
@@ -74,13 +78,10 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
           )}
         </div>
 
-        <div className="flex gap-4 border-b border-slate-200 text-sm">
-          {(["scores", "collections", "sources", "members", "settings"] as const).map((tab_) => (
-            <button key={tab_} onClick={() => setTab(tab_)} className={`-mb-px border-b-2 px-1 pb-2 ${tab === tab_ ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500"}`}>
-              {t(`orchestra.tabs.${tab_}`)}{tab_ === "members" && o ? ` (${o.members.length})` : ""}
-            </button>
-          ))}
-        </div>
+        <ScrollTabs active={tab} onChange={setTab}
+          tabs={(["scores", "collections", "sources", "members", "settings"] as const).map((k) => ({
+            key: k, label: `${t(`orchestra.tabs.${k}`)}${k === "members" && o ? ` (${o.members.length})` : ""}`,
+          }))} />
 
         {tab === "settings" && <OrchestraSettings id={id} />}
 
@@ -107,8 +108,14 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
 
         {tab === "scores" && (
           <>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <input className="input flex-1" placeholder={t("orchestra.searchPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} />
+            <div className="flex gap-2">
+              <input type="search" className="input min-w-0 flex-1" placeholder={t("orchestra.searchPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} />
+              <button type="button" className="btn-ghost shrink-0 sm:hidden" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>
+                {t("common.filters")}{activeFilters ? ` (${activeFilters})` : ""}
+              </button>
+              {o?.permissions.manageScores && <button className="btn-primary shrink-0" onClick={() => setAdding(true)}>{t("orchestra.addScore")}</button>}
+            </div>
+            <div className={`${showFilters ? "grid" : "hidden"} grid-cols-2 gap-2 sm:flex sm:flex-wrap`}>
               <select className="input sm:w-36" value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option value="">{t("category.all")}</option><option value="worship">{t("category.worship")}</option><option value="orchestra">{t("category.orchestra")}</option>
               </select>
@@ -133,12 +140,15 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
                 )}
               </select>
               <button type="button" aria-pressed={favorites} onClick={() => setFavorites((v) => !v)}
-                className={`input flex items-center justify-center gap-1 sm:w-auto ${favorites ? "border-amber-400 bg-amber-50 text-amber-700" : ""}`}>
+                className={`input col-span-2 flex items-center justify-center gap-1 sm:col-span-1 sm:w-auto ${favorites ? "border-amber-400 bg-amber-50 text-amber-700" : ""}`}>
                 {favorites ? "★" : "☆"} {t("favorites.filter")}
               </button>
-              {o?.permissions.manageScores && <button className="btn-primary" onClick={() => setAdding((v) => !v)}>{adding ? t("common.close") : t("orchestra.addScore")}</button>}
             </div>
-            {adding && <AddScore orchestraId={id} onDone={() => setAdding(false)} />}
+            {adding && (
+              <Modal onClose={() => setAdding(false)} label={t("orchestra.addScore")}>
+                <AddScore orchestraId={id} onDone={() => setAdding(false)} />
+              </Modal>
+            )}
             <WorkList orchestraId={id} pages={scores?.pages} hasNextPage={!!hasNextPage}
               isFetchingNextPage={isFetchingNextPage} isFetching={isFetching} fetchNextPage={() => fetchNextPage()} />
           </>

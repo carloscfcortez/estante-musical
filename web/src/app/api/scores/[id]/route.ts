@@ -27,6 +27,11 @@ export const GET = route<Ctx>(async (_req, { params }, user) => {
   const { id } = await params;
   const { s, m } = await load(id, user.id);
   const { file_key: _k, ...rest } = s;
+  // guarda como "aberta recentemente" (falha aqui não impede abrir a partitura)
+  await sql(
+    `INSERT INTO score_views (user_id, score_id) VALUES ($1, $2)
+     ON CONFLICT (user_id, score_id) DO UPDATE SET viewed_at = now()`, [user.id, id]
+  ).catch((e) => console.error("[score_views]", e));
   return json({
     ...rest,
     embed_url: s.source_url ? embedUrl(s.source_type, s.source_url) : null,

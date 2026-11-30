@@ -15,7 +15,7 @@ const partLabel = (t: TFn, p: Part) => [instrumentLabel(t, p.instrument_key ?? p
 const openPart = (p: Part, title: string) => router.push({ pathname: "/scores/[id]", params: { id: p.id, title } });
 
 export default function OrchestraScreen() {
-  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
+  const { id, name, collection: initialCollection } = useLocalSearchParams<{ id: string; name?: string; collection?: string }>();
   const { t } = useTranslate();
   const { data: o } = useOrchestra(id);
   const [q, setQ] = useState("");
@@ -23,7 +23,7 @@ export default function OrchestraScreen() {
   // filtro de instrumento (fica guardado enquanto a tela está aberta, inclusive ao voltar da partitura)
   const [instrument, setInstrument] = useState("");
   const [favorites, setFavorites] = useState(false);
-  const [collection, setCollection] = useState("");
+  const [collection, setCollection] = useState(initialCollection ?? "");
   const [tab, setTab] = useState<"scores" | "collections">("scores");
   const { data: collections } = useCollections(id);
   // Paginado: 20 obras por vez; a próxima página vem quando a rolagem chega perto do fim.

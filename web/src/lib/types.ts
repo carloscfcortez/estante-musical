@@ -21,3 +21,11 @@ export type WorkItem = {
   composer: string | null; category: string | null; recommended: Part | null; favorite?: boolean; parts: Part[];
 };
 export type WorksPage = { works: WorkItem[]; total: number; page: number; pageSize: number; hasMore: boolean; fuzzy: boolean };
+
+// Tela inicial (GET /api/me/home)
+export type HomeScore = {
+  id: string; title: string; hymn_number: number | null; instrument: string | null; source_type: "pdf" | "site" | "drive";
+  orchestra_id: string; orchestra_name: string; at: string;
+};
+export type HomeCollection = { id: string; name: string; shared: boolean; orchestra_id: string; orchestra_name: string; score_count: number };
+export type Home = { recent: HomeScore[]; favorites: HomeScore[]; collections: HomeCollection[] };

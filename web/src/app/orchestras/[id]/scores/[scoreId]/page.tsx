@@ -19,19 +19,19 @@ export default function ScorePage({ params }: { params: Promise<{ id: string; sc
     <div className="flex h-[100dvh] flex-col">
       <Header />
       <main className="flex min-h-0 flex-1 flex-col">
-        <div className="mx-auto w-full max-w-5xl px-4 pt-3 pb-1">
+        <ScoreView scoreId={scoreId} back={
         <Link
           href={backHref}
           onClick={(e) => {
             // veio da list: volta no histórico (mantém filtros e posição da rolagem)
             if (fromList) { e.preventDefault(); router.back(); }
           }}
-          className="text-xs text-slate-500 hover:underline"
+          className="shrink-0 rounded-full px-2 py-1 text-sm text-slate-500 hover:bg-slate-100"
+          aria-label={t("common.back")} title={t("common.back")}
         >
-          ← {t("common.back")}
+          ←
         </Link>
-        </div>
-        <ScoreView scoreId={scoreId} />
+        } />
       </main>
     </div>
   );

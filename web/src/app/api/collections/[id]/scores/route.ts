@@ -27,3 +27,17 @@ export const POST = route<Ctx>(async (req, { params }, user) => {
   );
   return json({ added: added.length });
 });
+
+// DELETE { scoreIds: string[] }: tira várias partituras da coleção (ex.: todas as partes de um hino). Devolve { removed }.
+export const DELETE = route<Ctx>(async (req, { params }, user) => {
+  const { id } = await params;
+  await loadCollection(id, user.id, true);
+  const b = (await req.json().catch(() => ({}))) as { scoreIds?: unknown };
+  const ids = Array.isArray(b.scoreIds) ? [...new Set(b.scoreIds.filter((x): x is string => typeof x === "string"))].slice(0, 500) : [];
+  if (!ids.length) throw new HttpError(400, "scoreNotFound");
+  const removed = await sql(
+    "DELETE FROM collection_scores WHERE collection_id = $1 AND score_id = ANY($2::text[]) RETURNING score_id",
+    [id, ids]
+  );
+  return json({ removed: removed.length });
+});

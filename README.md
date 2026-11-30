@@ -162,4 +162,5 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
   - `PUT|DELETE /api/collections/:id/scores/:scoreId`
   - `GET /api/orchestras/:id/scores` aceita `favorites=1` e `collection=<id>`.
 - **Aba Coleções** (web e app): criar, renomear, excluir e escolher várias partituras para uma coleção. Na web, `?tab=collections` abre direto nela.
+- **Tela inicial:** nova tabela `score_views` (criada sozinha) guarda a última vez que cada usuário abriu cada partitura. Rota nova `GET /api/me/home` devolve `{ recent, favorites, collections }`.
 - Atualize web e app juntos (o app novo chama rotas que o servidor antigo não tem).

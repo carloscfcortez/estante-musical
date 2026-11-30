@@ -26,7 +26,9 @@
     "close": "Fechar",
     "share": "Compartilhar",
     "unexpectedError": "Erro inesperado",
-    "httpError": "Erro {status}"
+    "httpError": "Erro {status}",
+    "moreActions": "Mais ações",
+    "filters": "Filtros"
   },
   "language": {
     "label": "Idioma",
@@ -182,7 +184,13 @@
     "nameAppPlaceholder": "Nome da orquestra",
     "descriptionPlaceholder": "Descrição (opcional)",
     "joinTitle": "Entrar em uma orquestra",
-    "inviteCodePlaceholder": "Código de convite"
+    "inviteCodePlaceholder": "Código de convite",
+    "recent": "Abertas recentemente",
+    "favorites": "Favoritas",
+    "collections": "Coleções",
+    "seeAll": "Ver todas",
+    "showLess": "Mostrar menos",
+    "homeEmpty": "Abra uma partitura, marque favoritas ★ ou crie coleções e elas aparecem aqui."
   },
   "orchestra": {
     "title": "Orquestra",
@@ -712,7 +720,13 @@
     "added": "{count, plural, one {# partitura adicionada} other {# partituras adicionadas}}",
     "viewScores": "Ver partituras",
     "loadMore": "Carregar mais",
-    "noResults": "Nenhuma partitura encontrada."
+    "noResults": "Nenhuma partitura encontrada.",
+    "removeAllParts": "Remover todas",
+    "removed": "{count, plural, one {# partitura removida} other {# partituras removidas}}",
+    "confirmRemoveWork": "Tirar {count, plural, one {a partitura} other {as # partituras}} de \"{title}\" da coleção?",
+    "editTitle": "Editar coleção",
+    "save": "Salvar",
+    "name": "Nome"
   },
   "editScore": {
     "edit": "Editar",

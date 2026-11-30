@@ -6,6 +6,7 @@ import Header from "./Header";
 import { useCreateOrchestra, useJoinOrchestra, useMe, useOrchestras } from "@/lib/queries";
 import { errorMessage } from "@/lib/http";
 import RoleBadge from "@/components/RoleBadge";
+import HomeSections from "@/components/HomeSections";
 import { useTranslate } from "@tolgee/react";
 import { takePendingInvite } from "@/lib/inviteLink";
 
@@ -40,6 +41,8 @@ export default function Dashboard() {
             {t("dashboard.setInstrument")} <b>{t("dashboard.setInstrumentCta")}</b>
           </Link>
         )}
+        {!!list?.length && <HomeSections manyOrchestras={list.length > 1} />}
+
         <section>
           <h2 className="mb-3 text-lg font-semibold">{t("dashboard.myOrchestras")}</h2>
           {isLoading ? <p className="text-sm text-slate-500">{t("common.loading")}</p> : list?.length ? (

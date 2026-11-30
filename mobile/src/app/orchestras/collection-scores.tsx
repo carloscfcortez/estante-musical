@@ -1,10 +1,10 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useDeferredValue, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Pressable, Switch, Text, View } from "react-native";
 import { useTranslate } from "@tolgee/react";
 import { instrumentLabel, type TFn } from "@/i18n/labels";
 import { errorMessage } from "@/lib/api";
-import { useAddScoresToCollection, useCollectionScoreIds, useScores, useToggleCollectionScore } from "@/lib/queries";
+import { useAddScoresToCollection, useCollectionScoreIds, useRemoveScoresFromCollection, useScores, useToggleCollectionScore } from "@/lib/queries";
 import type { Part } from "@/lib/types";
 import { Button, C, Input, s } from "@/lib/ui";
 
@@ -25,6 +25,19 @@ export default function CollectionScores() {
   const works = data?.pages.flatMap((p) => p.works) ?? [];
   const add = useAddScoresToCollection(id);
   const toggle = useToggleCollectionScore(id);
+  const remove = useRemoveScoresFromCollection(id);
+  const removeAll = (ids: string[], title: string) =>
+    Alert.alert(t("collections.removeAllParts"), t("collections.confirmRemoveWork", { title, count: ids.length }), [
+      { text: t("editScore.cancel"), style: "cancel" },
+      { text: t("collections.removeAllParts"), style: "destructive", onPress: async () => {
+        setMsg(null);
+        try {
+          const r = await remove.mutateAsync({ collectionId, scoreIds: ids });
+          flip(ids, false);
+          setMsg(t("collections.removed", { count: r.removed }));
+        } catch (e) { setMsg(await errorMessage(e, t)); }
+      } },
+    ]);
   const flip = (ids: string[], on: boolean) => setSelected((prev) => {
     const next = new Set(prev);
     ids.forEach((i) => (on ? next.add(i) : next.delete(i)));
@@ -54,11 +67,13 @@ export default function CollectionScores() {
         ListFooterComponent={isFetchingNextPage ? <ActivityIndicator style={{ marginVertical: 16 }} /> : undefined}
         renderItem={({ item: w }) => {
           const free = w.parts.filter((p) => !insideSet.has(p.id)).map((p) => p.id);
+          const ins = w.parts.filter((p) => insideSet.has(p.id)).map((p) => p.id);
           return (
             <View style={s.card}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Text style={[s.h2, { flex: 1 }]} numberOfLines={1}>{w.hymn_number ? `${w.hymn_number}. ` : ""}{w.title}</Text>
                 {free.length > 1 ? <Text onPress={() => flip(free, true)} style={{ color: C.primary, fontSize: 12 }}>{t("collections.addAllParts")}</Text> : null}
+                {ins.length > 0 ? <Text onPress={() => removeAll(ins, w.title)} style={{ color: "#dc2626", fontSize: 12 }}>{t("collections.removeAllParts")}{ins.length > 1 ? ` (${ins.length})` : ""}</Text> : null}
               </View>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 {w.parts.map((p) => {

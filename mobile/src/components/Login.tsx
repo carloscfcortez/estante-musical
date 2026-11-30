@@ -8,6 +8,7 @@ import { useGoogleSignIn } from "@/lib/useGoogleSignIn";
 import { Button, Card, GoogleButton, Input, s } from "@/lib/ui";
 import { useTranslate } from "@tolgee/react";
 import LanguagePicker from "./LanguagePicker";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 
 // Login com Google: o app recebe o id_token e troca por um token da nossa API.
@@ -20,13 +21,14 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const google = useGoogleSignIn(setErr);
+  const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={[s.pad, { flexGrow: 1, justifyContent: "center" }]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.screen} contentContainerStyle={[s.pad, { flexGrow: 1, justifyContent: "center", paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]} keyboardShouldPersistTaps="handled">
       <View style={{ alignItems: "center", marginBottom: 24 }}>
-        <Image source={require("../../assets/logo.png")} style={{ width: 72, height: 72, marginBottom: 8 }} accessibilityIgnoresInvertColors />
-        <Text style={s.h1}>{t("common.appName")}</Text>
-        <Text style={s.muted}>{t("auth.tagline")}</Text>
+        <Image source={require("../../assets/logo.png")} style={{ width: 88, height: 88, marginBottom: 10 }} accessibilityIgnoresInvertColors />
+        <Text style={[s.h1, { textAlign: "center" }]}>{t("common.appName")}</Text>
+        <Text style={[s.muted, { textAlign: "center" }]}>{t("auth.tagline")}</Text>
       </View>
       {google.configured && (
         <>

@@ -36,7 +36,10 @@ export default function AddScore({ orchestraId, onDone }: { orchestraId: string;
       </div>
       <div className="sm:col-span-2"><label className="label">{t("addScore.tags")}</label><input name="tags" className="input" placeholder={t("addScore.tagsPlaceholder")} /></div>
       {err && <p className="text-sm text-red-600 sm:col-span-2">{err}</p>}
-      <div className="sm:col-span-2"><button className="btn-primary" disabled={add.isPending}>{add.isPending ? t("common.sending") : t("addScore.submit")}</button></div>
+      <div className="flex gap-2 sm:col-span-2">
+        <button className="btn-primary" disabled={add.isPending}>{add.isPending ? t("common.sending") : t("addScore.submit")}</button>
+        <button type="button" className="btn-ghost" onClick={onDone}>{t("editScore.cancel")}</button>
+      </div>
     </form>
   );
 }

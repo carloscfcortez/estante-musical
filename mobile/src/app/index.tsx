@@ -3,18 +3,22 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import Login from "@/components/Login";
+import Splash from "@/components/Splash";
 import { errorMessage } from "@/lib/api";
-import { useCreateOrchestra, useJoinOrchestra, useMe, useOrchestras } from "@/lib/queries";
+import { useCreateOrchestra, useHome, useJoinOrchestra, useMe, useOrchestras } from "@/lib/queries";
 import { Button, C, Card, Input, s } from "@/lib/ui";
 import { ROLE_COLORS } from "@/lib/roles";
 import { useTranslate } from "@tolgee/react";
 import { roleLabel } from "@/i18n/labels";
 import { takePendingInvite } from "@/lib/pendingInvite";
+import HomeSections from "@/components/HomeSections";
 
 export default function Home() {
   const { token, ready } = useAuth();
-  if (!ready) return <ActivityIndicator style={{ marginTop: 80 }} />;
-  if (!token) return <Login />;
+  // Abertura e login ocupam a tela inteira (sem a barra de título), com o logo centralizado.
+  // O Dashboard liga a barra de novo (headerShown: true), senão ela continua escondida depois do login.
+  if (!ready) return <><Stack.Screen options={{ headerShown: false }} /><Splash /></>;
+  if (!token) return <><Stack.Screen options={{ headerShown: false }} /><Login /></>;
   return <Dashboard />;
 }
 
@@ -22,6 +26,7 @@ function Dashboard() {
   const { t } = useTranslate();
   const { data: me } = useMe();
   const { data: list, isLoading, refetch, isRefetching } = useOrchestras();
+  const home = useHome();
   const create = useCreateOrchestra();
   const join = useJoinOrchestra();
   const [name, setName] = useState("");
@@ -41,12 +46,13 @@ function Dashboard() {
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
-      <Stack.Screen options={{ headerRight: () => <Link href="/profile" style={{ color: C.primary, fontWeight: "600" }}>{t("common.profile")}</Link> }} />
+      <Stack.Screen options={{ headerShown: true, headerRight: () => <Link href="/profile" style={{ color: C.primary, fontWeight: "600" }}>{t("common.profile")}</Link> }} />
       {me && !me.instrument && (
         <Pressable onPress={() => router.push("/profile")} style={[s.card, { backgroundColor: "#eef2ff", borderColor: "#c7d2fe" }]}>
           <Text style={{ color: "#3730a3" }}>{t("dashboard.setInstrumentApp")}</Text>
         </Pressable>
       )}
+      {list?.length ? <HomeSections manyOrchestras={list.length > 1} /> : null}
       <Text style={s.h2}>{t("dashboard.myOrchestras")}</Text>
       {isLoading ? <ActivityIndicator /> : list?.length ? list.map((o) => (
         <Pressable key={o.id} onPress={() => router.push({ pathname: "/orchestras/[id]", params: { id: o.id, name: o.name } })}>
@@ -60,7 +66,7 @@ function Dashboard() {
           </Card>
         </Pressable>
       )) : <Text style={s.muted}>{t("dashboard.empty")}</Text>}
-      {isRefetching ? null : <Text onPress={() => refetch()} style={[s.muted, { textAlign: "center" }]}>{t("common.refresh")}</Text>}
+      {isRefetching ? null : <Text onPress={() => { refetch(); home.refetch(); }} style={[s.muted, { textAlign: "center" }]}>{t("common.refresh")}</Text>}
 
       {err && <Text style={s.error}>{err}</Text>}
       <Card>

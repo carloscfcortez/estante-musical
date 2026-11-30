@@ -16,6 +16,7 @@ export default function Header() {
           <BrandMark size={28} /> {t("common.appName")}
         </Link>
         <div className="flex items-center gap-3 text-sm">
+          <Link href="/donate" className="hidden rounded-full border border-rose-200 px-3 py-1 text-rose-700 hover:bg-rose-50 sm:inline">♥ {t("common.supportProject")}</Link>
           <LanguageSwitcher />
           {me && (
             <>

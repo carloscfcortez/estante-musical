@@ -13,6 +13,7 @@ const columns = [
       { href: "/#recursos", label: "site.footer.features" },
       { href: "/#como-funciona", label: "site.footer.howItWorks" },
       { href: "/#perguntas", label: "site.footer.faq" },
+      { href: "/pricing", label: "site.footer.pricing" },
       { href: "/signup", label: "site.footer.signup" },
       { href: "/login", label: "site.footer.login" },
     ],
@@ -22,6 +23,7 @@ const columns = [
     links: [
       { href: "/about", label: "site.footer.aboutLink" },
       { href: "/contact", label: "site.footer.contact" },
+      { href: "/donate", label: "site.footer.donate" },
     ],
   },
   {

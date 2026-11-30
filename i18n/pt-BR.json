@@ -28,7 +28,8 @@
     "unexpectedError": "Erro inesperado",
     "httpError": "Erro {status}",
     "moreActions": "Mais ações",
-    "filters": "Filtros"
+    "filters": "Filtros",
+    "supportProject": "Apoie o projeto"
   },
   "language": {
     "label": "Idioma",
@@ -49,7 +50,11 @@
     "privacyTitle": "Política de privacidade · Estante Musical",
     "privacyDescription": "Como o Estante Musical coleta, usa e protege os seus dados pessoais, de acordo com a LGPD.",
     "signupTitle": "Criar conta · Estante Musical",
-    "keywords": "partituras, partitura pdf, orquestra, louvor, hinos, harpa cristã, música de igreja, grupo de louvor, regente, organizar partituras"
+    "keywords": "partituras, partitura pdf, orquestra, louvor, hinos, harpa cristã, música de igreja, grupo de louvor, regente, organizar partituras",
+    "pricingTitle": "Planos e preços | Estante Musical",
+    "pricingDescription": "Plano gratuito com todas as funcionalidades e plano Pro para orquestras maiores. Links do Google Drive ilimitados.",
+    "donateTitle": "Apoie o projeto | Estante Musical",
+    "donateDescription": "Ajude a manter o Estante Musical, o app de partituras para orquestras e grupos de louvor."
   },
   "category": {
     "worship": "Louvor",
@@ -399,7 +404,13 @@
     "collectionNameRequired": "Dê um nome para a coleção.",
     "forbiddenCollections": "Só arquivista, admin ou dono pode mexer nas coleções da orquestra.",
     "forbiddenEditScore": "Seu papel na orquestra não permite editar esta partitura.",
-    "hymnNumberInvalid": "Número do hino inválido."
+    "hymnNumberInvalid": "Número do hino inválido.",
+    "planOrchestraLimit": "No plano gratuito, cada pessoa pode criar {max, plural, one {# orquestra} other {# orquestras}}. Torne sua orquestra Pro ou fale conosco.",
+    "planMemberLimit": "Esta orquestra chegou ao limite de {max} membros do plano gratuito (convites pendentes contam). Torne a orquestra Pro para adicionar mais.",
+    "planStorageLimit": "Esta orquestra chegou ao limite de {maxMb} MB de PDFs do plano gratuito. Links do Google Drive e de sites continuam ilimitados.",
+    "billingNotConfigured": "O pagamento online ainda não está disponível. Fale conosco para ativar o plano Pro.",
+    "billingNoSubscription": "Esta orquestra não tem assinatura para gerenciar.",
+    "alreadyPro": "Esta orquestra já é Pro."
   },
   "email": {
     "resetSubject": "Criar nova senha · Estante Musical",
@@ -534,7 +545,9 @@
       "privacy": "Política de privacidade",
       "sitemap": "Mapa do site",
       "rights": "© {year} Estante Musical. Todos os direitos reservados.",
-      "madeFor": "Feito para quem serve com música."
+      "madeFor": "Feito para quem serve com música.",
+      "pricing": "Planos",
+      "donate": "Apoie o projeto"
     },
     "home": "Início",
     "lastUpdated": "Última atualização: {date}",
@@ -750,5 +763,69 @@
     "goHome": "Ir para o início",
     "joining": "Entrando na orquestra…",
     "pendingNotice": "Depois de entrar, você será adicionado a {name}."
+  },
+  "plan": {
+    "title": "Plano e uso",
+    "free": "Gratuito",
+    "pro": "Pro",
+    "source": {
+      "grandfathered": "Orquestra fundadora: já existia antes dos planos e continua com tudo ilimitado, sem custo.",
+      "manual": "Plano Pro liberado pela equipe do Estante Musical.",
+      "stripe": "Assinatura Pro ativa."
+    },
+    "members": "Membros e convites",
+    "storage": "PDFs enviados",
+    "usage": "{used} de {max}",
+    "unlimited": "{used} · ilimitado",
+    "linksUnlimited": "Links do Google Drive e de sites são ilimitados e não contam no armazenamento.",
+    "nearLimit": "Quase no limite do plano gratuito.",
+    "upgrade": "Tornar Pro",
+    "manage": "Gerenciar assinatura",
+    "contactUpgrade": "Falar sobre o Pro",
+    "seePlans": "Ver planos",
+    "billingSuccess": "Pagamento confirmado! O plano Pro é ativado em alguns segundos.",
+    "billingCancel": "Pagamento cancelado. Nada foi cobrado.",
+    "changeOnWeb": "Para mudar de plano, acesse o site do Estante Musical."
+  },
+  "pricing": {
+    "title": "Planos",
+    "lead": "Todas as funcionalidades estão em todos os planos. O plano Pro é para orquestras maiores, que precisam de mais membros e espaço.",
+    "perMonth": "/mês por orquestra",
+    "priceSoon": "Sob consulta",
+    "freePrice": "R$ 0",
+    "freeDesc": "Para começar e para grupos pequenos.",
+    "proDesc": "Para orquestras grandes ou com muitos PDFs.",
+    "allFeatures": "Todas as funcionalidades: busca, visualizador, coleções, favoritos, app no celular",
+    "orchestras": "{max, plural, one {# orquestra criada por pessoa} other {# orquestras criadas por pessoa}}",
+    "orchestrasUnlimited": "Cada orquestra Pro não conta no limite de orquestras",
+    "members": "Até {max} membros por orquestra",
+    "membersUnlimited": "Membros ilimitados",
+    "storage": "{size} de PDFs enviados",
+    "storageUnlimited": "Armazenamento de PDFs ilimitado",
+    "links": "Links do Google Drive e de sites ilimitados",
+    "startFree": "Começar grátis",
+    "getPro": "Quero o Pro",
+    "proHow": "Para ativar, abra a orquestra › Configurações › Plano e uso.",
+    "founders": "Orquestras criadas antes dos planos continuam com tudo ilimitado, sem custo.",
+    "donateTitle": "Prefere apenas ajudar?",
+    "donateText": "O Estante Musical é feito por voluntários. Uma doação ajuda a pagar servidor e armazenamento.",
+    "donateCta": "Apoie o projeto"
+  },
+  "donate": {
+    "title": "Apoie o Estante Musical",
+    "lead": "O Estante Musical é gratuito para a maioria das orquestras e grupos de louvor. Sua doação ajuda a manter o servidor, o armazenamento dos PDFs e novas funcionalidades.",
+    "pixTitle": "Doar com Pix",
+    "pixKey": "Chave Pix",
+    "copy": "Copiar chave",
+    "copied": "Copiado!",
+    "linkTitle": "Doar com cartão",
+    "linkText": "Doação única ou mensal, pelo pagamento seguro.",
+    "linkCta": "Doar agora",
+    "soon": "As formas de doação estão sendo preparadas. Enquanto isso, escreva para {email}.",
+    "where": "Para onde vai sua doação",
+    "w1": "Servidor e banco de dados",
+    "w2": "Armazenamento dos PDFs das orquestras",
+    "w3": "Novas funcionalidades e o app no celular",
+    "thanks": "Obrigado por servir com música!"
   }
 }

@@ -137,7 +137,10 @@ export function useAddScore(orchestraId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (fd: FormData) => http.post(`orchestras/${orchestraId}/scores`, { body: fd }).json<{ id: string }>(),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["scores", orchestraId] }); qc.invalidateQueries({ queryKey: ["orchestras"] }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["scores", orchestraId] }); qc.invalidateQueries({ queryKey: ["orchestras"] });
+      qc.invalidateQueries({ queryKey: ["orchestra", orchestraId] }); // plan usage
+    },
   });
 }
 
@@ -145,7 +148,7 @@ export function useDeleteScore(orchestraId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => http.delete(`scores/${id}`).json(),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["scores", orchestraId] }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["scores", orchestraId] }); qc.invalidateQueries({ queryKey: ["orchestra", orchestraId] }); },
   });
 }
 
@@ -264,3 +267,10 @@ export function useRemoveScoresFromCollection(orchestraId: string) {
 
 // Tela inicial: recentes, favoritas e coleções do usuário.
 export const useHome = () => useQuery({ queryKey: ["home"], queryFn: () => http.get("me/home").json<Home>() });
+
+// Stripe checkout / customer portal for the Pro plan. Returns the URL to open.
+export const useBilling = (orchestraId: string) =>
+  useMutation({
+    mutationFn: (action: "checkout" | "portal") =>
+      http.post(`orchestras/${orchestraId}/billing`, { json: { action } }).json<{ url: string }>(),
+  });

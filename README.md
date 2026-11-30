@@ -16,6 +16,7 @@ Banco: **Neon (PostgreSQL)**. Arquivos: **Firebase Storage** (bucket privado; os
 - Enviar PDF (até 30 MB) ou cadastrar link de site / Google Drive.
 - Busca (módulo `web/src/lib/search`): título, compositor, número do hino, instrumento e texto do PDF, sem acento e tolerante a erro de digitação. Fontes (site / pasta do Drive) com sincronização em `/api/sources`.
 - Visualizador de PDF (pdf.js) com rolagem, zoom e tela cheia. No app, o mesmo leitor abre em uma WebView.
+- Planos **Gratuito** e **Pro** por orquestra, com uso (membros e armazenamento) nas configurações, páginas públicas `/pricing` e `/donate` (veja "Planos e doações").
 - Interface em português (pt-BR) e inglês (en), com seletor de idioma com bandeira na web e no app. Traduções em `i18n/`, compatíveis com o Tolgee (veja "Idiomas e Tolgee").
 
 ## Rodar localmente
@@ -76,6 +77,9 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 | `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` | E-mail de recuperação de senha |
 | `NEXT_PUBLIC_TOLGEE_API_URL`, `NEXT_PUBLIC_TOLGEE_API_KEY` | Opcional: editar traduções no Tolgee (ver `i18n/README.md`) |
 | `NEXT_PUBLIC_SITE_URL` | Endereço público do site para canonical, Open Graph, `robots.txt` e `sitemap.xml` (padrão `https://estantemusical.com`) |
+| `PLAN_FREE_MAX_OWNED_ORCHESTRAS`, `PLAN_FREE_MAX_MEMBERS`, `PLAN_FREE_STORAGE_MB`, `PLAN_PRO_MAX_MEMBERS`, `PLAN_PRO_STORAGE_MB` | Limites dos planos (padrão 1, 30, 1024, 0, 20480; `0` = ilimitado). Veja "Planos e doações" |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Opcional: assinatura Pro pelo Stripe. Sem elas, o Pro é ativado à mão |
+| `NEXT_PUBLIC_PRO_PRICE`, `NEXT_PUBLIC_DONATION_URL`, `NEXT_PUBLIC_PIX_KEY` | Opcional: preço do Pro em `/pricing`, link de doação e chave Pix em `/donate` |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | E-mail de contato do rodapé, da página `/contact` e do JSON-LD (padrão `carlos.cfcortez@gmail.com`) |
 
 **mobile/.env**
@@ -121,6 +125,26 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 - Áreas logadas têm `noindex` e ficam bloqueadas no `robots.txt`. Página pública nova: adicione em `PUBLIC_PAGES` (`web/src/lib/site.ts`) para entrar no sitemap.
 - Imagem de compartilhamento: `web/src/app/opengraph-image.tsx`. Não use emoji nela: o gerador baixa a fonte de emoji da internet e o build falha sem rede.
 
+## Planos e doações
+
+- **Gratuito** (padrão de toda orquestra nova): todas as funcionalidades; cada pessoa cria até 1 orquestra gratuita; até 30 membros por orquestra (convites pendentes contam); até 1 GB de PDFs enviados por orquestra. Links do Google Drive e de sites são ilimitados e não contam.
+- **Pro** (por orquestra): membros e orquestras ilimitados, 20 GB de PDFs. Orquestras Pro não contam no limite de orquestras de quem criou.
+- Limites em `web/src/lib/plans.ts`, ajustáveis pelas variáveis `PLAN_*` (tabela acima). A página `/pricing` mostra os mesmos valores que a API aplica.
+- A API recusa com `403` e os códigos `planOrchestraLimit`, `planMemberLimit` e `planStorageLimit` (mensagens traduzidas em `errors.*`). Ao passar do limite nada é apagado: só bloqueia criar orquestra, adicionar membro/convite e enviar PDF.
+- **Orquestras que já existiam** viram Pro "fundadora" (`plan_source = 'grandfathered'`) pela migração `003_plans_grandfather` e não perdem nada.
+- **Ativar Pro à mão** (sem pagamento):
+
+  ```bash
+  cd web
+  npm run plan:set -- --list              # orquestras com plano, membros e MB usados
+  npm run plan:set -- <id ou código> pro  # ou "free" para voltar
+  ```
+
+  Usa o `DATABASE_URL` do `web/.env.local` (no Neon de produção, rode com o `DATABASE_URL` de produção). Só altera as colunas de plano daquela orquestra.
+- **Stripe (opcional)**: crie um produto "Estante Musical Pro" com preço mensal recorrente e copie o ID do preço (`price_...`) para `STRIPE_PRO_PRICE_ID`; a chave secreta vai em `STRIPE_SECRET_KEY`. Em Developers › Webhooks, crie o endpoint `https://<site>/api/billing/webhook` com os eventos `checkout.session.completed`, `customer.subscription.updated` e `customer.subscription.deleted`, e copie o segredo (`whsec_...`) para `STRIPE_WEBHOOK_SECRET`. Ative o *Customer portal* em Settings › Billing. Com isso, "Tornar Pro" nas configurações abre o checkout; sem isso, o botão vira "Falar sobre o Pro" (e-mail). Pix recorrente não é suportado pelo checkout do Stripe; para Pix use cartão no Stripe ou ative à mão.
+- **Doações**: `/donate` mostra a chave Pix (`NEXT_PUBLIC_PIX_KEY`) e um link de pagamento (`NEXT_PUBLIC_DONATION_URL`, ex.: Stripe Payment Link, Mercado Pago, PayPal). Sem nenhuma das duas, mostra o e-mail de contato. O botão "♥ Apoie o projeto" fica no topo da área logada, no rodapé do site e nas configurações da orquestra.
+- **App (iOS/Android)**: só mostra o plano e o uso. Mudar de plano e doar ficam no site, porque as lojas exigem compra dentro do app para assinaturas digitais.
+
 ## Suposições da v1
 
 1. Um app web responsivo + um app Expo que consome a mesma API do Next.js.
@@ -164,6 +188,14 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
   - `GET /api/orchestras/:id/scores` aceita `favorites=1` e `collection=<id>`.
 - **Aba Coleções** (web e app): criar, renomear, excluir e escolher várias partituras para uma coleção. Na web, `?tab=collections` abre direto nela.
 - Atualize web e app juntos (o app novo chama rotas que o servidor antigo não tem).
+
+### 2026-11-30: planos Gratuito/Pro (migração `003_plans_grandfather`)
+
+- **Banco (só adiciona):** colunas `orchestras.plan`, `plan_source`, `plan_updated_at`, `stripe_customer_id`, `stripe_subscription_id` e `scores.file_size`, criadas com `ADD COLUMN IF NOT EXISTS` quando o servidor sobe. A migração `003_plans_grandfather` marca todas as orquestras existentes como Pro fundadora. Nada é apagado; mesmo assim, crie um branch de backup no Neon antes se houver dados reais.
+- `scores.file_size` dos PDFs antigos é preenchido aos poucos (lendo o tamanho no Firebase Storage) quando alguém abre as configurações da orquestra.
+- **Novas rotas:** `POST /api/orchestras/:id/billing` `{ action: "checkout" | "portal" }` (devolve `{ url }`; `501 billingNotConfigured` sem Stripe) e `POST /api/billing/webhook` (Stripe). `GET /api/orchestras/:id` agora traz `plan` (plano, limites e uso) e `billing`.
+- **Novas páginas públicas:** `/pricing` e `/donate` (no sitemap).
+- Atualize web e app juntos para o app mostrar o card de plano (o app antigo continua funcionando; só não mostra o card).
 
 ### 2026-11-30: splash do app
 

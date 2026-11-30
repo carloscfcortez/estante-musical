@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import PlanUsage from "@/components/PlanUsage";
 import RoleBadge from "@/components/RoleBadge";
 import { errorMessage } from "@/lib/http";
 import { inviteUrl } from "@/lib/inviteLink";
@@ -134,6 +135,8 @@ export default function OrchestraSettings({ id }: { id: string }) {
           </ul>
         </details>
       </section>
+
+      {o.plan && <PlanUsage o={o} />}
 
       {p.transferOwnership && others.length > 0 && (
         <section className="card space-y-2">

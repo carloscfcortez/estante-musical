@@ -5,6 +5,7 @@ import { searchWorks } from "@/lib/search";
 import { classifyUrl } from "@/lib/sources";
 import { putPdf } from "@/lib/storage";
 import { afterUpload } from "@/lib/indexing";
+import { assertCanUpload } from "@/lib/subscription";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -53,6 +54,7 @@ export const POST = route<Ctx>(async (req, { params }, user) => {
   let fileName: string | null = null;
   let fileKey: string | null = null;
   let pdf: Buffer | null = null;
+  let fileSize: number | null = null;
 
   if (file instanceof File && file.size > 0) {
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))
@@ -60,6 +62,8 @@ export const POST = route<Ctx>(async (req, { params }, user) => {
     if (file.size > 30 * 1024 * 1024) throw new HttpError(400, "pdfTooLarge");
     pdf = Buffer.from(await file.arrayBuffer());
     if (pdf.subarray(0, 5).toString() !== "%PDF-") throw new HttpError(400, "pdfInvalid");
+    await assertCanUpload(id, pdf.length);
+    fileSize = pdf.length;
     fileKey = `orchestras/${id}/${scoreId}.pdf`;
     await putPdf(fileKey, pdf);
     sourceType = "pdf";
@@ -73,15 +77,15 @@ export const POST = route<Ctx>(async (req, { params }, user) => {
 
   const category = f.get("category") === "orchestra" ? "orchestra" : "worship";
   await sql(
-    `INSERT INTO scores (id, orchestra_id, title, composer, category, instrument, tags, source_type, source_url, file_key, file_name, created_by)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+    `INSERT INTO scores (id, orchestra_id, title, composer, category, instrument, tags, source_type, source_url, file_key, file_name, created_by, file_size)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
     [
       scoreId, id, title,
       String(f.get("composer") ?? "").trim() || null,
       category,
       String(f.get("instrument") ?? "").trim() || null,
       String(f.get("tags") ?? "").trim() || null,
-      sourceType, url || null, fileKey, fileName, user.id,
+      sourceType, url || null, fileKey, fileName, user.id, fileSize,
     ]
   );
   if (pdf) await afterUpload(scoreId, pdf);

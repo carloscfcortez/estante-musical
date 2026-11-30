@@ -191,9 +191,10 @@
     "back": "← Orquestra",
     "inviteCode": "Código de convite:",
     "inviteShort": "Convite:",
-    "shareMessage": "Entre na orquestra \"{name}\" no app Estante Musical com o código {code}",
+    "shareMessage": "Entre na orquestra \"{name}\" no Estante Musical: {link} (ou use o código {code})",
     "tabs": {
       "scores": "Partituras",
+      "collections": "Coleções",
       "sources": "Fontes",
       "members": "Membros",
       "settings": "⚙︎ Configurações"
@@ -203,7 +204,9 @@
     "searchPlaceholder": "Buscar por título, compositor, instrumento, hino…",
     "searchAppPlaceholder": "Buscar hino, título, instrumento…",
     "addScore": "+ Partitura",
-    "settings": "⚙︎ Configurações"
+    "settings": "⚙︎ Configurações",
+    "copyLink": "copiar link",
+    "linkCopied": "link copiado ✓"
   },
   "works": {
     "summary": "{total, plural, one {# obra} other {# obras}}{fuzzy, select, true { (resultados aproximados)} other {}} · mostrando {shown}",
@@ -280,7 +283,8 @@
     "deleteTitle": "Apagar orquestra",
     "deleteHint": "Apaga a orquestra, todas as partituras, fontes e arquivos enviados. Não dá para desfazer.",
     "deleteConfirmPlaceholder": "Digite \"{name}\" para confirmar",
-    "deleteSubmit": "Apagar orquestra"
+    "deleteSubmit": "Apagar orquestra",
+    "inviteLinkHint": "Ou envie o link de convite: quem abrir entra na orquestra, mesmo que ainda precise criar a conta."
   },
   "sources": {
     "autoIndexer": "Auto indexador",
@@ -382,7 +386,12 @@
     "googleTokenInvalid": "O Google disse que o token de login é inválido ou expirou. Tente entrar de novo.",
     "googleWrongIssuer": "O token de login não foi emitido pelo Google.",
     "googleAudience": "Este app (client ID {clientId}) não está liberado no servidor. Adicione o client ID iOS/Android em GOOGLE_MOBILE_CLIENT_IDS no servidor e reinicie.",
-    "googleEmailUnverified": "O e-mail desta conta Google não está verificado."
+    "googleEmailUnverified": "O e-mail desta conta Google não está verificado.",
+    "collectionNotFound": "Coleção não encontrada.",
+    "collectionNameRequired": "Dê um nome para a coleção.",
+    "forbiddenCollections": "Só arquivista, admin ou dono pode mexer nas coleções da orquestra.",
+    "forbiddenEditScore": "Seu papel na orquestra não permite editar esta partitura.",
+    "hymnNumberInvalid": "Número do hino inválido."
   },
   "email": {
     "resetSubject": "Criar nova senha · Estante Musical",
@@ -665,5 +674,67 @@
       "title": "10. Alterações",
       "text": "Podemos atualizar esta política. A data da última atualização fica no topo da página, e avisaremos sobre mudanças importantes."
     }
+  },
+  "favorites": {
+    "add": "Favoritar",
+    "remove": "Remover dos favoritos",
+    "saved": "Favorita",
+    "filter": "Favoritas",
+    "empty": "Você ainda não tem partituras favoritas. Toque na estrela para guardar uma."
+  },
+  "collections": {
+    "title": "Coleções",
+    "all": "Todas as coleções",
+    "shared": "Da orquestra",
+    "personal": "Minhas",
+    "sharedHint": "Todos os membros veem",
+    "personalHint": "Só você vê",
+    "new": "Nova coleção",
+    "namePlaceholder": "Nome da coleção (ex.: Natal)",
+    "create": "Criar",
+    "createShared": "Visível para toda a orquestra",
+    "addTo": "Coleções",
+    "none": "Nenhuma coleção ainda.",
+    "rename": "Renomear",
+    "delete": "Excluir coleção",
+    "confirmDelete": "Excluir a coleção \"{name}\"? As partituras continuam na orquestra.",
+    "count": "{count, plural, one {# partitura} other {# partituras}}",
+    "manage": "Gerenciar coleções",
+    "empty": "Nenhuma partitura nesta coleção. Abra uma partitura e use o botão Coleções para adicionar.",
+    "addScores": "Adicionar partituras",
+    "pickerTitle": "Partituras em \"{name}\"",
+    "pickerSearch": "Buscar partitura para adicionar…",
+    "addAllParts": "Adicionar todas as partes",
+    "inCollection": "Na coleção",
+    "done": "Concluir",
+    "onlyInCollection": "Só as que estão na coleção",
+    "addSelected": "Adicionar selecionadas ({count})",
+    "added": "{count, plural, one {# partitura adicionada} other {# partituras adicionadas}}",
+    "viewScores": "Ver partituras",
+    "loadMore": "Carregar mais",
+    "noResults": "Nenhuma partitura encontrada."
+  },
+  "editScore": {
+    "edit": "Editar",
+    "title": "Editar partitura",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "cancel": "Cancelar",
+    "hymnNumber": "Número do hino",
+    "link": "Link",
+    "currentInstrument": "Atual: {value}",
+    "saved": "Informações salvas."
+  },
+  "join": {
+    "title": "Convite para {name}",
+    "subtitle": "Entre ou crie sua conta para participar desta orquestra. Você entra como Músico.",
+    "login": "Já tenho conta",
+    "signup": "Criar conta",
+    "openApp": "Abrir no app",
+    "invalidTitle": "Convite inválido",
+    "invalid": "Este link de convite não vale mais. Peça um novo link para quem administra a orquestra.",
+    "goHome": "Ir para o início",
+    "joining": "Entrando na orquestra…",
+    "pendingNotice": "Depois de entrar, você será adicionado a {name}."
   }
 }

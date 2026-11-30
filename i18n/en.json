@@ -191,9 +191,10 @@
     "back": "← Orchestra",
     "inviteCode": "Invite code:",
     "inviteShort": "Invite:",
-    "shareMessage": "Join the orchestra \"{name}\" on the Estante Musical app with the code {code}",
+    "shareMessage": "Join the orchestra \"{name}\" on Estante Musical: {link} (or use the code {code})",
     "tabs": {
       "scores": "Scores",
+      "collections": "Collections",
       "sources": "Sources",
       "members": "Members",
       "settings": "⚙︎ Settings"
@@ -203,7 +204,9 @@
     "searchPlaceholder": "Search by title, composer, instrument, hymn…",
     "searchAppPlaceholder": "Search hymn, title, instrument…",
     "addScore": "+ Score",
-    "settings": "⚙︎ Settings"
+    "settings": "⚙︎ Settings",
+    "copyLink": "copy link",
+    "linkCopied": "link copied ✓"
   },
   "works": {
     "summary": "{total, plural, one {# work} other {# works}}{fuzzy, select, true { (approximate results)} other {}} · showing {shown}",
@@ -280,7 +283,8 @@
     "deleteTitle": "Delete orchestra",
     "deleteHint": "Deletes the orchestra and all of its scores, sources and uploaded files. This cannot be undone.",
     "deleteConfirmPlaceholder": "Type \"{name}\" to confirm",
-    "deleteSubmit": "Delete orchestra"
+    "deleteSubmit": "Delete orchestra",
+    "inviteLinkHint": "Or send the invite link: whoever opens it joins the orchestra, even if they still need to create an account."
   },
   "sources": {
     "autoIndexer": "Auto indexer",
@@ -382,7 +386,12 @@
     "googleTokenInvalid": "Google says the sign-in token is invalid or expired. Try signing in again.",
     "googleWrongIssuer": "The sign-in token was not issued by Google.",
     "googleAudience": "This app (client ID {clientId}) isn't allowed on the server. Add the iOS/Android client ID to GOOGLE_MOBILE_CLIENT_IDS on the server and restart it.",
-    "googleEmailUnverified": "This Google account's email isn't verified."
+    "googleEmailUnverified": "This Google account's email isn't verified.",
+    "collectionNotFound": "Collection not found.",
+    "collectionNameRequired": "Give the collection a name.",
+    "forbiddenCollections": "Only librarians, admins or the owner can change the orchestra's collections.",
+    "forbiddenEditScore": "Your role in the orchestra doesn't allow editing this score.",
+    "hymnNumberInvalid": "Invalid hymn number."
   },
   "email": {
     "resetSubject": "Create a new password · Estante Musical",
@@ -665,5 +674,67 @@
       "title": "10. Changes",
       "text": "We may update this policy. The date of the last update is shown at the top of the page, and we will let you know about important changes."
     }
+  },
+  "favorites": {
+    "add": "Add to favorites",
+    "remove": "Remove from favorites",
+    "saved": "Favorite",
+    "filter": "Favorites",
+    "empty": "You have no favorite scores yet. Tap the star to save one."
+  },
+  "collections": {
+    "title": "Collections",
+    "all": "All collections",
+    "shared": "Orchestra",
+    "personal": "Mine",
+    "sharedHint": "Every member sees it",
+    "personalHint": "Only you see it",
+    "new": "New collection",
+    "namePlaceholder": "Collection name (e.g. Christmas)",
+    "create": "Create",
+    "createShared": "Visible to the whole orchestra",
+    "addTo": "Collections",
+    "none": "No collections yet.",
+    "rename": "Rename",
+    "delete": "Delete collection",
+    "confirmDelete": "Delete the collection \"{name}\"? The scores stay in the orchestra.",
+    "count": "{count, plural, one {# score} other {# scores}}",
+    "manage": "Manage collections",
+    "empty": "No scores in this collection. Open a score and use the Collections button to add it.",
+    "addScores": "Add scores",
+    "pickerTitle": "Scores in \"{name}\"",
+    "pickerSearch": "Search a score to add…",
+    "addAllParts": "Add all parts",
+    "inCollection": "In collection",
+    "done": "Done",
+    "onlyInCollection": "Only scores in the collection",
+    "addSelected": "Add selected ({count})",
+    "added": "{count, plural, one {# score added} other {# scores added}}",
+    "viewScores": "View scores",
+    "loadMore": "Load more",
+    "noResults": "No scores found."
+  },
+  "editScore": {
+    "edit": "Edit",
+    "title": "Edit score",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "hymnNumber": "Hymn number",
+    "link": "Link",
+    "currentInstrument": "Current: {value}",
+    "saved": "Details saved."
+  },
+  "join": {
+    "title": "Invitation to {name}",
+    "subtitle": "Log in or create your account to join this orchestra. You will join as a Musician.",
+    "login": "I have an account",
+    "signup": "Create account",
+    "openApp": "Open in the app",
+    "invalidTitle": "Invalid invitation",
+    "invalid": "This invite link is no longer valid. Ask the orchestra's administrator for a new link.",
+    "goHome": "Go to home",
+    "joining": "Joining the orchestra…",
+    "pendingNotice": "After you log in, you will be added to {name}."
   }
 }

@@ -9,12 +9,15 @@ export type OrchestraDetail = {
 };
 export type ScoreItem = {
   id: string; title: string; composer: string | null; category: string; instrument: string | null;
-  tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; recommended?: boolean | number;
+  tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; favorite?: boolean; recommended?: boolean | number;
 };
 
 export type Part = ScoreItem & { instrument_key: string | null; part: string | null; snippet: string };
 export type WorkItem = {
   work_key: string; title: string; hymn_number: number | null; composer: string | null;
-  category: string | null; recommended: Part | null; parts: Part[];
+  category: string | null; recommended: Part | null; favorite?: boolean; parts: Part[];
 };
 export type WorksPage = { works: WorkItem[]; total: number; page: number; pageSize: number; hasMore: boolean; fuzzy: boolean };
+
+export type Collection = { id: string; orchestra_id: string; name: string; shared: boolean; score_count: number; can_edit: boolean };
+export type ScoreDetail = { id: string; orchestra_id: string; title: string; composer: string | null; category: string; instrument: string | null; tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; source_id: number | null; hymn_number: number | null; favorite: boolean; can_edit: boolean; can_delete: boolean; collection_ids: string[] };

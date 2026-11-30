@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "./Header";
 import { useCreateOrchestra, useJoinOrchestra, useMe, useOrchestras } from "@/lib/queries";
 import { errorMessage } from "@/lib/http";
 import RoleBadge from "@/components/RoleBadge";
 import { useTranslate } from "@tolgee/react";
+import { takePendingInvite } from "@/lib/inviteLink";
 
 export default function Dashboard() {
   const { t } = useTranslate();
@@ -19,6 +20,16 @@ export default function Dashboard() {
   const [desc, setDesc] = useState("");
   const [code, setCode] = useState("");
   const [err, setErr] = useState<string | null>(null);
+
+  // Came from an invite link before logging in / signing up: join now.
+  useEffect(() => {
+    const pending = takePendingInvite();
+    if (!pending) return;
+    join.mutateAsync(pending)
+      .then((r) => router.push(`/orchestras/${r.id}`))
+      .catch(async (e) => setErr(await errorMessage(e, t)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <>

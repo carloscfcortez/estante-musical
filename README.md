@@ -77,8 +77,6 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 | `NEXT_PUBLIC_TOLGEE_API_URL`, `NEXT_PUBLIC_TOLGEE_API_KEY` | Opcional: editar traduções no Tolgee (ver `i18n/README.md`) |
 | `NEXT_PUBLIC_SITE_URL` | Endereço público do site para canonical, Open Graph, `robots.txt` e `sitemap.xml` (padrão `https://estantemusical.com`) |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | E-mail de contato do rodapé, da página `/contact` e do JSON-LD (padrão `carlos.cfcortez@gmail.com`) |
-| `NEXT_PUBLIC_TESTFLIGHT_URL` | Opcional: link público do TestFlight do app iOS. Se existir, o botão "Solicitar acesso ao teste" vai direto para ele |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp que recebe os pedidos de acesso ao teste iOS (só dígitos, com código do país; padrão `14374357164`). Vazio e sem TestFlight = o botão abre um e-mail para `NEXT_PUBLIC_CONTACT_EMAIL` |
 
 **mobile/.env**
 
@@ -98,10 +96,26 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 - **Neon**: crie o projeto e copie a connection string *pooled* para `DATABASE_URL`.
 - **Firebase**: ative o Storage, gere uma chave de conta de serviço e cole o JSON em `FIREBASE_SERVICE_ACCOUNT`; `FIREBASE_STORAGE_BUCKET` = nome do bucket. Deixe as regras do Storage bloqueando acesso direto (`allow read, write: if false;`).
 
+### Login com Google em produção (TestFlight / App Store / Play)
+
+O app manda o `id_token` do Google para `POST /api/auth/mobile`, e o servidor confere o token no Google. O campo `aud` do token, que é o client ID que gerou o login, precisa estar na lista do servidor. Se o login falhar, a tela do app mostra o motivo:
+
+| Mensagem no app | O que conferir |
+| --- | --- |
+| "Este app (client ID …xxxxxx) não está liberado no servidor" | No **servidor de produção**, `GOOGLE_MOBILE_CLIENT_IDS` precisa ter o client ID **iOS** (e o Android), separados por vírgula. Reinicie ou faça redeploy depois de mudar. O final mostrado (`…xxxxxx`) é o do client ID que o build usou. |
+| "token de login é inválido ou expirou" | O relógio do aparelho, ou um login antigo. Tente de novo. |
+| "não conseguiu falar com o Google" | Rede do servidor (saída para `oauth2.googleapis.com`). |
+
+O que precisa bater entre os lugares:
+1. **Google Cloud**: cliente **iOS** com bundle ID `com.connectblue.estantemusical` (o App Store ID e o Team ID são opcionais).
+2. **Build do app (expo.dev)**: `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` = esse client ID, e `EXPO_PUBLIC_API_URL` = URL de produção. No EAS, o `.env` local não vai junto com o build: cadastre as variáveis em expo.dev › projeto › Environment variables (ambiente `production`) e gere um build novo. As variáveis `EXPO_PUBLIC_*` entram no build e não mudam depois.
+3. **Servidor de produção**: o mesmo client ID em `GOOGLE_MOBILE_CLIENT_IDS`.
+
+Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CLIENT_ID / GOOGLE_MOBILE_CLIENT_IDS` quando o problema é esse.
+
 ## Site público e SEO
 
 - Páginas públicas: `/` (landing), `/about`, `/contact`, `/terms`, `/privacy`, `/login`, `/signup`. Textos nas chaves `about`, `contact`, `terms`, `privacy` e `site` de `i18n/*.json`.
-- **App iOS em teste**: a landing (seção `#app-ios`) e o rodapé mostram o app para iPhone como Beta. Ordem do botão: `NEXT_PUBLIC_TESTFLIGHT_URL` (link público) > WhatsApp (`NEXT_PUBLIC_WHATSAPP_NUMBER`, mensagem pronta pedindo nome, Apple ID e orquestra) > e-mail de contato. Com o pedido em mãos, convide a pessoa no App Store Connect > TestFlight. Quando o app sair da fase de testes, troque os textos `site.iosBeta.*` do i18n. Para ter um link público: App Store Connect > seu app > TestFlight > crie um grupo de **testadores externos**, adicione um build (o primeiro passa pela revisão Beta da Apple) e ative **Link público**; copie o `https://testflight.apple.com/join/...` para `NEXT_PUBLIC_TESTFLIGHT_URL`.
 - **`LEGAL_IS_DRAFT`** em `web/src/lib/site.ts`: enquanto for `true`, Termos e Privacidade mostram o aviso de rascunho. Depois da revisão jurídica, mude para `false` e atualize `LEGAL_UPDATED_AT`.
 - Versão em inglês para buscadores: `?lang=en` (`web/src/middleware.ts`; só vale se o visitante ainda não escolheu idioma).
 - Áreas logadas têm `noindex` e ficam bloqueadas no `robots.txt`. Página pública nova: adicione em `PUBLIC_PAGES` (`web/src/lib/site.ts`) para entrar no sitemap.
@@ -135,3 +149,17 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 - **Permissões:** músicos não podem mais enviar partituras (`POST /api/orchestras/:id/scores` exige librarian ou acima).
 - **Novas rotas:** `PATCH /api/orchestras/:id/members/:userId` `{ role }`, `POST /api/orchestras/:id/transfer` `{ userId }`.
 - Atualize web e app juntos.
+
+### 2026-11-30: favoritos, coleções e edição de partitura
+
+- **Banco:** novas tabelas `score_favorites`, `collections` e `collection_scores`. São criadas sozinhas quando o servidor sobe (`CREATE TABLE IF NOT EXISTS`); não há migração de dados.
+- **Novas rotas:**
+  - `PUT|DELETE /api/scores/:id/favorite`
+  - `PATCH /api/scores/:id` (editar título, compositor, categoria, instrumento, tags, número do hino e link)
+  - `GET|POST /api/orchestras/:id/collections` (`{ name, shared }`; `shared` exige librarian ou acima)
+  - `PATCH|DELETE /api/collections/:id`
+  - `GET /api/collections/:id/scores` (`{ score_ids }`) e `POST /api/collections/:id/scores` `{ scoreIds }` (até 500 de uma vez, devolve `{ added }`)
+  - `PUT|DELETE /api/collections/:id/scores/:scoreId`
+  - `GET /api/orchestras/:id/scores` aceita `favorites=1` e `collection=<id>`.
+- **Aba Coleções** (web e app): criar, renomear, excluir e escolher várias partituras para uma coleção. Na web, `?tab=collections` abre direto nela.
+- Atualize web e app juntos (o app novo chama rotas que o servidor antigo não tem).

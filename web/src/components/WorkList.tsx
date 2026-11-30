@@ -6,6 +6,7 @@ import { useTranslate } from "@tolgee/react";
 import { categoryLabel, instrumentLabel, type TFn } from "@/i18n/labels";
 import type { Part, WorkItem, WorksPage } from "@/lib/types";
 import { markOpenedFromList } from "@/lib/nav";
+import FavoriteButton from "./FavoriteButton";
 
 const ICON = { pdf: "📄", drive: "🗂️", site: "🔗" } as const;
 const partLabel = (t: TFn, p: Part) => [instrumentLabel(t, p.instrument_key ?? p.instrument) ?? t("instrument.fullScoreShort"), p.part].filter(Boolean).join(" ");
@@ -77,12 +78,13 @@ function WorkRow({ w, orchestraId }: { w: WorkItem; orchestraId: string }) {
           {main.snippet ? <p className="mt-1 line-clamp-2 text-xs text-slate-400">{main.snippet}</p> : null}
         </div>
         {w.recommended && <span className="shrink-0 rounded bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">{t("works.yourInstrument")}</span>}
+        <FavoriteButton scoreId={main.id} orchestraId={orchestraId} favorite={!!main.favorite} />
       </Link>
       {others.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1 pl-9">
           {shown.map((p) => (
             <Link key={p.id} href={href(p)} onClick={markOpenedFromList} className="rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-600 hover:border-indigo-300 hover:text-indigo-700">
-              {partLabel(t, p)}
+              {p.favorite ? "★ " : ""}{partLabel(t, p)}
             </Link>
           ))}
           {!open && others.length > shown.length && (

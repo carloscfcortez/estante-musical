@@ -1,6 +1,6 @@
 import { Link, router, Stack } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import Login from "@/components/Login";
 import { errorMessage } from "@/lib/api";
@@ -9,6 +9,7 @@ import { Button, C, Card, Input, s } from "@/lib/ui";
 import { ROLE_COLORS } from "@/lib/roles";
 import { useTranslate } from "@tolgee/react";
 import { roleLabel } from "@/i18n/labels";
+import { takePendingInvite } from "@/lib/pendingInvite";
 
 export default function Home() {
   const { token, ready } = useAuth();
@@ -26,6 +27,17 @@ function Dashboard() {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [err, setErr] = useState<string | null>(null);
+
+  // Opened an invite link before logging in / signing up: join now.
+  useEffect(() => {
+    takePendingInvite().then((pending) => {
+      if (!pending) return;
+      join.mutateAsync(pending)
+        .then((r) => router.push({ pathname: "/orchestras/[id]", params: { id: r.id } }))
+        .catch(async (e) => setErr(await errorMessage(e, t)));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>

@@ -35,6 +35,9 @@ function Inner() {
       <Stack.Screen name="orchestras/[id]" options={{ title: t("orchestra.title") }} />
       <Stack.Screen name="orchestras/add-score" options={{ title: t("addScore.title"), presentation: "modal" }} />
       <Stack.Screen name="scores/[id]" options={{ title: t("score.title") }} />
+      <Stack.Screen name="scores/details" options={{ title: t("editScore.title"), presentation: "modal" }} />
+      <Stack.Screen name="orchestras/collections" options={{ title: t("collections.manage"), presentation: "modal" }} />
+      <Stack.Screen name="orchestras/collection-scores" options={{ title: t("collections.addScores"), presentation: "modal" }} />
     </Stack>
   );
 }

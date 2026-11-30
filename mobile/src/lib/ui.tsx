@@ -47,3 +47,12 @@ export function GoogleButton({ title, onPress, disabled }: { title: string; onPr
     </Pressable>
   );
 }
+
+// Estrela de favorito (★ / ☆ são caracteres de texto comuns, não emoji).
+export function FavoriteStar({ on, onPress, label, disabled }: { on: boolean; onPress: () => void; label: string; disabled?: boolean }) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} hitSlop={10} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}>
+      <Text style={{ fontSize: 22, color: on ? "#f59e0b" : "#94a3b8" }}>{on ? "★" : "☆"}</Text>
+    </Pressable>
+  );
+}

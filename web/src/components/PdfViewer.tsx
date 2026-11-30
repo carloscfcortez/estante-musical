@@ -51,13 +51,13 @@ export default function PdfViewer({ scoreId }: { scoreId: string }) {
       for (let n = 1; n <= doc.numPages && !cancelled; n++) {
         const page = await doc.getPage(n);
         const base = page.getViewport({ scale: 1 });
-        const scale = ((width - 16) / base.width) * zoom;
+        const scale = (width / base.width) * zoom; // largura toda da tela
         const vp = page.getViewport({ scale: scale * dpr });
         const canvas = document.createElement("canvas");
         canvas.width = vp.width; canvas.height = vp.height;
         canvas.style.width = `${vp.width / dpr}px`;
         canvas.style.height = `${vp.height / dpr}px`;
-        canvas.className = "mx-auto mb-3 bg-white shadow";
+        canvas.className = "mx-auto mb-1 bg-white";
         container.appendChild(canvas);
         await page.render({ canvasContext: canvas.getContext("2d")!, viewport: vp }).promise;
       }
@@ -66,8 +66,8 @@ export default function PdfViewer({ scoreId }: { scoreId: string }) {
   }, [doc, width, zoom]);
 
   return (
-    <div ref={wrap} className="relative overflow-hidden rounded-xl bg-slate-200">
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-slate-800/90 px-3 py-2 text-sm text-white">
+    <div ref={wrap} className="relative flex min-h-0 flex-1 flex-col bg-slate-200">
+      <div className="z-10 flex shrink-0 items-center justify-between gap-2 bg-slate-800/90 px-3 py-2 text-sm text-white">
         <span>{doc ? t("score.pages", { count: doc.numPages }) : err ? t("score.pdfError") : t("common.loading")}</span>
         <div className="flex items-center gap-1">
           <button className="rounded px-2 py-1 hover:bg-white/10" aria-label={t("score.zoomOut")} onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}>−</button>
@@ -76,7 +76,7 @@ export default function PdfViewer({ scoreId }: { scoreId: string }) {
           <button className="ml-2 rounded px-2 py-1 hover:bg-white/10" aria-label={t("score.fullscreen")} onClick={() => wrap.current?.requestFullscreen?.()}>⛶</button>
         </div>
       </div>
-      <div className="max-h-[calc(100vh-10rem)] overflow-auto p-2 [:fullscreen_&]:max-h-screen">
+      <div className="min-h-0 flex-1 overflow-auto">
         <div ref={pagesRef} />
       </div>
     </div>

@@ -9,3 +9,5 @@ export const GOOGLE = {
   iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
   androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
 };
+// Public web address used in invite links (same server as the API unless set).
+export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL ?? rawUrl).replace(/\/$/, "");

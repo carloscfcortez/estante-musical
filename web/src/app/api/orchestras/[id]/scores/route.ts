@@ -1,3 +1,4 @@
+import { loadCollection } from "@/lib/collections";
 import { route, json, requireMember, HttpError } from "@/lib/api";
 import { sql, newId } from "@/lib/db";
 import { searchWorks } from "@/lib/search";
@@ -17,13 +18,21 @@ export const GET = route<Ctx>(async (req, { params }, user) => {
   const u = new URL(req.url).searchParams;
   const page = Math.max(parseInt(u.get("page") ?? "1", 10) || 1, 1);
   const pageSize = Math.min(Math.max(parseInt(u.get("pageSize") ?? "", 10) || PAGE_SIZE, 1), 50);
+  const collectionId = u.get("collection") || undefined;
+  if (collectionId) {
+    const { c } = await loadCollection(collectionId, user.id);
+    if (c.orchestra_id !== id) throw new HttpError(404, "collectionNotFound");
+  }
   const r = await searchWorks({
+    collectionId,
     orchestraId: id,
     q: u.get("q") ?? undefined,
     category: u.get("category") || undefined,
     source: u.get("source") || undefined,
     instrumentKey: u.get("instrument") || undefined, // chave de INSTRUMENTS (ex.: "violin")
     userInstrument: user.instrument,
+    userId: user.id,
+    favoritesOnly: u.get("favorites") === "1",
     limit: pageSize,
     offset: (page - 1) * pageSize,
   });

@@ -53,6 +53,28 @@ const SCHEMA = `
   );
   CREATE INDEX IF NOT EXISTS scores_orchestra_idx ON scores (orchestra_id);
   ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+  CREATE TABLE IF NOT EXISTS score_favorites (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    score_id TEXT NOT NULL REFERENCES scores(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    PRIMARY KEY (user_id, score_id)
+  );
+  -- owner_id NULL = coleção da orquestra (todos veem); preenchido = coleção pessoal desse usuário
+  CREATE TABLE IF NOT EXISTS collections (
+    id TEXT PRIMARY KEY,
+    orchestra_id TEXT NOT NULL REFERENCES orchestras(id) ON DELETE CASCADE,
+    owner_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS collections_orchestra_idx ON collections (orchestra_id);
+  CREATE TABLE IF NOT EXISTS collection_scores (
+    collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
+    score_id TEXT NOT NULL REFERENCES scores(id) ON DELETE CASCADE,
+    added_at TIMESTAMPTZ DEFAULT now(),
+    PRIMARY KEY (collection_id, score_id)
+  );
   CREATE TABLE IF NOT EXISTS password_resets (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

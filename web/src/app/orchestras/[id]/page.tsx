@@ -3,15 +3,17 @@ import Link from "next/link";
 import { use, useDeferredValue, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
+import CollectionsManager from "@/components/CollectionsManager";
 import AddScore from "@/components/AddScore";
 import SourcesPanel from "@/components/SourcesPanel";
 import WorkList from "@/components/WorkList";
 import OrchestraSettings from "@/components/OrchestraSettings";
 import RoleBadge from "@/components/RoleBadge";
-import { useNewInviteCode, useOrchestra, useScores } from "@/lib/queries";
+import { useCollections, useNewInviteCode, useOrchestra, useScores } from "@/lib/queries";
 import { INSTRUMENTS } from "@/lib/search/instruments";
 import { useTranslate } from "@tolgee/react";
 import { instrumentLabel } from "@/i18n/labels";
+import { inviteUrl } from "@/lib/inviteLink";
 
 export default function OrchestraPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -24,6 +26,9 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
   const [category, setCategory] = useState(sp.get("category") ?? "");
   const [source, setSource] = useState(sp.get("source") ?? "");
   const [instrument, setInstrument] = useState(sp.get("instrument") ?? "");
+  const [favorites, setFavorites] = useState(sp.get("favorites") === "1");
+  const [collection, setCollection] = useState(sp.get("collection") ?? "");
+  const { data: collectionList } = useCollections(id);
   const dq = useDeferredValue(q);
   useEffect(() => {
     const t = setTimeout(() => {
@@ -32,17 +37,20 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
       if (category) next.set("category", category);
       if (source) next.set("source", source);
       if (instrument) next.set("instrument", instrument);
+      if (favorites) next.set("favorites", "1");
+      if (collection) next.set("collection", collection);
       const qs = next.toString();
       if (qs !== sp.toString()) router.replace(`/orchestras/${id}${qs ? `?${qs}` : ""}`, { scroll: false });
     }, 300);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, category, source, instrument]);
-  const { data: scores, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage } = useScores(id, { q: dq, category, source, instrument });
+  }, [q, category, source, instrument, favorites, collection]);
+  const { data: scores, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage } = useScores(id, { q: dq, category, source, instrument, favorites: favorites ? "1" : "", collection });
   const newCode = useNewInviteCode(id);
-  const [tab, setTab] = useState<"scores" | "sources" | "members" | "settings">(
-    sp.get("tab") === "settings" ? "settings" : "scores");
+  const [tab, setTab] = useState<"scores" | "collections" | "sources" | "members" | "settings">(
+    sp.get("tab") === "settings" ? "settings" : sp.get("tab") === "collections" ? "collections" : "scores");
   const [adding, setAdding] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   if (error) return (<><Header /><p className="p-8 text-center text-slate-500">{t("orchestra.notFound")}</p></>);
 
@@ -60,13 +68,14 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
             <div className="rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-sm">
               {t("orchestra.inviteCode")} <b className="font-mono tracking-widest">{o.invite_code}</b>
               <button className="ml-2 text-xs text-indigo-600" onClick={() => navigator.clipboard?.writeText(o.invite_code)}>{t("common.copy")}</button>
+              <button className="ml-2 text-xs text-indigo-600" onClick={() => { navigator.clipboard?.writeText(inviteUrl(o.invite_code)); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 2000); }}>{linkCopied ? t("orchestra.linkCopied") : t("orchestra.copyLink")}</button>
               {o.permissions.manageMembers && <button className="ml-2 text-xs text-slate-500" onClick={() => newCode.mutate()}>{t("common.newCode")}</button>}
             </div>
           )}
         </div>
 
         <div className="flex gap-4 border-b border-slate-200 text-sm">
-          {(["scores", "sources", "members", "settings"] as const).map((tab_) => (
+          {(["scores", "collections", "sources", "members", "settings"] as const).map((tab_) => (
             <button key={tab_} onClick={() => setTab(tab_)} className={`-mb-px border-b-2 px-1 pb-2 ${tab === tab_ ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500"}`}>
               {t(`orchestra.tabs.${tab_}`)}{tab_ === "members" && o ? ` (${o.members.length})` : ""}
             </button>
@@ -92,6 +101,10 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
           </ul>
         )}
 
+        {tab === "collections" && (
+          <CollectionsManager orchestraId={id} canShare={!!o?.permissions.manageScores} onPick={(c) => { setCollection(c); setTab("scores"); }} />
+        )}
+
         {tab === "scores" && (
           <>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -106,6 +119,23 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
               <select className="input sm:w-32" value={source} onChange={(e) => setSource(e.target.value)}>
                 <option value="">{t("source.all")}</option><option value="pdf">{t("source.pdf")}</option><option value="drive">{t("source.drive")}</option><option value="site">{t("source.site")}</option>
               </select>
+              <select className="input sm:w-44" value={collection} onChange={(e) => setCollection(e.target.value)} aria-label={t("collections.title")}>
+                <option value="">{t("collections.all")}</option>
+                {collectionList?.some((c) => c.shared) && (
+                  <optgroup label={t("collections.shared")}>
+                    {collectionList.filter((c) => c.shared).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </optgroup>
+                )}
+                {collectionList?.some((c) => !c.shared) && (
+                  <optgroup label={t("collections.personal")}>
+                    {collectionList.filter((c) => !c.shared).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </optgroup>
+                )}
+              </select>
+              <button type="button" aria-pressed={favorites} onClick={() => setFavorites((v) => !v)}
+                className={`input flex items-center justify-center gap-1 sm:w-auto ${favorites ? "border-amber-400 bg-amber-50 text-amber-700" : ""}`}>
+                {favorites ? "★" : "☆"} {t("favorites.filter")}
+              </button>
               {o?.permissions.manageScores && <button className="btn-primary" onClick={() => setAdding((v) => !v)}>{adding ? t("common.close") : t("orchestra.addScore")}</button>}
             </div>
             {adding && <AddScore orchestraId={id} onDone={() => setAdding(false)} />}

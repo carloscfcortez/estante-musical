@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import RoleBadge from "@/components/RoleBadge";
 import { errorMessage } from "@/lib/http";
+import { inviteUrl } from "@/lib/inviteLink";
 import {
   useAddMember, useCancelInvite, useDeleteOrchestra, useLeaveOrchestra, useMe, useOrchestra,
   useRemoveMember, useSetMemberRole, useTransferOwnership, useUpdateOrchestra,
@@ -82,6 +83,7 @@ export default function OrchestraSettings({ id }: { id: string }) {
               <input className="input flex-1" type="email" placeholder={t("settings.memberEmailPlaceholder")} value={email} onChange={(e) => setEmail(e.target.value)} required />
               <button className="btn-primary" disabled={add.isPending}>{t("settings.add")}</button>
             </form>
+            <p className="text-xs text-slate-500">{t("settings.inviteLinkHint")} <button type="button" className="text-indigo-600 hover:underline" onClick={() => navigator.clipboard?.writeText(inviteUrl(o.invite_code))}>{t("orchestra.copyLink")}</button></p>
             <p className="text-xs text-slate-500"><T keyName="settings.inviteCodeHint" params={{ code: o.invite_code, b: (c: React.ReactNode) => <b className="font-mono tracking-widest">{c}</b> }} /></p>
           </>
         )}

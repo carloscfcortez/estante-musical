@@ -1,7 +1,7 @@
 "use client";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { http } from "./http";
-import type { Me, OrchestraDetail, OrchestraSummary, ScoreDetail, WorksPage } from "./types";
+import type { Collection, Me, OrchestraDetail, OrchestraSummary, ScoreDetail, WorksPage } from "./types";
 
 export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => http.get("me").json<Me>() });
 
@@ -20,7 +20,7 @@ export const useOrchestra = (id: string) =>
   useQuery({ queryKey: ["orchestra", id], queryFn: () => http.get(`orchestras/${id}`).json<OrchestraDetail>() });
 
 // Lista paginada (20 obras por página); a próxima página só é buscada quando pedida.
-export const useScores = (id: string, params: { q: string; category: string; source: string; instrument: string }) =>
+export const useScores = (id: string, params: { q: string; category: string; source: string; instrument: string; favorites?: string; collection?: string }) =>
   useInfiniteQuery({
     queryKey: ["scores", id, params],
     initialPageParam: 1,
@@ -136,5 +136,102 @@ export function useDeleteScore(orchestraId: string) {
   return useMutation({
     mutationFn: (id: string) => http.delete(`scores/${id}`).json(),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["scores", orchestraId] }),
+  });
+}
+
+// Favoritar / desfavoritar uma partitura (atualiza a tela da partitura e a lista).
+export function useToggleFavorite(orchestraId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, favorite }: { id: string; favorite: boolean }) =>
+      (favorite ? http.put(`scores/${id}/favorite`) : http.delete(`scores/${id}/favorite`)).json<{ favorite: boolean }>(),
+    onSuccess: (_r, { id }) => {
+      qc.invalidateQueries({ queryKey: ["score", id] });
+      qc.invalidateQueries({ queryKey: ["scores", orchestraId] });
+    },
+  });
+}
+
+// ---- Edição de partitura ----
+export type ScoreEdit = { title?: string; composer?: string; category?: string; instrument?: string; tags?: string; hymn_number?: string; source_url?: string };
+export function useUpdateScore(orchestraId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...b }: ScoreEdit & { id: string }) => http.patch(`scores/${id}`, { json: b }).json(),
+    onSuccess: (_r, { id }) => {
+      qc.invalidateQueries({ queryKey: ["score", id] });
+      qc.invalidateQueries({ queryKey: ["scores", orchestraId] });
+    },
+  });
+}
+
+// ---- Coleções (da orquestra e pessoais) ----
+export const useCollections = (orchestraId: string) =>
+  useQuery({
+    queryKey: ["collections", orchestraId],
+    queryFn: () => http.get(`orchestras/${orchestraId}/collections`).json<Collection[]>(),
+    enabled: !!orchestraId,
+  });
+
+export function useCreateCollection(orchestraId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (b: { name: string; shared: boolean }) => http.post(`orchestras/${orchestraId}/collections`, { json: b }).json<{ id: string }>(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["collections", orchestraId] }),
+  });
+}
+
+export function useRenameCollection(orchestraId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => http.patch(`collections/${id}`, { json: { name } }).json(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["collections", orchestraId] }),
+  });
+}
+
+export function useDeleteCollection(orchestraId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => http.delete(`collections/${id}`).json(),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["collections", orchestraId] });
+      qc.invalidateQueries({ queryKey: ["scores", orchestraId] });
+    },
+  });
+}
+
+export function useToggleCollectionScore(orchestraId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ collectionId, scoreId, inside }: { collectionId: string; scoreId: string; inside: boolean }) =>
+      (inside ? http.put(`collections/${collectionId}/scores/${scoreId}`) : http.delete(`collections/${collectionId}/scores/${scoreId}`)).json(),
+    onSuccess: (_r, { scoreId, collectionId }) => {
+      qc.invalidateQueries({ queryKey: ["score", scoreId] });
+      qc.invalidateQueries({ queryKey: ["collectionScores", collectionId] });
+      qc.invalidateQueries({ queryKey: ["collections", orchestraId] });
+      qc.invalidateQueries({ queryKey: ["scores", orchestraId] });
+    },
+  });
+}
+
+// IDs das partituras de uma coleção (para o seletor marcar as que já estão nela).
+export const useCollectionScoreIds = (collectionId: string) =>
+  useQuery({
+    queryKey: ["collectionScores", collectionId],
+    queryFn: () => http.get(`collections/${collectionId}/scores`).json<{ score_ids: string[] }>(),
+    enabled: !!collectionId,
+  });
+
+// Coloca várias partituras na coleção de uma vez.
+export function useAddScoresToCollection(orchestraId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ collectionId, scoreIds }: { collectionId: string; scoreIds: string[] }) =>
+      http.post(`collections/${collectionId}/scores`, { json: { scoreIds } }).json<{ added: number }>(),
+    onSuccess: (_r, { collectionId }) => {
+      qc.invalidateQueries({ queryKey: ["collectionScores", collectionId] });
+      qc.invalidateQueries({ queryKey: ["collections", orchestraId] });
+      qc.invalidateQueries({ queryKey: ["scores"] });
+    },
   });
 }

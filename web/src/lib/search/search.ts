@@ -9,6 +9,8 @@ export type Score = {
   instrument_key: string | null; part: string | null; view_url: string | null;
   /** É a parte do instrumento do usuário logado. */
   recommended: boolean;
+  /** O usuário logado marcou como favorita. */
+  favorite: boolean;
   /** Trecho do texto do PDF com os termos entre [colchetes] (vazio se não houver). */
   snippet: string;
   /** Agrupa as partes da mesma obra/hino. */
@@ -20,6 +22,8 @@ export type Work = {
   composer: string | null; category: string | null; source_id: number | null;
   /** Parte recomendada para o usuário (null se a obra não tem a parte dele). */
   recommended: Score | null;
+  /** Alguma parte da obra é favorita do usuário. */
+  favorite: boolean;
   parts: Score[];
 };
 
@@ -34,6 +38,12 @@ export type SearchParams = {
   sourceId?: number;
   /** filtra um instrumento (chave de INSTRUMENTS) */
   instrumentKey?: string;
+  /** usuário logado (marca favoritas) */
+  userId?: string;
+  /** só as partituras favoritas do usuário (exige userId) */
+  favoritesOnly?: boolean;
+  /** só as partituras de uma coleção (o acesso é conferido na rota) */
+  collectionId?: string;
   /** paginação por obra */
   limit?: number;
   offset?: number;
@@ -60,7 +70,7 @@ const COLS = `s.id, s.orchestra_id, s.title, s.composer, s.category, s.instrumen
   s.file_name, s.created_by, s.created_at, s.source_id, s.work_title, s.alt_title, s.hymn_number,
   s.instrument_key, s.part, s.view_url`;
 
-type Row = Omit<Score, "recommended" | "snippet"> & { rank: number; ord: number };
+type Row = Omit<Score, "recommended" | "snippet" | "favorite"> & { rank: number; ord: number };
 
 /** Chave da obra, calculada no banco: mesmo hino da mesma fonte, ou mesmo título normalizado. */
 const WORK_KEY = `CASE WHEN s.hymn_number IS NOT NULL THEN coalesce(s.source_id::text, 'up') || '#' || s.hymn_number
@@ -80,6 +90,8 @@ export async function searchWorks(sql: Sql, p: SearchParams): Promise<SearchResu
   if (p.source) add("s.source_type = ?", p.source);
   if (p.sourceId) add("s.source_id = ?", p.sourceId);
   if (p.instrumentKey) add("s.instrument_key = ?", p.instrumentKey);
+  if (p.collectionId) add("s.id IN (SELECT score_id FROM collection_scores WHERE collection_id = ?)", p.collectionId);
+  if (p.favoritesOnly && p.userId) add("s.id IN (SELECT score_id FROM score_favorites WHERE user_id = ?)", p.userId);
   const filters = where.join(" AND ");
   const limit = Math.min(Math.max(Math.floor(p.limit ?? 20), 1), 100);
   const offset = Math.max(Math.floor(p.offset ?? 0), 0);
@@ -139,10 +151,18 @@ export async function searchWorks(sql: Sql, p: SearchParams): Promise<SearchResu
   for (const r of res.rows) {
     const { rank: _rank, ord: _ord, ...rest } = r;
     const g = groups.get(r.work_key) ?? { parts: [] };
-    g.parts.push({ ...rest, recommended: !!me && r.instrument_key === me.key, snippet: "" });
+    g.parts.push({ ...rest, recommended: !!me && r.instrument_key === me.key, favorite: false, snippet: "" });
     groups.set(r.work_key, g);
   }
   const page = [...groups.values()];
+
+  if (p.userId && page.length) {
+    const ids = page.flatMap((g) => g.parts.map((x) => x.id));
+    const favs = await sql<{ score_id: string }>(
+      "SELECT score_id FROM score_favorites WHERE user_id = $1 AND score_id = ANY($2::text[])", [p.userId, ids]);
+    const set = new Set(favs.map((f) => f.score_id));
+    for (const g of page) for (const s of g.parts) s.favorite = set.has(s.id);
+  }
 
   // trechos do texto do PDF só para a página atual (ts_headline é caro)
   if (tsq && page.length) {
@@ -171,6 +191,7 @@ export async function searchWorks(sql: Sql, p: SearchParams): Promise<SearchResu
       category: head.category,
       source_id: head.source_id,
       recommended: head.recommended ? head : null,
+      favorite: parts.some((x) => x.favorite),
       parts,
     };
   });

@@ -16,9 +16,10 @@ export default function ScorePage({ params }: { params: Promise<{ id: string; sc
   const [fromList] = useState(consumeOpenedFromList);
   const backHref = `/orchestras/${id}${list ? `?${list}` : ""}`;
   return (
-    <>
+    <div className="flex h-[100dvh] flex-col">
       <Header />
-      <main className="mx-auto max-w-5xl space-y-2 p-4">
+      <main className="flex min-h-0 flex-1 flex-col">
+        <div className="mx-auto w-full max-w-5xl px-4 pt-3 pb-1">
         <Link
           href={backHref}
           onClick={(e) => {
@@ -29,8 +30,9 @@ export default function ScorePage({ params }: { params: Promise<{ id: string; sc
         >
           ← {t("common.back")}
         </Link>
+        </div>
         <ScoreView scoreId={scoreId} />
       </main>
-    </>
+    </div>
   );
 }

@@ -14,5 +14,5 @@ export default function EmbedScore({ params, searchParams }: { params: Promise<{
     const l = toLocale(lang);
     if (l && l !== tolgee.getLanguage()) tolgee.changeLanguage(l);
   }, [lang, tolgee]);
-  return <div className="p-1"><ScoreView scoreId={id} embedded /></div>;
+  return <div className="flex h-[100dvh] flex-col"><ScoreView scoreId={id} embedded /></div>;
 }

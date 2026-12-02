@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text } from "react-native";
-import { api, errorMessage } from "@/lib/api";
+import { errorMessage } from "@/lib/api";
+import { sendPasswordReset } from "@/lib/auth";
 import { Button, Card, Input, s } from "@/lib/ui";
 import { useTranslate } from "@tolgee/react";
 
@@ -31,8 +32,8 @@ export default function ForgotPassword() {
             {err && <Text style={s.error}>{err}</Text>}
             <Button title={busy ? t("common.sending") : t("auth.forgot.submit")} disabled={busy || !email} onPress={async () => {
               setErr(null); setBusy(true);
-              try { await api.post("auth/password/forgot", { json: { email } }); setSent(true); }
-              catch (e) { setErr(await errorMessage(e, t)); }
+              try { await sendPasswordReset(email.trim()); setSent(true); }
+              catch (e) { setErr((await errorMessage(e, t)) || null); }
               setBusy(false);
             }} />
           </>

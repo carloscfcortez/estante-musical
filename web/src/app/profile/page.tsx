@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
-import { useMe, useUpdateMe } from "@/lib/queries";
+import { signOut } from "next-auth/react";
+import { useDeleteAccount, useMe, useUpdateMe } from "@/lib/queries";
+import { errorMessage } from "@/lib/http";
 import { INSTRUMENTS } from "@/lib/search/instruments";
 import { useTranslate } from "@tolgee/react";
 import { instrumentLabel } from "@/i18n/labels";
@@ -17,6 +19,9 @@ export default function Profile() {
   const [inst, setInst] = useState("");
   const [part, setPart] = useState("");
   const [saved, setSaved] = useState(false);
+  const del = useDeleteAccount();
+  const [confirmWord, setConfirmWord] = useState("");
+  const [delErr, setDelErr] = useState<string | null>(null);
 
   useEffect(() => {
     if (!me) return;
@@ -61,6 +66,24 @@ export default function Profile() {
             </button>
           </div>
         </form>
+
+        <section className="card mt-4 space-y-2 border-red-200">
+          <h2 className="font-semibold text-red-700">{t("profile.deleteTitle")}</h2>
+          <p className="text-sm text-slate-500">{t("profile.deleteHint")}</p>
+          <p className="text-sm text-slate-500">{t("profile.deleteOwnerHint")}</p>
+          <input className="input" placeholder={t("profile.deleteConfirmPlaceholder")} value={confirmWord} onChange={(e) => setConfirmWord(e.target.value)} />
+          {delErr && <p className="text-sm text-red-600">{delErr}</p>}
+          <button type="button" className="btn-ghost text-red-600"
+            disabled={confirmWord.trim().toUpperCase() !== t("profile.deleteConfirmWord") || del.isPending}
+            onClick={async () => {
+              if (!confirm(t("profile.deleteConfirm"))) return;
+              setDelErr(null);
+              try {
+                await del.mutateAsync();
+                await signOut({ callbackUrl: "/" });
+              } catch (e) { setDelErr(await errorMessage(e, t)); }
+            }}>{del.isPending ? t("profile.deleting") : t("profile.deleteSubmit")}</button>
+        </section>
       </main>
     </>
   );

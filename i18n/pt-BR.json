@@ -282,7 +282,15 @@
     "instrument": "Instrumento que eu toco",
     "part": "Parte (opcional)",
     "hint": "Na busca, as partituras do seu instrumento aparecem primeiro, marcadas como recomendadas.",
-    "hintApp": "Na busca, as partituras do seu instrumento aparecem primeiro."
+    "hintApp": "Na busca, as partituras do seu instrumento aparecem primeiro.",
+    "deleteTitle": "Excluir conta",
+    "deleteHint": "Exclui sua conta e seus dados pessoais (favoritos, coleções pessoais, histórico) de forma permanente. Orquestras em que você é o único membro são excluídas com todas as partituras e arquivos. Partituras que você adicionou em outras orquestras continuam com o grupo. Não dá para desfazer.",
+    "deleteOwnerHint": "Se você é dono de uma orquestra com outros membros, transfira a posse nas configurações dela (ou exclua a orquestra) antes.",
+    "deleteConfirmPlaceholder": "Digite EXCLUIR para confirmar",
+    "deleteConfirmWord": "EXCLUIR",
+    "deleteSubmit": "Excluir minha conta",
+    "deleteConfirm": "Excluir sua conta para sempre? Não dá para desfazer.",
+    "deleting": "Excluindo…"
   },
   "settings": {
     "title": "Configurações",
@@ -432,6 +440,7 @@
     "billingNotConfigured": "O pagamento online ainda não está disponível. Fale conosco para ativar o plano Pro.",
     "billingNoSubscription": "Esta orquestra não tem assinatura para gerenciar.",
     "alreadyPro": "Esta orquestra já é Pro.",
+    "accountOwnsOrchestras": "Você é dono de orquestras que ainda têm outros membros: {names}. Transfira a posse ou exclua essas orquestras antes de excluir sua conta.",
     "fileTooLarge": "Arquivos maiores que {maxMb} MB no total.",
     "onePdfOnly": "Envie um PDF só (ou várias imagens).",
     "tooManyPages": "Envie no máximo {max} imagens por partitura.",
@@ -667,7 +676,7 @@
     },
     "s8": {
       "title": "8. Encerramento",
-      "text": "Você pode deixar de usar o serviço e pedir a exclusão da sua conta a qualquer momento. Podemos suspender contas que violem estes termos."
+      "text": "Você pode deixar de usar o serviço e excluir sua conta a qualquer momento, no app ou no site (Meu perfil → Excluir conta). Podemos suspender contas que violem estes termos."
     },
     "s9": {
       "title": "9. Responsabilidade",
@@ -707,11 +716,11 @@
     },
     "s6": {
       "title": "6. Por quanto tempo guardamos",
-      "text": "Enquanto sua conta estiver ativa. Quando você pede a exclusão, apagamos ou anonimizamos seus dados em até 30 dias, exceto o que a lei exigir que seja mantido. Partituras enviadas a uma orquestra podem continuar disponíveis para o grupo, sem vínculo com você."
+      "text": "Enquanto sua conta estiver ativa. Você pode excluir sua conta a qualquer momento em Meu perfil → Excluir conta, no app ou no site; a conta e os dados pessoais são apagados na hora, e cópias restantes (como backups) em até 30 dias, exceto o que a lei exigir que seja mantido. Partituras enviadas a uma orquestra podem continuar disponíveis para o grupo, sem vínculo com você."
     },
     "s7": {
       "title": "7. Seus direitos",
-      "text": "Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados, saber com quem eles são compartilhados e revogar consentimentos. Para isso, escreva para o e-mail da página de contato."
+      "text": "Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados, saber com quem eles são compartilhados e revogar consentimentos. A exclusão da conta você mesmo faz em Meu perfil → Excluir conta; para os outros pedidos, escreva para o e-mail da página de contato."
     },
     "s8": {
       "title": "8. Segurança",

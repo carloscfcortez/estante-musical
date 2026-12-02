@@ -4,7 +4,7 @@ import { useTranslate } from "@tolgee/react";
 import { useUpdateScore } from "@/lib/queries";
 import { errorMessage } from "@/lib/http";
 import { INSTRUMENTS } from "@/lib/search/instruments";
-import { instrumentLabel } from "@/i18n/labels";
+import { instrumentLabel, scoreInstrumentLabel } from "@/i18n/labels";
 import type { ScoreDetail } from "@/lib/types";
 import dynamic from "next/dynamic";
 
@@ -44,7 +44,7 @@ export default function EditScore({ score, onDone }: { score: ScoreDetail; onDon
       <div><label className="label">{t("addScore.instrument")}</label>
         <select name="instrument" defaultValue={score.instrument ?? ""} className="input">
           <option value="">{t("instrument.fullScoreOrAll")}</option>
-          {!known && score.instrument && <option value={score.instrument}>{t("editScore.currentInstrument", { value: score.instrument })}</option>}
+          {!known && score.instrument && <option value={score.instrument}>{t("editScore.currentInstrument", { value: scoreInstrumentLabel(t, score) ?? score.instrument })}</option>}
           {INSTRUMENTS.map((i) => <option key={i.key} value={i.key}>{instrumentLabel(t, i.key)}</option>)}
         </select>
       </div>

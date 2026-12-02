@@ -16,7 +16,7 @@ const canEdit = (role: string, createdBy: string | null, userId: string) => can(
 async function load(id: string, userId: string) {
   const s = await one<Score & { created_by: string; hymn_number: number | null; source_id: number | null;
     page_keys: string[] | null; content_html: string | null }>(
-    `SELECT id, orchestra_id, title, composer, category, instrument, tags, source_type, source_url, file_key, file_name, created_by, created_at,
+    `SELECT id, orchestra_id, title, composer, category, instrument, instrument_key, part, tags, source_type, source_url, file_key, file_name, created_by, created_at,
             hymn_number, source_id, page_keys, content_html
      FROM scores WHERE id = $1`,
     [id]

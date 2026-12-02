@@ -11,6 +11,11 @@ export const CONSENT_CHANGED_EVENT = "cookie-consent-changed";
 
 type Gtag = (...args: unknown[]) => void;
 
+/** /embed pages run inside the mobile app's WebView: no cookie banner there (analytics stays denied by default). */
+export function isEmbedPath(path: string | null | undefined) {
+  return !!path && (path === "/embed" || path.startsWith("/embed/"));
+}
+
 export function readConsent(): ConsentChoice | null {
   try {
     const v = localStorage.getItem(CONSENT_STORAGE_KEY);

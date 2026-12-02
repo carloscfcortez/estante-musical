@@ -3,7 +3,7 @@ import { sql } from "@/lib/db";
 
 // Tela inicial: partituras abertas recentemente, favoritas e coleções do usuário,
 // só das orquestras de que ele ainda participa.
-const SCORE_COLS = `s.id, s.title, s.hymn_number, s.instrument, s.source_type, s.orchestra_id, o.name AS orchestra_name`;
+const SCORE_COLS = `s.id, s.title, s.hymn_number, s.instrument, s.instrument_key, s.part, s.source_type, s.orchestra_id, o.name AS orchestra_name`;
 
 export const GET = route(async (_req, _ctx, user) => {
   const [recent, favorites, collections] = await Promise.all([

@@ -13,6 +13,11 @@ export function useUpdateMe() {
   });
 }
 
+// Deletes the signed-in account (DELETE /api/account). The caller signs out afterwards.
+export function useDeleteAccount() {
+  return useMutation({ mutationFn: () => http.delete("account").json<{ ok: true; deletedOrchestras: number }>() });
+}
+
 export const useOrchestras = () =>
   useQuery({ queryKey: ["orchestras"], queryFn: () => http.get("orchestras").json<OrchestraSummary[]>() });
 
@@ -162,6 +167,7 @@ export function useToggleFavorite(orchestraId: string) {
       qc.invalidateQueries({ queryKey: ["home"] });
       qc.invalidateQueries({ queryKey: ["score", id] });
       qc.invalidateQueries({ queryKey: ["scores", orchestraId] });
+      qc.invalidateQueries({ queryKey: ["home"] }); // recent/favorite cards show the title and instrument
     },
   });
 }

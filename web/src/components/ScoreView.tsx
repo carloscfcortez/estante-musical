@@ -9,7 +9,7 @@ import CollectionsMenu from "./CollectionsMenu";
 import { useState, type ReactNode } from "react";
 import { useDeleteScore, useScore } from "@/lib/queries";
 import { useTranslate } from "@tolgee/react";
-import { categoryLabel, instrumentLabel } from "@/i18n/labels";
+import { categoryLabel, scoreInstrumentLabel } from "@/i18n/labels";
 
 const item = "block w-full px-3 py-2 text-left hover:bg-slate-50";
 
@@ -23,7 +23,7 @@ export default function ScoreView({ scoreId, embedded = false, back }: { scoreId
   const [menu, setMenu] = useState(false);
   if (error) return <p className="p-8 text-center text-slate-500">{t("score.notFound")}</p>;
   if (!s) return <p className="p-8 text-center text-slate-500">{t("common.loading")}</p>;
-  const inst = instrumentLabel(t, s.instrument);
+  const inst = scoreInstrumentLabel(t, s);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

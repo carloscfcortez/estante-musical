@@ -177,3 +177,10 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 - **No GTM:** a tag do GA4 já respeita o Consent Mode (consentimento integrado do Google). Em *Admin > Configurações do contêiner*, ative "Ativar visão geral do consentimento" e confira que a tag GA4 não tem "consentimento adicional" exigindo algo além de `analytics_storage`. Não precisa de gatilho novo; publique uma nova versão do contêiner se mudar algo.
 - A política de privacidade (pt-BR e en) agora cita o Google Analytics, os cookies `_ga`/`_ga_<ID>` e a base legal (consentimento). As novas chaves `cookies.*` e os textos de `privacy.s1`–`s5` precisam ser importados no Tolgee de novo.
 - O aviso só aparece no `npm run dev` se `NEXT_PUBLIC_GTM_ID` estiver no `.env.local`; o GTM continua carregando só em produção.
+
+### 2026-12-02: ajustes para a revisão da App Store
+
+- **Aviso de cookies fora do app:** as páginas `/embed/*` (visualizador dentro do app) não mostram mais o aviso de cookies. Ali o consentimento fica no padrão `denied`.
+- **Instrumento traduzido:** partituras com instrumento detectado (ex.: "Trompete (Sib) 1") agora aparecem no idioma do usuário na tela inicial, nos detalhes e na edição. `GET /api/me/home` e `GET /api/scores/:id` passaram a devolver `instrument_key` e `part`. O valor salvo no banco não muda.
+- **Contagem de partituras:** depois de enviar uma partitura no app, a contagem na lista de orquestras e a tela inicial se atualizam sozinhas.
+- As mudanças do app só chegam aos usuários num **novo build iOS/Android**. Publique o web primeiro, porque o app novo usa os campos novos da API (o app antigo continua funcionando).

@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslate } from "@tolgee/react";
 import { useEffect, useState } from "react";
-import { OPEN_CONSENT_EVENT, readConsent, saveConsent, type ConsentChoice } from "@/lib/consent";
+import { isEmbedPath, OPEN_CONSENT_EVENT, readConsent, saveConsent, type ConsentChoice } from "@/lib/consent";
 
 // Analytics only exists when a GTM container is configured; without it there is nothing to consent to.
 const ANALYTICS_CONFIGURED = !!process.env.NEXT_PUBLIC_GTM_ID;
@@ -11,16 +12,17 @@ const ANALYTICS_CONFIGURED = !!process.env.NEXT_PUBLIC_GTM_ID;
 export default function CookieConsent() {
   const { t } = useTranslate();
   const [open, setOpen] = useState(false);
+  const embedded = isEmbedPath(usePathname());
 
   useEffect(() => {
-    if (!ANALYTICS_CONFIGURED) return;
+    if (!ANALYTICS_CONFIGURED || embedded) return;
     if (!readConsent()) setOpen(true);
     const reopen = () => setOpen(true);
     window.addEventListener(OPEN_CONSENT_EVENT, reopen);
     return () => window.removeEventListener(OPEN_CONSENT_EVENT, reopen);
-  }, []);
+  }, [embedded]);
 
-  if (!open) return null;
+  if (!open || embedded) return null;
 
   const choose = (c: ConsentChoice) => {
     saveConsent(c);

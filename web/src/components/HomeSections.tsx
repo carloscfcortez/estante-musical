@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useTranslate } from "@tolgee/react";
 import { useHome } from "@/lib/queries";
-import { instrumentLabel } from "@/i18n/labels";
+import { scoreInstrumentLabel } from "@/i18n/labels";
 import type { HomeScore } from "@/lib/types";
 
 // Topo da tela inicial: abertas recentemente, favoritas e coleções do usuário.
@@ -17,7 +17,7 @@ export default function HomeSections({ manyOrchestras }: { manyOrchestras: boole
     return <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">{t("dashboard.homeEmpty")}</p>;
 
   const title = (s: HomeScore) => `${s.hymn_number ? `${s.hymn_number}. ` : ""}${s.title}`;
-  const sub = (s: HomeScore) => [instrumentLabel(t, s.instrument) ?? t("instrument.fullScoreShort"), manyOrchestras ? s.orchestra_name : null].filter(Boolean).join(" · ");
+  const sub = (s: HomeScore) => [scoreInstrumentLabel(t, s) ?? t("instrument.fullScoreShort"), manyOrchestras ? s.orchestra_name : null].filter(Boolean).join(" · ");
   const href = (s: HomeScore) => `/orchestras/${s.orchestra_id}/scores/${s.id}`;
   const favShown = allFav ? favorites : favorites.slice(0, 6);
 

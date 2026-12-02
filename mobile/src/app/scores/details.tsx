@@ -6,7 +6,7 @@ import { errorMessage } from "@/lib/api";
 import { INSTRUMENTS } from "@/lib/instruments";
 import { useCollections, useCreateCollection, useScore, useToggleCollectionScore, useUpdateScore } from "@/lib/queries";
 import { Button, C, Card, Input, s } from "@/lib/ui";
-import { instrumentLabel } from "@/i18n/labels";
+import { instrumentLabel, scoreInstrumentLabel } from "@/i18n/labels";
 
 // Detalhes da partitura: coleções em que ela está e, para quem pode, edição das informações.
 export default function ScoreDetails() {
@@ -98,7 +98,7 @@ export default function ScoreDetails() {
           <Text style={s.h2}>{t("addScore.instrument")}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Chip label={t("instrument.fullScoreOrAll")} active={!form.instrument} onPress={() => set("instrument")("")} />
-            {!known && score.instrument ? <Chip label={score.instrument} active={form.instrument === score.instrument} onPress={() => set("instrument")(score.instrument ?? "")} /> : null}
+            {!known && score.instrument ? <Chip label={scoreInstrumentLabel(t, score) ?? score.instrument} active={form.instrument === score.instrument} onPress={() => set("instrument")(score.instrument ?? "")} /> : null}
             {INSTRUMENTS.map((i) => <Chip key={i.key} label={instrumentLabel(t, i.key) ?? i.key} active={form.instrument === i.key} onPress={() => set("instrument")(i.key)} />)}
           </View>
           <Button title={update.isPending ? t("editScore.saving") : t("editScore.save")} disabled={update.isPending || !form.title.trim()} onPress={async () => {

@@ -167,6 +167,7 @@ export function useToggleFavorite(orchestraId: string) {
       qc.invalidateQueries({ queryKey: ["home"] });
       qc.invalidateQueries({ queryKey: ["score", id] });
       qc.invalidateQueries({ queryKey: ["scores", orchestraId] });
+      qc.invalidateQueries({ queryKey: ["home"] }); // recent/favorite cards show the title and instrument
     },
   });
 }

@@ -25,11 +25,11 @@ export type WorkItem = {
 export type WorksPage = { works: WorkItem[]; total: number; page: number; pageSize: number; hasMore: boolean; fuzzy: boolean };
 
 export type Collection = { id: string; orchestra_id: string; name: string; shared: boolean; score_count: number; can_edit: boolean };
-export type ScoreDetail = { id: string; orchestra_id: string; title: string; composer: string | null; category: string; instrument: string | null; tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; source_id: number | null; hymn_number: number | null; favorite: boolean; can_edit: boolean; can_delete: boolean; collection_ids: string[] };
+export type ScoreDetail = { id: string; orchestra_id: string; title: string; composer: string | null; category: string; instrument: string | null; instrument_key?: string | null; part?: string | null; tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; source_id: number | null; hymn_number: number | null; favorite: boolean; can_edit: boolean; can_delete: boolean; collection_ids: string[] };
 
 // Tela inicial (GET /api/me/home)
 export type HomeScore = {
-  id: string; title: string; hymn_number: number | null; instrument: string | null; source_type: "pdf" | "site" | "drive";
+  id: string; title: string; hymn_number: number | null; instrument: string | null; instrument_key?: string | null; part?: string | null; source_type: "pdf" | "site" | "drive";
   orchestra_id: string; orchestra_name: string; at: string;
 };
 export type HomeCollection = { id: string; name: string; shared: boolean; orchestra_id: string; orchestra_name: string; score_count: number };

@@ -187,3 +187,9 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 - Novas chaves `profile.delete*` e `errors.accountOwnsOrchestras`, e textos novos em `terms.s*` e `privacy.s*` (exclusão pelo app). Importe no Tolgee de novo.
 - **App Store:** o build que está no App Store Connect não tem essa tela. Depois do merge, gere um build novo (`eas build -p ios` ou Xcode → Archive) e troque o build da versão antes de mandar para revisão.
 - Teste: `web/src/lib/__tests__/account.test.ts` roda num Postgres descartável (`TEST_DATABASE_URL`, as tabelas são recriadas) e é pulado sem essa variável.
+### 2026-12-02: ajustes para a revisão da App Store
+
+- **Aviso de cookies fora do app:** as páginas `/embed/*` (visualizador dentro do app) não mostram mais o aviso de cookies. Ali o consentimento fica no padrão `denied`.
+- **Instrumento traduzido:** partituras com instrumento detectado (ex.: "Trompete (Sib) 1") agora aparecem no idioma do usuário na tela inicial, nos detalhes e na edição. `GET /api/me/home` e `GET /api/scores/:id` passaram a devolver `instrument_key` e `part`. O valor salvo no banco não muda.
+- **Contagem de partituras:** depois de enviar uma partitura no app, a contagem na lista de orquestras e a tela inicial se atualizam sozinhas.
+- As mudanças do app só chegam aos usuários num **novo build iOS/Android**. Publique o web primeiro, porque o app novo usa os campos novos da API (o app antigo continua funcionando).

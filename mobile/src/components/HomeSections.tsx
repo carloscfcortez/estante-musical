@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslate } from "@tolgee/react";
-import { instrumentLabel } from "@/i18n/labels";
+import { scoreInstrumentLabel } from "@/i18n/labels";
 import { useHome } from "@/lib/queries";
 import type { HomeScore } from "@/lib/types";
 import { C, Card, s } from "@/lib/ui";
@@ -18,7 +18,7 @@ export default function HomeSections({ manyOrchestras }: { manyOrchestras: boole
     return <Text style={[s.muted, { padding: 12, borderWidth: 1, borderStyle: "dashed", borderColor: C.border, borderRadius: 12 }]}>{t("dashboard.homeEmpty")}</Text>;
 
   const title = (x: HomeScore) => `${x.hymn_number ? `${x.hymn_number}. ` : ""}${x.title}`;
-  const sub = (x: HomeScore) => [instrumentLabel(t, x.instrument) ?? t("instrument.fullScoreShort"), manyOrchestras ? x.orchestra_name : null].filter(Boolean).join(" · ");
+  const sub = (x: HomeScore) => [scoreInstrumentLabel(t, x) ?? t("instrument.fullScoreShort"), manyOrchestras ? x.orchestra_name : null].filter(Boolean).join(" · ");
   const open = (x: HomeScore) => router.push({ pathname: "/scores/[id]", params: { id: x.id, title: title(x) } });
   const favShown = allFav ? favorites : favorites.slice(0, 5);
 

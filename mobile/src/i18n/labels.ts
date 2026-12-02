@@ -12,6 +12,11 @@ export function instrumentLabel(t: TFn, key: string | null | undefined) {
   const k = key.split(":")[0];
   return KNOWN_INSTRUMENTS.has(k) ? t(`instrument.${k}`) : key;
 }
+/** Label of a score's instrument: the detected key (translated) plus the part, falling back to the stored text. */
+export function scoreInstrumentLabel(t: TFn, s: { instrument: string | null; instrument_key?: string | null; part?: string | null }) {
+  const label = instrumentLabel(t, s.instrument_key ?? s.instrument);
+  return label ? [label, s.instrument_key ? s.part : null].filter(Boolean).join(" ") : null;
+}
 export const roleLabel = (t: TFn, role: string) => t(`role.${role}`, role);
 export const roleDescription = (t: TFn, role: string) => t(`role.description.${role}`, "");
 export const categoryLabel = (t: TFn, c: string) => t(`category.${c}`, c);

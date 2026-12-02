@@ -10,6 +10,7 @@ import {
 } from "@/lib/queries";
 import { ASSIGNABLE_ROLES, ROLE_COLORS, ROLES } from "@/lib/roles";
 import { Button, C, Input, s } from "@/lib/ui";
+import PlanUsage from "@/components/PlanUsage";
 
 function RoleBadge({ role }: { role: string }) {
   const { t } = useTranslate();
@@ -132,6 +133,8 @@ export default function OrchestraSettings() {
           </>
         )}
       </View>
+
+      {o.plan && <PlanUsage info={o.plan} />}
 
       <View style={s.card}>
         <Text style={s.h2}>{t("settings.whatRolesCanDo")}</Text>

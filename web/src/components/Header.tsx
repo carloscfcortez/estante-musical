@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PRICING_ENABLED } from "@/lib/features";
 import { signOut } from "next-auth/react";
 import { useTranslate } from "@tolgee/react";
 import { useMe } from "@/lib/queries";
@@ -16,6 +17,8 @@ export default function Header() {
           <BrandMark size={28} /> {t("common.appName")}
         </Link>
         <div className="flex items-center gap-3 text-sm">
+          {PRICING_ENABLED && <Link href="/pricing" className="text-slate-600 hover:text-slate-900">{t("landing.nav.pricing")}</Link>}
+          <Link href="/donate" className="hidden rounded-full border border-rose-200 px-3 py-1 text-rose-700 hover:bg-rose-50 sm:inline">♥ {t("common.supportProject")}</Link>
           <LanguageSwitcher />
           {me && (
             <>

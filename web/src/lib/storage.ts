@@ -46,3 +46,12 @@ export async function deletePdf(key: string) {
   }
   await fs.unlink(localPath(key)).catch(() => undefined);
 }
+
+/** Size in bytes of a stored PDF (used to backfill scores.file_size). */
+export async function pdfSize(key: string): Promise<number> {
+  if (useFirebase) {
+    const [meta] = await (await bucket()).file(key).getMetadata();
+    return Number(meta.size ?? 0);
+  }
+  return (await fs.stat(localPath(key))).size;
+}

@@ -5,7 +5,12 @@ export type Permissions = Record<"manageOrchestra" | "manageMembers" | "manageSc
 export type Invite = { email: string; created_at: string };
 export type OrchestraDetail = {
   id: string; name: string; description: string | null; invite_code: string; created_by: string; role: string;
-  permissions: Permissions; members: Member[]; invites: Invite[];
+  permissions: Permissions; members: Member[]; invites: Invite[]; plan?: PlanInfo; billing?: boolean;
+};
+export type PlanInfo = {
+  plan: "free" | "pro"; source: "default" | "grandfathered" | "manual" | "stripe";
+  limits: { maxOwnedOrchestras: number; maxMembers: number; maxStorageBytes: number };
+  usage: { members: number; invites: number; storageBytes: number; pdfs: number };
 };
 export type ScoreItem = {
   id: string; title: string; composer: string | null; category: string; instrument: string | null;

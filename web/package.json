@@ -6,7 +6,8 @@
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
-    "test": "vitest run"
+    "test": "vitest run",
+    "plan:set": "node --env-file-if-exists=.env.local scripts/set-plan.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",

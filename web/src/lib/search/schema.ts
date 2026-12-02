@@ -39,6 +39,8 @@ ALTER TABLE sources
   ADD COLUMN IF NOT EXISTS next_sync_at    TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS sync_lock_until TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS sources_due ON sources(next_sync_at) WHERE auto_sync_hours > 0;
+-- coleção (da orquestra) em que as partituras indexadas por esta fonte entram; NULL = nenhuma
+ALTER TABLE sources ADD COLUMN IF NOT EXISTS collection_id TEXT;
 
 ALTER TABLE scores
   ADD COLUMN IF NOT EXISTS source_id        INTEGER REFERENCES sources(id) ON DELETE CASCADE,

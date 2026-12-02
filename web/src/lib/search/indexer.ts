@@ -9,6 +9,7 @@ export type SourceRow = {
   id: number; orchestra_id: string; kind: SourceKind; name: string; location: string;
   category: string; created_by: string | null; last_sync: string | Date | null; last_report: unknown;
   auto_sync_hours: number; crawl_depth: number; next_sync_at: string | Date | null; sync_lock_until: string | Date | null;
+  collection_id: string | null;
 };
 
 /**
@@ -25,13 +26,13 @@ export const SYNC_HOURS_OPTIONS = [0, 6, 12, 24, 72, 168] as const;
 
 export async function addSource(sql: Sql, s: {
   orchestraId: string; kind: SourceKind; name: string; location: string; category?: string; createdBy?: string;
-  autoSyncHours?: number; crawlDepth?: number;
+  autoSyncHours?: number; crawlDepth?: number; collectionId?: string | null;
 }): Promise<number> {
   const [r] = await sql<{ id: number }>(
-    `INSERT INTO sources(orchestra_id, kind, name, location, category, created_by, auto_sync_hours, crawl_depth)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+    `INSERT INTO sources(orchestra_id, kind, name, location, category, created_by, auto_sync_hours, crawl_depth, collection_id)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
     [s.orchestraId, s.kind, s.name, s.location, s.category ?? "worship", s.createdBy ?? null,
-     clampHours(s.autoSyncHours ?? 24), clampDepth(s.crawlDepth ?? 0)],
+     clampHours(s.autoSyncHours ?? 24), clampDepth(s.crawlDepth ?? 0), s.collectionId ?? null],
   );
   return r.id;
 }
@@ -40,7 +41,9 @@ const clampHours = (h: number) => Math.min(Math.max(Math.round(h) || 0, 0), 24 *
 const clampDepth = (d: number) => Math.min(Math.max(Math.round(d) || 0, 0), 3);
 
 /** Muda nome, frequência ou profundidade. Mudar a frequência reagenda a próxima execução. */
-export async function updateSource(sql: Sql, id: number, u: { name?: string; autoSyncHours?: number; crawlDepth?: number; category?: string }) {
+export async function updateSource(sql: Sql, id: number, u: { name?: string; autoSyncHours?: number; crawlDepth?: number; category?: string; collectionId?: string | null }) {
+  // collectionId: undefined = não muda; null = tira a coleção
+  if (u.collectionId !== undefined) await sql("UPDATE sources SET collection_id = $2 WHERE id = $1", [id, u.collectionId]);
   await sql(
     `UPDATE sources SET
        name = coalesce($2, name),
@@ -260,7 +263,20 @@ export async function syncSource(
        next_sync_at = CASE WHEN auto_sync_hours > 0 THEN $1::timestamptz + make_interval(hours => auto_sync_hours) END
      WHERE id = $3`,
     [report.finishedAt, JSON.stringify({ ...report, errors: report.errors.slice(0, 50) }), sourceId]);
+  if (src.collection_id) await linkSourceCollection(sql, sourceId);
   return report;
+}
+
+/** Coloca na coleção da fonte (sources.collection_id) todas as partituras indexadas por ela. Devolve quantas entraram. */
+export async function linkSourceCollection(sql: Sql, sourceId: number): Promise<number> {
+  const r = await sql(
+    `INSERT INTO collection_scores (collection_id, score_id)
+     SELECT c.id, s.id FROM sources src
+     JOIN collections c ON c.id = src.collection_id AND c.orchestra_id = src.orchestra_id
+     JOIN scores s ON s.source_id = src.id
+     WHERE src.id = $1
+     ON CONFLICT DO NOTHING RETURNING score_id`, [sourceId]);
+  return r.length;
 }
 
 /**

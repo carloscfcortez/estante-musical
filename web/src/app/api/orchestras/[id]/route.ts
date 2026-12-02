@@ -3,6 +3,9 @@ import { one, sql } from "@/lib/db";
 import { listInvites } from "@/lib/invites";
 import { can, permissionsFor, roleRank } from "@/lib/roles";
 import { deletePdf } from "@/lib/storage";
+import { planInfo } from "@/lib/subscription";
+import { billingEnabled } from "@/lib/billing";
+import { PRICING_ENABLED } from "@/lib/features";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -17,7 +20,8 @@ export const GET = route<Ctx>(async (_req, { params }, user) => {
   );
   members.sort((a, b) => roleRank(a.role) - roleRank(b.role) || (a.name ?? "").localeCompare(b.name ?? "", "pt-BR"));
   const invites = can(m.role, "manageMembers") ? await listInvites(id) : [];
-  return json({ ...o, role: m.role, permissions: permissionsFor(m.role), members, invites });
+  return json({ ...o, role: m.role, permissions: permissionsFor(m.role), members, invites,
+    ...(PRICING_ENABLED ? { plan: await planInfo(id), billing: billingEnabled() } : {}) });
 });
 
 // Rename / change description. Owner or admin.

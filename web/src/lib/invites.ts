@@ -4,7 +4,7 @@ import { ensureSchema, pool, sql } from "./db";
 // para não misturar com o schema principal; é criada na primeira chamada.
 const g = globalThis as unknown as { __invitesSchema?: Promise<void> };
 
-function ensureInvites() {
+export function ensureInvites() {
   return (g.__invitesSchema ??= ensureSchema().then(() => pool
     .query(`
       CREATE TABLE IF NOT EXISTS orchestra_invites (

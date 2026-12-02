@@ -1,4 +1,5 @@
 import { Pool, type QueryResultRow } from "pg";
+import { PRICING_ENABLED } from "./features";
 
 // Banco: Neon (PostgreSQL). DATABASE_URL vem do painel do Neon (use a connection string "pooled").
 const g = globalThis as unknown as { __pool?: Pool; __schema?: Promise<void> };
@@ -84,6 +85,14 @@ const SCHEMA = `
   );
   CREATE INDEX IF NOT EXISTS score_views_recent ON score_views (user_id, viewed_at DESC);
 
+  -- Plans (lib/plans.ts). Additive only: existing rows get 'free', then migration 003 marks them as grandfathered Pro.
+  ALTER TABLE orchestras ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'free'; -- 'free' | 'pro'
+  ALTER TABLE orchestras ADD COLUMN IF NOT EXISTS plan_source TEXT;  -- 'default' | 'grandfathered' | 'manual' | 'stripe'
+  ALTER TABLE orchestras ADD COLUMN IF NOT EXISTS plan_updated_at TIMESTAMPTZ;
+  ALTER TABLE orchestras ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT;
+  ALTER TABLE orchestras ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT;
+  ALTER TABLE scores ADD COLUMN IF NOT EXISTS file_size BIGINT;    -- bytes of the uploaded PDF (NULL for links)
+
   CREATE TABLE IF NOT EXISTS password_resets (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -156,6 +165,15 @@ const MIGRATIONS: { id: string; run: (q: (t: string) => Promise<unknown>, hasCol
                WHERE o.id = m.orchestra_id AND o.created_by = m.user_id`);
     },
   },
+  // Plans: orchestras created before plans were turned on keep everything (Pro, "grandfathered").
+  // Only runs with NEXT_PUBLIC_PRICING_ENABLED=true; while the flag is off new orchestras keep plan_source NULL.
+  // 004 repeats 003 for databases where 003 already ran before the flag existed.
+  ...(PRICING_ENABLED ? ["003_plans_grandfather", "004_plans_grandfather_on_enable"] : []).map((id) => ({
+    id,
+    run: async (q: (t: string) => Promise<unknown>) => {
+      await q("UPDATE orchestras SET plan = 'pro', plan_source = 'grandfathered', plan_updated_at = now() WHERE plan = 'free' AND plan_source IS NULL");
+    },
+  })),
 ];
 
 async function runMigrations() {

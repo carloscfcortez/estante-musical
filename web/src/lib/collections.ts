@@ -1,5 +1,5 @@
 import { HttpError, requireMember } from "./api";
-import { one, sql } from "./db";
+import { newId, one, sql } from "./db";
 import { can } from "./roles";
 
 export type Collection = { id: string; orchestra_id: string; name: string; shared: boolean; score_count: number; can_edit: boolean };
@@ -36,4 +36,29 @@ export function collectionName(v: unknown) {
   if (!name) throw new HttpError(400, "collectionNameRequired");
   if (name.length > 80) throw new HttpError(400, "nameTooLong");
   return name;
+}
+
+/**
+ * Coleção de uma fonte do indexador (sempre da orquestra, nunca pessoal).
+ * collectionName: usa a coleção da orquestra com esse nome ou cria uma nova.
+ * collectionId: precisa ser coleção da orquestra. null/"" tira a coleção. Nada informado = undefined (não muda).
+ */
+export async function resolveSourceCollection(
+  orchestraId: string, userId: string, b: { collectionId?: string | null; collectionName?: string | null },
+): Promise<string | null | undefined> {
+  if (b.collectionName != null && String(b.collectionName).trim()) {
+    const name = collectionName(b.collectionName);
+    const found = await one<{ id: string }>(
+      "SELECT id FROM collections WHERE orchestra_id = $1 AND owner_id IS NULL AND lower(name) = lower($2) ORDER BY created_at LIMIT 1",
+      [orchestraId, name]);
+    if (found) return found.id;
+    const id = newId();
+    await sql("INSERT INTO collections (id, orchestra_id, owner_id, name, created_by) VALUES ($1, $2, NULL, $3, $4)", [id, orchestraId, name, userId]);
+    return id;
+  }
+  if (b.collectionId === undefined && b.collectionName === undefined) return undefined;
+  if (!b.collectionId) return null;
+  const c = await one("SELECT 1 FROM collections WHERE id = $1 AND orchestra_id = $2 AND owner_id IS NULL", [b.collectionId, orchestraId]);
+  if (!c) throw new HttpError(404, "collectionNotFound");
+  return b.collectionId;
 }

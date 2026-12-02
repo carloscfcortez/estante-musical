@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PRICING_ENABLED } from "@/lib/features";
 import { useTranslate } from "@tolgee/react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SiteFooter from "./SiteFooter";
@@ -14,6 +15,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <SiteLogo className="text-slate-900" />
           <div className="flex items-center gap-2 text-sm sm:gap-4">
+            {PRICING_ENABLED && <Link href="/pricing" className="px-2 text-slate-600 hover:text-slate-900">{t("landing.nav.pricing")}</Link>}
             <LanguageSwitcher className="hidden sm:block" />
             <Link href="/login" className="btn-primary">{t("landing.nav.login")}</Link>
           </div>

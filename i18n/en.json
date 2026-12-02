@@ -28,7 +28,8 @@
     "unexpectedError": "Unexpected error",
     "httpError": "Error {status}",
     "moreActions": "More actions",
-    "filters": "Filters"
+    "filters": "Filters",
+    "supportProject": "Support the project"
   },
   "language": {
     "label": "Language",
@@ -49,7 +50,11 @@
     "privacyTitle": "Privacy policy · Estante Musical",
     "privacyDescription": "How Estante Musical collects, uses and protects your personal data, under Brazil's LGPD.",
     "signupTitle": "Create account · Estante Musical",
-    "keywords": "sheet music, pdf sheet music, orchestra, worship, hymns, church music, worship team, conductor, organize sheet music"
+    "keywords": "sheet music, pdf sheet music, orchestra, worship, hymns, church music, worship team, conductor, organize sheet music",
+    "pricingTitle": "Plans and pricing | Estante Musical",
+    "pricingDescription": "Free plan with every feature and a Pro plan for larger orchestras. Unlimited Google Drive links.",
+    "donateTitle": "Support the project | Estante Musical",
+    "donateDescription": "Help keep Estante Musical, the sheet music app for orchestras and worship groups, running."
   },
   "category": {
     "worship": "Worship",
@@ -334,7 +339,11 @@
       "0": "This page only",
       "1": "This page + subpages",
       "2": "Up to 2 levels of subpages"
-    }
+    },
+    "collection": "Collection (optional)",
+    "collectionPlaceholder": "E.g.: Hymnal",
+    "collectionHint": "Indexed scores go into this orchestra collection. If the name doesn't exist, it is created.",
+    "noCollection": "No collection"
   },
   "errors": {
     "loginRequired": "Please sign in.",
@@ -399,7 +408,13 @@
     "collectionNameRequired": "Give the collection a name.",
     "forbiddenCollections": "Only librarians, admins or the owner can change the orchestra's collections.",
     "forbiddenEditScore": "Your role in the orchestra doesn't allow editing this score.",
-    "hymnNumberInvalid": "Invalid hymn number."
+    "hymnNumberInvalid": "Invalid hymn number.",
+    "planOrchestraLimit": "On the free plan, each person can create {max, plural, one {# orchestra} other {# orchestras}}. Upgrade your orchestra to Pro or contact us.",
+    "planMemberLimit": "This orchestra reached the free plan limit of {max} members (pending invites count). Upgrade to Pro to add more.",
+    "planStorageLimit": "This orchestra reached the free plan limit of {maxMb} MB of PDFs. Google Drive and website links are still unlimited.",
+    "billingNotConfigured": "Online payment is not available yet. Contact us to activate the Pro plan.",
+    "billingNoSubscription": "This orchestra has no subscription to manage.",
+    "alreadyPro": "This orchestra is already Pro."
   },
   "email": {
     "resetSubject": "Create a new password · Estante Musical",
@@ -415,7 +430,8 @@
       "features": "Features",
       "howItWorks": "How it works",
       "faq": "FAQ",
-      "login": "Sign in"
+      "login": "Sign in",
+      "pricing": "Pricing"
     },
     "hero": {
       "badge": "For orchestras and worship teams",
@@ -534,7 +550,9 @@
       "privacy": "Privacy policy",
       "sitemap": "Sitemap",
       "rights": "© {year} Estante Musical. All rights reserved.",
-      "madeFor": "Made for those who serve through music."
+      "madeFor": "Made for those who serve through music.",
+      "pricing": "Plans",
+      "donate": "Support the project"
     },
     "home": "Home",
     "lastUpdated": "Last updated: {date}",
@@ -750,5 +768,69 @@
     "goHome": "Go to home",
     "joining": "Joining the orchestra…",
     "pendingNotice": "After you log in, you will be added to {name}."
+  },
+  "plan": {
+    "title": "Plan and usage",
+    "free": "Free",
+    "pro": "Pro",
+    "source": {
+      "grandfathered": "Founding orchestra: it existed before plans and keeps everything unlimited, free of charge.",
+      "manual": "Pro plan enabled by the Estante Musical team.",
+      "stripe": "Pro subscription active."
+    },
+    "members": "Members and invites",
+    "storage": "Uploaded PDFs",
+    "usage": "{used} of {max}",
+    "unlimited": "{used} · unlimited",
+    "linksUnlimited": "Google Drive and website links are unlimited and do not count toward storage.",
+    "nearLimit": "Close to the free plan limit.",
+    "upgrade": "Upgrade to Pro",
+    "manage": "Manage subscription",
+    "contactUpgrade": "Ask about Pro",
+    "seePlans": "See plans",
+    "billingSuccess": "Payment confirmed! Pro is activated in a few seconds.",
+    "billingCancel": "Payment canceled. You were not charged.",
+    "changeOnWeb": "To change plans, use the Estante Musical website."
+  },
+  "pricing": {
+    "title": "Plans",
+    "lead": "Every feature is in every plan. Pro is for larger orchestras that need more members and space.",
+    "perMonth": "/month per orchestra",
+    "priceSoon": "Contact us",
+    "freePrice": "$0",
+    "freeDesc": "To get started and for small groups.",
+    "proDesc": "For large orchestras or lots of PDFs.",
+    "allFeatures": "All features: search, viewer, collections, favorites, mobile app",
+    "orchestras": "{max, plural, one {# orchestra created per person} other {# orchestras created per person}}",
+    "orchestrasUnlimited": "Pro orchestras do not count toward the orchestra limit",
+    "members": "Up to {max} members per orchestra",
+    "membersUnlimited": "Unlimited members",
+    "storage": "{size} of uploaded PDFs",
+    "storageUnlimited": "Unlimited PDF storage",
+    "links": "Unlimited Google Drive and website links",
+    "startFree": "Start for free",
+    "getPro": "I want Pro",
+    "proHow": "To activate, open the orchestra › Settings › Plan and usage.",
+    "founders": "Orchestras created before plans keep everything unlimited, free of charge.",
+    "donateTitle": "Just want to help?",
+    "donateText": "Estante Musical is built by volunteers. A donation helps pay for servers and storage.",
+    "donateCta": "Support the project"
+  },
+  "donate": {
+    "title": "Support Estante Musical",
+    "lead": "Estante Musical is free for most orchestras and worship groups. Your donation keeps the server, PDF storage and new features going.",
+    "pixTitle": "Donate with Pix (Brazil)",
+    "pixKey": "Pix key",
+    "copy": "Copy key",
+    "copied": "Copied!",
+    "linkTitle": "Donate by card",
+    "linkText": "One-time or monthly, through secure checkout.",
+    "linkCta": "Donate now",
+    "soon": "Donation options are being set up. Meanwhile, write to {email}.",
+    "where": "Where your donation goes",
+    "w1": "Server and database",
+    "w2": "Storage for orchestras' PDFs",
+    "w3": "New features and the mobile app",
+    "thanks": "Thank you for serving with music!"
   }
 }

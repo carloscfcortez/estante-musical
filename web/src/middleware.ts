@@ -16,4 +16,4 @@ export function middleware(req: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: ["/", "/about", "/contact", "/terms", "/privacy", "/login", "/signup"] };
+export const config = { matcher: ["/", "/about", "/contact", "/pricing", "/donate", "/terms", "/privacy", "/login", "/signup"] };

@@ -8,7 +8,7 @@ import type { Part, WorkItem, WorksPage } from "@/lib/types";
 import { markOpenedFromList } from "@/lib/nav";
 import FavoriteButton from "./FavoriteButton";
 
-const ICON = { pdf: "📄", drive: "🗂️", site: "🔗" } as const;
+const ICON = { pdf: "📄", image: "🖼️", text: "📝", drive: "🗂️", site: "🔗" } as const;
 const partLabel = (t: TFn, p: Part) => [instrumentLabel(t, p.instrument_key ?? p.instrument) ?? t("instrument.fullScoreShort"), p.part].filter(Boolean).join(" ");
 
 type Props = {

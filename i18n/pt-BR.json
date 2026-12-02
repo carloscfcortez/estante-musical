@@ -65,7 +65,9 @@
     "pdf": "PDF",
     "drive": "Drive",
     "site": "Site",
-    "all": "Toda fonte"
+    "all": "Toda fonte",
+    "image": "Imagem",
+    "text": "Texto"
   },
   "role": {
     "label": "Papel",
@@ -239,7 +241,10 @@
     "pdfError": "Não foi possível abrir o PDF.",
     "zoomOut": "Diminuir zoom",
     "zoomIn": "Aumentar zoom",
-    "fullscreen": "Tela cheia"
+    "fullscreen": "Tela cheia",
+    "imageError": "Não foi possível abrir a imagem.",
+    "textSmaller": "Diminuir letra",
+    "textBigger": "Aumentar letra"
   },
   "addScore": {
     "title": "Nova partitura",
@@ -258,7 +263,19 @@
     "instrument": "Instrumento da partitura",
     "tags": "Tags (opcional)",
     "tagsPlaceholder": "natal, santa ceia, tom de Sol…",
-    "submit": "Salvar partitura"
+    "submit": "Salvar partitura",
+    "uploadFile": "Arquivo (PDF ou imagem)",
+    "uploadFileShort": "Arquivo",
+    "text": "Texto",
+    "fileLabel": "PDF ou imagens",
+    "fileHint": "Um PDF, ou uma ou mais imagens (JPG, PNG, WEBP, HEIC) na ordem das páginas.",
+    "pickFile": "Escolher PDF ou imagens",
+    "pickFileError": "Escolha um PDF ou imagens.",
+    "filesSelected": "{count, plural, one {# arquivo selecionado} other {# arquivos selecionados}}",
+    "textLabel": "Letra / cifra",
+    "textHint": "Cole o texto de um site ou documento (a formatação é mantida) ou digite e formate aqui.",
+    "textPlaceholder": "Cole ou digite a letra, a cifra…",
+    "textError": "Escreva ou cole o texto."
   },
   "profile": {
     "title": "Meu perfil",
@@ -414,7 +431,15 @@
     "planStorageLimit": "Esta orquestra chegou ao limite de {maxMb} MB de PDFs do plano gratuito. Links do Google Drive e de sites continuam ilimitados.",
     "billingNotConfigured": "O pagamento online ainda não está disponível. Fale conosco para ativar o plano Pro.",
     "billingNoSubscription": "Esta orquestra não tem assinatura para gerenciar.",
-    "alreadyPro": "Esta orquestra já é Pro."
+    "alreadyPro": "Esta orquestra já é Pro.",
+    "fileTooLarge": "Arquivos maiores que {maxMb} MB no total.",
+    "onePdfOnly": "Envie um PDF só (ou várias imagens).",
+    "tooManyPages": "Envie no máximo {max} imagens por partitura.",
+    "fileInvalid": "O arquivo não é um PDF nem uma imagem suportada (JPG, PNG, WEBP, GIF, HEIC).",
+    "filesInvalid": "Algum arquivo não é uma imagem suportada (JPG, PNG, WEBP, GIF, HEIC).",
+    "textTooLong": "Texto muito longo.",
+    "textRequired": "Escreva ou cole o texto.",
+    "fileTextOrLinkRequired": "Envie um arquivo, cole um texto ou informe um link."
   },
   "email": {
     "resetSubject": "Criar nova senha · Estante Musical",
@@ -755,7 +780,8 @@
     "hymnNumber": "Número do hino",
     "link": "Link",
     "currentInstrument": "Atual: {value}",
-    "saved": "Informações salvas."
+    "saved": "Informações salvas.",
+    "content": "Texto"
   },
   "join": {
     "title": "Convite para {name}",
@@ -840,5 +866,28 @@
     "accept": "Aceitar",
     "reject": "Recusar",
     "preferences": "Preferências de cookies"
+  },
+  "editor": {
+    "toolbar": "Formatação",
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "underline": "Sublinhado",
+    "strike": "Tachado",
+    "paragraph": "Texto normal",
+    "heading1": "Título 1",
+    "heading2": "Título 2",
+    "heading3": "Título 3",
+    "bulletList": "Lista com marcadores",
+    "orderedList": "Lista numerada",
+    "blockquote": "Citação",
+    "chords": "Cifra (monoespaçado)",
+    "alignLeft": "Alinhar à esquerda",
+    "alignCenter": "Centralizar",
+    "alignRight": "Alinhar à direita",
+    "color": "Cor do texto",
+    "colorDefault": "Cor padrão",
+    "clear": "Limpar formatação",
+    "undo": "Desfazer",
+    "redo": "Refazer"
   }
 }

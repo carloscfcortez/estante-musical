@@ -308,6 +308,25 @@ export async function indexUploadedPdf(sql: Sql, scoreId: string, pdfBytes: Uint
   ]);
 }
 
+/**
+ * Text scores (lyrics/chords typed or pasted in the editor): indexes the plain text and keeps
+ * instrument_key/work_title consistent, like an uploaded PDF.
+ */
+export async function indexTextScore(sql: Sql, scoreId: string, text: string): Promise<void> {
+  const [row] = await sql<{ instrument: string | null }>("SELECT instrument FROM scores WHERE id = $1", [scoreId]);
+  if (!row) throw new Error(`Partitura ${scoreId} não encontrada`);
+  const inst = row.instrument ? parseInstrument(row.instrument) : null;
+  await sql(`
+    UPDATE scores SET
+      text_content = $1, content_hash = $2,
+      instrument_key = $3, instrument_terms = $4, part = $5,
+      work_title = coalesce(work_title, title)
+    WHERE id = $6`, [
+    text, createHash("sha256").update(text).digest("hex"),
+    inst?.key ?? null, instrumentSearchText(inst?.key), inst?.part || null, scoreId,
+  ]);
+}
+
 /** Mantém instrument_key coerente quando o usuário edita título/instrumento de uma partitura. */
 export async function refreshInstrument(sql: Sql, scoreId: string): Promise<void> {
   const [row] = await sql<{ instrument: string | null }>("SELECT instrument FROM scores WHERE id = $1", [scoreId]);

@@ -25,29 +25,44 @@ async function bucket() {
 
 const localPath = (key: string) => path.join(LOCAL_DIR, key.replace(/\.\./g, ""));
 
-export async function putPdf(key: string, data: Buffer) {
+// Image scores keep one file per page in their own folder: orchestras/<id>/<scoreId>/page-1.jpg, page-2.png…
+// file_key points at page 1; deleting it removes the whole folder, so callers that only know file_key
+// (score, orchestra and account deletion) also clean up the other pages.
+const PAGE_KEY = /^(.+\/)page-\d+\.[a-z0-9]+$/i;
+export const pageKey = (orchestraId: string, scoreId: string, n: number, ext: string) =>
+  `orchestras/${orchestraId}/${scoreId}/page-${n}.${ext}`;
+
+export async function putFile(key: string, data: Buffer, contentType: string) {
   if (useFirebase) {
-    await (await bucket()).file(key).save(data, { contentType: "application/pdf", resumable: false });
+    await (await bucket()).file(key).save(data, { contentType, resumable: false });
     return;
   }
   await fs.mkdir(path.dirname(localPath(key)), { recursive: true });
   await fs.writeFile(localPath(key), data);
 }
 
-export async function getPdf(key: string): Promise<Buffer> {
+export async function getFile(key: string): Promise<Buffer> {
   if (useFirebase) return (await (await bucket()).file(key).download())[0];
   return fs.readFile(localPath(key));
 }
 
-export async function deletePdf(key: string) {
+export async function deleteFile(key: string) {
+  const folder = key.match(PAGE_KEY)?.[1];
   if (useFirebase) {
-    await (await bucket()).file(key).delete({ ignoreNotFound: true });
+    const b = await bucket();
+    if (folder) await b.deleteFiles({ prefix: folder });
+    else await b.file(key).delete({ ignoreNotFound: true });
     return;
   }
-  await fs.unlink(localPath(key)).catch(() => undefined);
+  if (folder) await fs.rm(localPath(folder), { recursive: true, force: true });
+  else await fs.unlink(localPath(key)).catch(() => undefined);
 }
 
-/** Size in bytes of a stored PDF (used to backfill scores.file_size). */
+export const putPdf = (key: string, data: Buffer) => putFile(key, data, "application/pdf");
+export const getPdf = getFile;
+export const deletePdf = deleteFile;
+
+/** Size in bytes of a stored file (used to backfill scores.file_size). */
 export async function pdfSize(key: string): Promise<number> {
   if (useFirebase) {
     const [meta] = await (await bucket()).file(key).getMetadata();

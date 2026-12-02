@@ -12,12 +12,14 @@ export type PlanInfo = {
   limits: { maxOwnedOrchestras: number; maxMembers: number; maxStorageBytes: number };
   usage: { members: number; invites: number; storageBytes: number; pdfs: number };
 };
+export type SourceType = "pdf" | "image" | "text" | "site" | "drive";
 export type ScoreItem = {
   id: string; title: string; composer: string | null; category: string; instrument: string | null;
-  tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; favorite?: boolean; recommended?: number;
+  tags: string | null; source_type: SourceType; source_url: string | null; favorite?: boolean; recommended?: number;
 };
 export type ScoreDetail = ScoreItem & { orchestra_id: string; file_name: string | null; embed_url: string | null; can_delete: boolean; favorite: boolean;
-  can_edit: boolean; collection_ids: string[]; hymn_number: number | null; source_id: number | null };
+  can_edit: boolean; collection_ids: string[]; hymn_number: number | null; source_id: number | null;
+  page_count: number; content_html: string | null };
 export type Collection = { id: string; orchestra_id: string; name: string; shared: boolean; score_count: number; can_edit: boolean };
 
 export type Part = ScoreItem & { instrument_key: string | null; part: string | null; snippet: string; hymn_number: number | null };
@@ -29,7 +31,7 @@ export type WorksPage = { works: WorkItem[]; total: number; page: number; pageSi
 
 // Tela inicial (GET /api/me/home)
 export type HomeScore = {
-  id: string; title: string; hymn_number: number | null; instrument: string | null; source_type: "pdf" | "site" | "drive";
+  id: string; title: string; hymn_number: number | null; instrument: string | null; source_type: SourceType;
   orchestra_id: string; orchestra_name: string; at: string;
 };
 export type HomeCollection = { id: string; name: string; shared: boolean; orchestra_id: string; orchestra_name: string; score_count: number };

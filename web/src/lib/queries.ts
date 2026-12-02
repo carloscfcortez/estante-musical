@@ -167,7 +167,7 @@ export function useToggleFavorite(orchestraId: string) {
 }
 
 // ---- Edição de partitura ----
-export type ScoreEdit = { title?: string; composer?: string; category?: string; instrument?: string; tags?: string; hymn_number?: string; source_url?: string };
+export type ScoreEdit = { title?: string; composer?: string; category?: string; instrument?: string; tags?: string; hymn_number?: string; source_url?: string; content?: string };
 export function useUpdateScore(orchestraId: string) {
   const qc = useQueryClient();
   return useMutation({

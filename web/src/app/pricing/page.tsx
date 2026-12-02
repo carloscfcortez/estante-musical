@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PRICING_ENABLED } from "@/lib/features";
 import PublicShell from "@/components/site/PublicShell";
 import { getLocale, getServerT } from "@/i18n/server";
 import { formatBytes, planLimits } from "@/lib/plans";
@@ -15,6 +17,7 @@ function Feature({ children }: { children: React.ReactNode }) {
 
 // Limits come from lib/plans.ts (environment variables), so this page always matches what the API enforces.
 export default async function PricingPage() {
+  if (!PRICING_ENABLED) notFound();
   const t = await getServerT();
   const locale = await getLocale();
   const free = planLimits("free");

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import PlanUsage from "@/components/PlanUsage";
+import { PRICING_ENABLED } from "@/lib/features";
 import RoleBadge from "@/components/RoleBadge";
 import { errorMessage } from "@/lib/http";
 import { inviteUrl } from "@/lib/inviteLink";
@@ -136,7 +137,7 @@ export default function OrchestraSettings({ id }: { id: string }) {
         </details>
       </section>
 
-      {o.plan && <PlanUsage o={o} />}
+      {PRICING_ENABLED && o.plan && <PlanUsage o={o} />}
 
       {p.transferOwnership && others.length > 0 && (
         <section className="card space-y-2">

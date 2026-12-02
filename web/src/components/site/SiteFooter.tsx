@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useTranslate } from "@tolgee/react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { PRICING_ENABLED } from "@/lib/features";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { IosBetaFooter } from "./IosBeta";
 import SiteLogo from "./SiteLogo";
@@ -13,7 +14,7 @@ const columns = [
       { href: "/#recursos", label: "site.footer.features" },
       { href: "/#como-funciona", label: "site.footer.howItWorks" },
       { href: "/#perguntas", label: "site.footer.faq" },
-      { href: "/pricing", label: "site.footer.pricing" },
+      ...(PRICING_ENABLED ? [{ href: "/pricing", label: "site.footer.pricing" }] : []),
       { href: "/signup", label: "site.footer.signup" },
       { href: "/login", label: "site.footer.login" },
     ],

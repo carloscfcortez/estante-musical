@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PRICING_ENABLED } from "@/lib/features";
 import { useTranslate } from "@tolgee/react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import SiteFooter from "./site/SiteFooter";
@@ -80,7 +81,7 @@ export default function Landing() {
             <a href="#recursos" className="hidden px-2 text-slate-600 hover:text-slate-900 sm:inline">{t("landing.nav.features")}</a>
             <a href="#como-funciona" className="hidden px-2 text-slate-600 hover:text-slate-900 sm:inline">{t("landing.nav.howItWorks")}</a>
             <a href="#perguntas" className="hidden px-2 text-slate-600 hover:text-slate-900 sm:inline">{t("landing.nav.faq")}</a>
-            <Link href="/pricing" className="px-2 text-slate-600 hover:text-slate-900">{t("landing.nav.pricing")}</Link>
+            {PRICING_ENABLED && <Link href="/pricing" className="px-2 text-slate-600 hover:text-slate-900">{t("landing.nav.pricing")}</Link>}
             <LanguageSwitcher />
             <Link href="/login" className="btn-primary">{t("landing.nav.login")}</Link>
           </div>

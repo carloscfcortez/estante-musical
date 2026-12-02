@@ -1,10 +1,11 @@
 import crypto from "node:crypto";
+import { PRICING_ENABLED } from "./features";
 
 // Stripe (optional). Without STRIPE_SECRET_KEY and STRIPE_PRO_PRICE_ID the Pro plan is only set by hand
 // (`npm run plan:set`). Uses the Stripe REST API directly, so there is no SDK to install.
 const API = "https://api.stripe.com/v1";
 
-export const billingEnabled = () => !!(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRO_PRICE_ID);
+export const billingEnabled = () => PRICING_ENABLED && !!(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRO_PRICE_ID);
 
 async function stripe<T>(path: string, form: Record<string, string>): Promise<T> {
   const res = await fetch(`${API}/${path}`, {

@@ -1,6 +1,7 @@
 import { json, logRequest } from "@/lib/api";
 import { verifyWebhook } from "@/lib/billing";
 import { one } from "@/lib/db";
+import { PRICING_ENABLED } from "@/lib/features";
 import { setPlan } from "@/lib/subscription";
 
 // Stripe webhook (Dashboard > Developers > Webhooks): https://<site>/api/billing/webhook
@@ -9,6 +10,7 @@ type Obj = { id: string; customer?: string; subscription?: string; status?: stri
 
 export async function POST(req: Request) {
   const t0 = Date.now();
+  if (!PRICING_ENABLED) return json({ error: "not found" }, 404);
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const payload = await req.text();
   if (!secret || !verifyWebhook(payload, req.headers.get("stripe-signature"), secret)) {

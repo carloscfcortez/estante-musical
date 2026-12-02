@@ -1,6 +1,7 @@
 import { route, json, HttpError } from "@/lib/api";
 import { sql, tx, newId, newInviteCode } from "@/lib/db";
 import { claimInvites } from "@/lib/invites";
+import { PRICING_ENABLED } from "@/lib/features";
 import { assertCanCreateOrchestra } from "@/lib/subscription";
 
 export const GET = route(async (_req, _ctx, user) => {
@@ -25,8 +26,9 @@ export const POST = route(async (req, _ctx, user) => {
   await assertCanCreateOrchestra(user.id);
   const id = newId();
   await tx(async (q) => {
-    await q("INSERT INTO orchestras (id, name, description, invite_code, created_by, plan, plan_source) VALUES ($1,$2,$3,$4,$5,'free','default')", [
-      id, name, b.description?.trim() || null, newInviteCode(), user.id,
+    await q("INSERT INTO orchestras (id, name, description, invite_code, created_by, plan, plan_source) VALUES ($1,$2,$3,$4,$5,'free',$6)", [
+      // flag off: plan_source NULL, so the orchestra is grandfathered when plans are turned on
+      id, name, b.description?.trim() || null, newInviteCode(), user.id, PRICING_ENABLED ? "default" : null,
     ]);
     await q("INSERT INTO memberships (orchestra_id, user_id, role) VALUES ($1,$2,'owner')", [id, user.id]);
   });

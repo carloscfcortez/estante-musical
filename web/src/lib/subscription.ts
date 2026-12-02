@@ -1,6 +1,7 @@
 import { HttpError } from "./api";
 import { one, sql } from "./db";
 import { fits, isPlan, planLimits, type Plan, type PlanInfo, type PlanSource } from "./plans";
+import { PRICING_ENABLED } from "./features";
 import { ensureInvites } from "./invites";
 import { pdfSize } from "./storage";
 
@@ -48,6 +49,7 @@ export async function planInfo(orchestraId: string): Promise<PlanInfo> {
 
 /** Before creating an orchestra: free orchestras owned by this person. */
 export async function assertCanCreateOrchestra(userId: string) {
+  if (!PRICING_ENABLED) return;
   const { maxOwnedOrchestras } = planLimits("free");
   const r = await one<{ n: number }>(
     `SELECT COUNT(*)::int AS n FROM memberships m JOIN orchestras o ON o.id = m.orchestra_id
@@ -57,6 +59,7 @@ export async function assertCanCreateOrchestra(userId: string) {
 
 /** Before adding a member or an e-mail invite. */
 export async function assertCanAddMembers(orchestraId: string, adding = 1) {
+  if (!PRICING_ENABLED) return;
   const { plan } = await getPlan(orchestraId);
   const { maxMembers } = planLimits(plan);
   if (maxMembers === 0) return;
@@ -67,6 +70,7 @@ export async function assertCanAddMembers(orchestraId: string, adding = 1) {
 
 /** Before saving an uploaded PDF. */
 export async function assertCanUpload(orchestraId: string, bytes: number) {
+  if (!PRICING_ENABLED) return;
   const { plan } = await getPlan(orchestraId);
   const { maxStorageBytes } = planLimits(plan);
   if (maxStorageBytes === 0) return;

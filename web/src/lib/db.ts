@@ -1,4 +1,5 @@
 import { Pool, type QueryResultRow } from "pg";
+import { PRICING_ENABLED } from "./features";
 
 // Banco: Neon (PostgreSQL). DATABASE_URL vem do painel do Neon (use a connection string "pooled").
 const g = globalThis as unknown as { __pool?: Pool; __schema?: Promise<void> };
@@ -164,13 +165,15 @@ const MIGRATIONS: { id: string; run: (q: (t: string) => Promise<unknown>, hasCol
                WHERE o.id = m.orchestra_id AND o.created_by = m.user_id`);
     },
   },
-  {
-    // Plans: orchestras that existed before plans keep everything they had (Pro, "grandfathered").
-    id: "003_plans_grandfather",
-    run: async (q) => {
+  // Plans: orchestras created before plans were turned on keep everything (Pro, "grandfathered").
+  // Only runs with NEXT_PUBLIC_PRICING_ENABLED=true; while the flag is off new orchestras keep plan_source NULL.
+  // 004 repeats 003 for databases where 003 already ran before the flag existed.
+  ...(PRICING_ENABLED ? ["003_plans_grandfather", "004_plans_grandfather_on_enable"] : []).map((id) => ({
+    id,
+    run: async (q: (t: string) => Promise<unknown>) => {
       await q("UPDATE orchestras SET plan = 'pro', plan_source = 'grandfathered', plan_updated_at = now() WHERE plan = 'free' AND plan_source IS NULL");
     },
-  },
+  })),
 ];
 
 async function runMigrations() {

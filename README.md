@@ -77,6 +77,7 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 | `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` | E-mail de recuperação de senha |
 | `NEXT_PUBLIC_TOLGEE_API_URL`, `NEXT_PUBLIC_TOLGEE_API_KEY` | Opcional: editar traduções no Tolgee (ver `i18n/README.md`) |
 | `NEXT_PUBLIC_SITE_URL` | Endereço público do site para canonical, Open Graph, `robots.txt` e `sitemap.xml` (padrão `https://estantemusical.com`) |
+| `NEXT_PUBLIC_PRICING_ENABLED` | Feature flag dos planos (`true` liga; padrão desligado). Veja "Planos e doações" |
 | `PLAN_FREE_MAX_OWNED_ORCHESTRAS`, `PLAN_FREE_MAX_MEMBERS`, `PLAN_FREE_STORAGE_MB`, `PLAN_PRO_MAX_MEMBERS`, `PLAN_PRO_STORAGE_MB` | Limites dos planos (padrão 1, 30, 1024, 0, 20480; `0` = ilimitado). Veja "Planos e doações" |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Opcional: assinatura Pro pelo Stripe. Sem elas, o Pro é ativado à mão |
 | `NEXT_PUBLIC_PRO_PRICE`, `NEXT_PUBLIC_DONATION_URL`, `NEXT_PUBLIC_PIX_KEY` | Opcional: preço do Pro em `/pricing`, link de doação e chave Pix em `/donate` |
@@ -126,6 +127,10 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 - Imagem de compartilhamento: `web/src/app/opengraph-image.tsx`. Não use emoji nela: o gerador baixa a fonte de emoji da internet e o build falha sem rede.
 
 ## Planos e doações
+
+**Feature flag:** os planos ficam **desligados por padrão**. Com `NEXT_PUBLIC_PRICING_ENABLED` diferente de `true`, nenhum limite é aplicado, `/pricing` dá 404 e sai do sitemap, o link "Preços" some do header e do rodapé, o card "Plano e uso" não aparece (web e app, porque a API não manda `plan`) e o checkout/webhook do Stripe ficam desligados. A página `/donate` e o botão "Apoie o projeto" continuam visíveis.
+
+Para ligar: `NEXT_PUBLIC_PRICING_ENABLED=true` no `web/.env.local` (ou nas variáveis da hospedagem) e reinicie o `npm run dev` ou faça um novo build/deploy (variável `NEXT_PUBLIC_*` entra no build). O app mobile não precisa de build novo: ele mostra o card quando a API manda os dados do plano. Na primeira requisição com a flag ligada, as migrações `003`/`004` marcam como Pro fundadora todas as orquestras criadas até ali, então ninguém é bloqueado ao ligar.
 
 - **Gratuito** (padrão de toda orquestra nova): todas as funcionalidades; cada pessoa cria até 1 orquestra gratuita; até 30 membros por orquestra (convites pendentes contam); até 1 GB de PDFs enviados por orquestra. Links do Google Drive e de sites são ilimitados e não contam.
 - **Pro** (por orquestra): membros e orquestras ilimitados, 20 GB de PDFs. Orquestras Pro não contam no limite de orquestras de quem criou.
@@ -191,7 +196,8 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 
 ### 2026-11-30: planos Gratuito/Pro (migração `003_plans_grandfather`)
 
-- **Banco (só adiciona):** colunas `orchestras.plan`, `plan_source`, `plan_updated_at`, `stripe_customer_id`, `stripe_subscription_id` e `scores.file_size`, criadas com `ADD COLUMN IF NOT EXISTS` quando o servidor sobe. A migração `003_plans_grandfather` marca todas as orquestras existentes como Pro fundadora. Nada é apagado; mesmo assim, crie um branch de backup no Neon antes se houver dados reais.
+- **Feature flag:** tudo isto só vale com `NEXT_PUBLIC_PRICING_ENABLED=true` (atualizado em 2026-12-02; padrão desligado).
+- **Banco (só adiciona):** colunas `orchestras.plan`, `plan_source`, `plan_updated_at`, `stripe_customer_id`, `stripe_subscription_id` e `scores.file_size`, criadas com `ADD COLUMN IF NOT EXISTS` quando o servidor sobe. As migrações `003_plans_grandfather` e `004_plans_grandfather_on_enable` (só rodam com a flag ligada) marcam como Pro fundadora as orquestras que existiam até ligar a flag. Nada é apagado; mesmo assim, crie um branch de backup no Neon antes se houver dados reais.
 - `scores.file_size` dos PDFs antigos é preenchido aos poucos (lendo o tamanho no Firebase Storage) quando alguém abre as configurações da orquestra.
 - **Novas rotas:** `POST /api/orchestras/:id/billing` `{ action: "checkout" | "portal" }` (devolve `{ url }`; `501 billingNotConfigured` sem Stripe) e `POST /api/billing/webhook` (Stripe). `GET /api/orchestras/:id` agora traz `plan` (plano, limites e uso) e `billing`.
 - **Novas páginas públicas:** `/pricing` e `/donate` (no sitemap).

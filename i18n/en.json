@@ -662,23 +662,23 @@
     "intro": "This policy explains what personal data Estante Musical collects, why, and what your rights are, under Brazil's General Data Protection Law (LGPD, Law 13,709/2018).",
     "s1": {
       "title": "1. Data we collect",
-      "text": "Account data: name, e-mail and photo, received from Google when you sign in with it, or entered when you sign up with e-mail and password (the password is stored encrypted). App data: the instrument chosen in your profile, the orchestras you belong to and your role in them, sheet music you upload and sources you add. Technical data: basic access and error logs, used for security and to fix problems."
+      "text": "Account data: name, e-mail and photo, received from Google when you sign in with it, or entered when you sign up with e-mail and password (the password is stored encrypted). App data: the instrument chosen in your profile, the orchestras you belong to and your role in them, sheet music you upload and sources you add. Technical data: basic access and error logs, used for security and to fix problems. Browsing data, only if you accept analytics cookies: pages visited, time spent, device and browser type, and approximate region, collected by Google Analytics."
     },
     "s2": {
       "title": "2. How we use it",
-      "text": "To create and keep your account, show your orchestras' repertoire, rank search results by your instrument, send service e-mails (such as password reset) and keep the system secure. We do not use your data for advertising and we do not sell it."
+      "text": "To create and keep your account, show your orchestras' repertoire, rank search results by your instrument, send service e-mails (such as password reset) and keep the system secure. With your consent, we use aggregated usage statistics (Google Analytics) to learn which features are used and improve the site. We do not use your data for advertising and we do not sell it."
     },
     "s3": {
       "title": "3. Legal basis",
-      "text": "We process data to provide the service you asked for when creating your account and, for technical logs, under our legitimate interest in keeping the service secure."
+      "text": "We process data to provide the service you asked for when creating your account and, for technical logs, under our legitimate interest in keeping the service secure. Analytics cookies (Google Analytics) depend on your consent, which you can give or withdraw at any time."
     },
     "s4": {
       "title": "4. Who we share it with",
-      "text": "Your name, photo and instrument are visible to members of the orchestras you belong to. We use providers to run the service, such as Google (sign-in and file storage on Firebase), Neon (database) and our e-mail delivery service. These providers may store data outside Brazil, with the safeguards required by the LGPD."
+      "text": "Your name, photo and instrument are visible to members of the orchestras you belong to. We use providers to run the service, such as Google (sign-in, file storage on Firebase and, if you accept, usage statistics through Google Analytics and Google Tag Manager), Neon (database) and our e-mail delivery service. These providers may store data outside Brazil, with the safeguards required by the LGPD."
     },
     "s5": {
       "title": "5. Cookies",
-      "text": "We only use necessary cookies: the session cookie, which keeps you signed in, and the language cookie, which remembers your language. We do not use advertising cookies."
+      "text": "Necessary cookies (always on): the session cookie, which keeps you signed in, and the language cookie, which remembers your language. We also store your cookie choice in your browser. Analytics cookies (optional): if you click \"Accept\" on the cookie notice, Google Analytics sets the _ga and _ga_<ID> cookies, which last up to 2 years, to count visits and understand how the site is used. Until you accept, and if you reject, these cookies are not set; Google may only receive cookieless signals with no identifier (Google Consent Mode). We do not use advertising cookies. You can change your choice at any time under \"Cookie preferences\", in the site footer or right below. Learn how Google uses data at policies.google.com/technologies/partner-sites."
     },
     "s6": {
       "title": "6. How long we keep it",
@@ -832,5 +832,13 @@
     "w2": "Storage for orchestras' PDFs",
     "w3": "New features and the mobile app",
     "thanks": "Thank you for serving with music!"
+  },
+  "cookies": {
+    "title": "Cookies and privacy",
+    "text": "We use necessary cookies to run the site and, if you allow it, Google Analytics cookies to understand how Estante Musical is used. No advertising.",
+    "learnMore": "Learn more",
+    "accept": "Accept",
+    "reject": "Reject",
+    "preferences": "Cookie preferences"
   }
 }

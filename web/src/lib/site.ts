@@ -18,7 +18,7 @@ export const DONATION_URL = process.env.NEXT_PUBLIC_DONATION_URL || "";
 /** Pix key shown on /donate. Empty: hidden. */
 export const PIX_KEY = process.env.NEXT_PUBLIC_PIX_KEY || "";
 /** Last update of the terms and privacy policy (YYYY-MM-DD). */
-export const LEGAL_UPDATED_AT = "2026-11-29";
+export const LEGAL_UPDATED_AT = "2026-12-02";
 /** While true, legal pages show a "draft, pending legal review" notice. */
 export const LEGAL_IS_DRAFT = false;
 /** Indexable public pages, used by the sitemap. */

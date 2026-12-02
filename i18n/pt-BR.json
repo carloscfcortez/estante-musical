@@ -662,23 +662,23 @@
     "intro": "Esta política explica quais dados pessoais o Estante Musical coleta, por que, e quais são os seus direitos, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).",
     "s1": {
       "title": "1. Dados que coletamos",
-      "text": "Dados da conta: nome, e-mail e foto, recebidos do Google quando você entra com ele, ou informados no cadastro com e-mail e senha (a senha é guardada de forma criptografada). Dados de uso do app: instrumento escolhido no perfil, orquestras das quais participa e seu papel nelas, partituras enviadas e fontes adicionadas. Dados técnicos: registros básicos de acesso e erros, usados para segurança e para corrigir problemas."
+      "text": "Dados da conta: nome, e-mail e foto, recebidos do Google quando você entra com ele, ou informados no cadastro com e-mail e senha (a senha é guardada de forma criptografada). Dados de uso do app: instrumento escolhido no perfil, orquestras das quais participa e seu papel nelas, partituras enviadas e fontes adicionadas. Dados técnicos: registros básicos de acesso e erros, usados para segurança e para corrigir problemas. Dados de navegação, só se você aceitar os cookies de análise: páginas visitadas, tempo de uso, tipo de dispositivo e navegador, e região aproximada, coletados pelo Google Analytics."
     },
     "s2": {
       "title": "2. Para que usamos",
-      "text": "Para criar e manter sua conta, mostrar o repertório das suas orquestras, ordenar a busca pelo seu instrumento, enviar e-mails do serviço (como redefinição de senha) e manter o sistema seguro. Não usamos seus dados para publicidade e não os vendemos."
+      "text": "Para criar e manter sua conta, mostrar o repertório das suas orquestras, ordenar a busca pelo seu instrumento, enviar e-mails do serviço (como redefinição de senha) e manter o sistema seguro. Com o seu consentimento, usamos estatísticas de uso agregadas (Google Analytics) para entender quais recursos são usados e melhorar o site. Não usamos seus dados para publicidade e não os vendemos."
     },
     "s3": {
       "title": "3. Base legal",
-      "text": "Tratamos os dados para executar o serviço que você pediu ao criar a conta e, no caso de registros técnicos, pelo legítimo interesse de manter o serviço seguro."
+      "text": "Tratamos os dados para executar o serviço que você pediu ao criar a conta e, no caso de registros técnicos, pelo legítimo interesse de manter o serviço seguro. Os cookies de análise (Google Analytics) dependem do seu consentimento, que você pode dar ou retirar a qualquer momento."
     },
     "s4": {
       "title": "4. Com quem compartilhamos",
-      "text": "Seu nome, foto e instrumento ficam visíveis para os membros das orquestras em que você está. Usamos fornecedores para operar o serviço, como Google (login e armazenamento de arquivos no Firebase), Neon (banco de dados) e o serviço de envio de e-mails. Esses fornecedores podem armazenar dados fora do Brasil, com as garantias previstas na LGPD."
+      "text": "Seu nome, foto e instrumento ficam visíveis para os membros das orquestras em que você está. Usamos fornecedores para operar o serviço, como Google (login, armazenamento de arquivos no Firebase e, se você aceitar, estatísticas de uso pelo Google Analytics e Google Tag Manager), Neon (banco de dados) e o serviço de envio de e-mails. Esses fornecedores podem armazenar dados fora do Brasil, com as garantias previstas na LGPD."
     },
     "s5": {
       "title": "5. Cookies",
-      "text": "Usamos apenas cookies necessários: o de sessão, que mantém você logado, e o de idioma, que lembra a língua escolhida. Não usamos cookies de publicidade."
+      "text": "Cookies necessários (sempre ativos): o de sessão, que mantém você logado, e o de idioma, que lembra a língua escolhida. Também guardamos no seu navegador a sua escolha sobre cookies. Cookies de análise (opcionais): se você clicar em \"Aceitar\" no aviso de cookies, o Google Analytics grava os cookies _ga e _ga_<ID>, que duram até 2 anos, para contar visitas e entender o uso do site. Até você aceitar, e se recusar, esses cookies não são gravados; o Google pode receber apenas sinais sem cookies e sem identificador (Modo de Consentimento do Google). Não usamos cookies de publicidade. Você pode mudar sua escolha a qualquer momento em \"Preferências de cookies\", no rodapé do site ou logo abaixo. Saiba mais sobre como o Google usa os dados em policies.google.com/technologies/partner-sites."
     },
     "s6": {
       "title": "6. Por quanto tempo guardamos",
@@ -832,5 +832,13 @@
     "w2": "Armazenamento dos PDFs das orquestras",
     "w3": "Novas funcionalidades e o app no celular",
     "thanks": "Obrigado por servir com música!"
+  },
+  "cookies": {
+    "title": "Cookies e privacidade",
+    "text": "Usamos cookies necessários para o site funcionar e, se você permitir, cookies do Google Analytics para entender como o Estante Musical é usado. Nada de publicidade.",
+    "learnMore": "Saiba mais",
+    "accept": "Aceitar",
+    "reject": "Recusar",
+    "preferences": "Preferências de cookies"
   }
 }

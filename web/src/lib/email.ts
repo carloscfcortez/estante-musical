@@ -21,4 +21,4 @@ export async function sendEmail(to: string, subject: string, html: string, text:
 }
 
 export const appUrl = () =>
-  (process.env.APP_URL || process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/$/, "");
+  (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");

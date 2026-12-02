@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { firebaseAdmin } from "./firebase-admin";
 
 // Arquivos: Firebase Storage (bucket privado, acesso só pelo servidor).
 // Sem credenciais do Firebase (ex.: desenvolvimento), grava em ./data/uploads.
@@ -10,17 +11,8 @@ const useFirebase = !!(
 const LOCAL_DIR = path.join(process.cwd(), "data", "uploads");
 
 async function bucket() {
-  const { getApps, initializeApp, cert, applicationDefault } = await import("firebase-admin/app");
   const { getStorage } = await import("firebase-admin/storage");
-  const app =
-    getApps()[0] ??
-    initializeApp({
-      credential: process.env.FIREBASE_SERVICE_ACCOUNT
-        ? cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))
-        : applicationDefault(),
-      storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
-    });
-  return getStorage(app).bucket();
+  return getStorage(await firebaseAdmin()).bucket();
 }
 
 const localPath = (key: string) => path.join(LOCAL_DIR, key.replace(/\.\./g, ""));

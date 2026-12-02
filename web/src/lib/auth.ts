@@ -1,130 +1,76 @@
-import type { NextAuthOptions } from "next-auth";
-import { getServerSession } from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
-import CredentialsProvider from "next-auth/providers/credentials";
-import { headers } from "next/headers";
-import { SignJWT, jwtVerify } from "jose";
+import { cookies, headers } from "next/headers";
+import type { DecodedIdToken } from "firebase-admin/auth";
 import { one, sql, newId, getUser } from "./db";
+import { firebaseAdminConfigured, firebaseAuth } from "./firebase-admin";
 import { normalizeEmail, verifyPassword } from "./password";
 import { tooMany } from "./ratelimit";
 
-export async function upsertUser(email: string, name?: string | null, image?: string | null) {
-  await sql(
-    `INSERT INTO users (id, email, name, image) VALUES ($1,$2,$3,$4)
-     ON CONFLICT (email) DO UPDATE SET name = COALESCE(users.name, EXCLUDED.name), image = COALESCE(EXCLUDED.image, users.image)`,
-    [newId(), email.trim().toLowerCase(), name ?? null, image ?? null]
-  );
-  return (await one<{ id: string }>("SELECT id FROM users WHERE email = $1", [email.trim().toLowerCase()]))!.id;
-}
+// Authentication is done by Firebase Authentication (Google, Apple, e-mail and password).
+// - Web: the browser signs in with the Firebase JS SDK and trades the ID token for an httpOnly
+//   session cookie (POST /api/auth/session). Server pages and API routes read that cookie.
+// - App: sends the Firebase ID token as `Authorization: Bearer <token>` on every request.
+// Users still live in our `users` table (Neon); `users.firebase_uid` links the two.
 
-export const devLoginEnabled = process.env.DEV_LOGIN === "true" && process.env.NODE_ENV !== "production";
-export const googleEnabled = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-
-const providers: NextAuthOptions["providers"] = [];
-if (googleEnabled) {
-  providers.push(GoogleProvider({
-    clientId: process.env.GOOGLE_CLIENT_ID!,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-  }));
-}
-// Login com e-mail e senha (contas criadas em /cadastro).
-providers.push(CredentialsProvider({
-  id: "password",
-  name: "E-mail e senha",
-  credentials: { email: { label: "E-mail", type: "email" }, password: { label: "Senha", type: "password" } },
-  async authorize(c) {
-    const u = await checkPassword(c?.email, c?.password);
-    return u ? { id: u.id, email: u.email, name: u.name } : null;
-  },
-}));
-if (devLoginEnabled) {
-  providers.push(CredentialsProvider({
-    id: "dev",
-    name: "Login de teste",
-    credentials: { email: { label: "E-mail", type: "email" }, name: { label: "Nome", type: "text" } },
-    async authorize(c) {
-      if (!c?.email) return null;
-      return { id: c.email, email: c.email, name: c.name || c.email.split("@")[0] };
-    },
-  }));
-}
-
-export const authOptions: NextAuthOptions = {
-  providers,
-  session: { strategy: "jwt" },
-  pages: { signIn: "/login" },
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user?.email) token.uid = await upsertUser(user.email, user.name, user.image);
-      return token;
-    },
-    async session({ session, token }) {
-      if (session.user) (session.user as { id?: string }).id = token.uid as string;
-      return session;
-    },
-  },
-};
-
-export async function checkPassword(email: unknown, password: unknown) {
-  const e = normalizeEmail(email);
-  if (!e || typeof password !== "string") return null;
-  if (tooMany(`login:${e}`, 10, 15 * 60_000)) return null; // 10 tentativas / 15 min por e-mail
-  const u = await one<{ id: string; email: string; name: string | null; password_hash: string | null }>(
-    "SELECT id, email, name, password_hash FROM users WHERE lower(email) = $1", [e]);
-  return u && (await verifyPassword(password, u.password_hash)) ? u : null;
-}
-
-// ---- Token do app mobile (Bearer) ----
-const secret = () => new TextEncoder().encode(process.env.NEXTAUTH_SECRET || "dev-secret-troque");
-
-export async function issueMobileToken(userId: string) {
-  return new SignJWT({ uid: userId })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime("30d")
-    .sign(secret());
-}
-
-// Valida um id_token do Google vindo do app (expo-auth-session).
-// Devolve o motivo exato da recusa, que o app mostra na tela.
-export type GoogleTokenResult =
-  | { ok: true; email: string; name?: string; picture?: string }
-  | { ok: false; reason: "googleUnreachable" | "googleTokenInvalid" | "googleWrongIssuer" | "googleEmailUnverified" }
-  | { ok: false; reason: "googleAudience"; aud: string };
-
-export const googleAllowedClientIds = () =>
-  [process.env.GOOGLE_CLIENT_ID, ...(process.env.GOOGLE_MOBILE_CLIENT_IDS ?? "").split(",")]
-    .map((s) => s?.trim()).filter((s): s is string => !!s);
-
-export async function verifyGoogleIdToken(idToken: string): Promise<GoogleTokenResult> {
-  const t0 = Date.now();
-  const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`, {
-    signal: AbortSignal.timeout(10_000),
-  }).catch((e) => {
-    console.warn(`[auth/mobile] não consegui falar com o Google em ${Date.now() - t0}ms:`, (e as Error).message);
-    return null;
-  });
-  if (!res) return { ok: false, reason: "googleUnreachable" };
-  console.log(`[auth/mobile] Google tokeninfo ${res.status} em ${Date.now() - t0}ms`);
-  if (!res.ok) {
-    console.warn("[auth/mobile] id_token do Google inválido ou expirado:", res.status);
-    return { ok: false, reason: "googleTokenInvalid" };
-  }
-  const info = (await res.json()) as { aud: string; iss?: string; email?: string; email_verified?: string | boolean; name?: string; picture?: string };
-  if (info.iss && !["accounts.google.com", "https://accounts.google.com"].includes(info.iss)) {
-    console.warn(`[auth/mobile] emissor inesperado: ${info.iss}`);
-    return { ok: false, reason: "googleWrongIssuer" };
-  }
-  const allowed = googleAllowedClientIds();
-  if (!allowed.includes(info.aud)) {
-    console.warn(`[auth/mobile] client ID ${info.aud} não está em GOOGLE_CLIENT_ID / GOOGLE_MOBILE_CLIENT_IDS (aceitos: ${allowed.length})`);
-    return { ok: false, reason: "googleAudience", aud: info.aud };
-  }
-  if (!info.email || String(info.email_verified) !== "true") return { ok: false, reason: "googleEmailUnverified" };
-  return { ok: true, email: info.email, name: info.name, picture: info.picture };
-}
+export const SESSION_COOKIE = "__session";
+export const SESSION_MAX_AGE_S = 14 * 24 * 60 * 60; // Firebase's maximum for session cookies
 
 export type SessionUser = { id: string; instrument: string | null };
+
+export type LinkResult = { ok: true; id: string } | { ok: false; code: "emailAlreadyRegistered" | "loginInvalid" };
+
+/**
+ * Finds (or creates) our user for a verified Firebase token.
+ * An existing account (created before Firebase, e.g. with NextAuth) is linked by e-mail, but only
+ * when Firebase vouches for the address (Google/Apple sign-in, or a verified e-mail). Otherwise
+ * someone could sign up with a password using another person's e-mail and take over their data.
+ */
+export async function userForFirebaseToken(t: DecodedIdToken, name?: string | null): Promise<LinkResult> {
+  const displayName = name?.trim() || (typeof t.name === "string" ? t.name : null);
+  const picture = typeof t.picture === "string" ? t.picture : null;
+  const linked = await one<{ id: string }>("SELECT id FROM users WHERE firebase_uid = $1", [t.uid]);
+  if (linked) {
+    if (name?.trim()) await sql("UPDATE users SET name = COALESCE(NULLIF(name, ''), $2) WHERE id = $1", [linked.id, name.trim()]);
+    return { ok: true, id: linked.id };
+  }
+
+  const email = normalizeEmail(t.email);
+  if (!email) return { ok: false, code: "loginInvalid" };
+  const existing = await one<{ id: string }>("SELECT id FROM users WHERE lower(email) = $1", [email]);
+  if (existing) {
+    if (!t.email_verified) return { ok: false, code: "emailAlreadyRegistered" };
+    await sql(
+      `UPDATE users SET firebase_uid = $2, name = COALESCE(NULLIF(name, ''), $3), image = COALESCE(image, $4) WHERE id = $1`,
+      [existing.id, t.uid, displayName, picture]);
+    return { ok: true, id: existing.id };
+  }
+
+  const id = newId();
+  await sql("INSERT INTO users (id, email, name, image, firebase_uid) VALUES ($1,$2,$3,$4,$5)", [id, email, displayName, picture, t.uid]);
+  return { ok: true, id };
+}
+
+export async function verifyIdToken(idToken: string): Promise<DecodedIdToken | null> {
+  if (!firebaseAdminConfigured()) return null;
+  try {
+    return await (await firebaseAuth()).verifyIdToken(idToken);
+  } catch (e) {
+    console.warn("[auth] invalid Firebase ID token:", (e as { code?: string }).code ?? (e as Error).message);
+    return null;
+  }
+}
+
+async function verifySessionCookie(value: string): Promise<DecodedIdToken | null> {
+  if (!firebaseAdminConfigured()) return null;
+  try {
+    return await (await firebaseAuth()).verifySessionCookie(value);
+  } catch {
+    return null;
+  }
+}
+
+export async function createSessionCookie(idToken: string) {
+  return (await firebaseAuth()).createSessionCookie(idToken, { expiresIn: SESSION_MAX_AGE_S * 1000 });
+}
 
 export async function currentUser(): Promise<SessionUser | null> {
   const id = await currentUserId();
@@ -135,15 +81,70 @@ export async function currentUser(): Promise<SessionUser | null> {
 
 async function currentUserId(): Promise<string | null> {
   const auth = (await headers()).get("authorization");
+  let token: DecodedIdToken | null = null;
   if (auth?.startsWith("Bearer ")) {
-    try {
-      const { payload } = await jwtVerify(auth.slice(7), secret());
-      return typeof payload.uid === "string" ? payload.uid : null;
-    } catch {
-      return null;
-    }
+    token = await verifyIdToken(auth.slice(7));
+  } else {
+    const cookie = (await cookies()).get(SESSION_COOKIE)?.value;
+    if (cookie) token = await verifySessionCookie(cookie);
   }
-  const s = await getServerSession(authOptions);
-  const id = (s?.user as { id?: string } | undefined)?.id;
-  return id ?? null;
+  if (!token) return null;
+  const r = await userForFirebaseToken(token);
+  return r.ok ? r.id : null;
+}
+
+// ---- Accounts created before Firebase (scrypt hash in users.password_hash) ----
+
+async function checkLegacyPassword(email: string, password: string) {
+  if (tooMany(`login:${email}`, 10, 15 * 60_000)) return null; // 10 attempts / 15 min per e-mail
+  const u = await one<{ id: string; email: string; name: string | null; password_hash: string | null }>(
+    "SELECT id, email, name, password_hash FROM users WHERE lower(email) = $1", [email]);
+  return u && (await verifyPassword(password, u.password_hash)) ? u : null;
+}
+
+const firebaseUserByEmail = async (email: string) =>
+  (await firebaseAuth()).getUserByEmail(email).catch(() => null);
+
+/**
+ * Moves a pre-Firebase password account into Firebase the first time the person signs in:
+ * the client tries Firebase first and, when that fails, calls this with the same e-mail and password.
+ * If the old password matches and the e-mail has no Firebase account yet, the Firebase account is
+ * created with that password and linked; the client then signs in to Firebase again.
+ */
+export async function migrateLegacyPassword(rawEmail: unknown, password: unknown): Promise<boolean> {
+  const email = normalizeEmail(rawEmail);
+  if (!email || typeof password !== "string" || !firebaseAdminConfigured()) return false;
+  const u = await checkLegacyPassword(email, password);
+  if (!u) return false;
+  if (await firebaseUserByEmail(email)) return false; // already in Firebase: its password is the one that counts
+  const created = await (await firebaseAuth()).createUser({ email, password, displayName: u.name ?? undefined });
+  await sql("UPDATE users SET firebase_uid = $2, password_hash = NULL WHERE id = $1", [u.id, created.uid]);
+  console.log("[auth] legacy password account moved to Firebase");
+  return true;
+}
+
+/**
+ * "Forgot password" for accounts that are not in Firebase yet: creates the Firebase account
+ * (without a password) so the Firebase reset e-mail can reach it. The client sends the e-mail.
+ */
+export async function prepareFirebaseReset(rawEmail: unknown) {
+  const email = normalizeEmail(rawEmail);
+  if (!email || !firebaseAdminConfigured()) return;
+  const u = await one<{ id: string; name: string | null; firebase_uid: string | null }>(
+    "SELECT id, name, firebase_uid FROM users WHERE lower(email) = $1", [email]);
+  if (!u || u.firebase_uid || (await firebaseUserByEmail(email))) return;
+  const created = await (await firebaseAuth()).createUser({ email, displayName: u.name ?? undefined });
+  await sql("UPDATE users SET firebase_uid = $2, password_hash = NULL WHERE id = $1", [u.id, created.uid]);
+}
+
+/** Removes the person's Firebase account (after our own data was deleted). Best effort. */
+export async function deleteFirebaseUser(firebaseUid: string | null, email: string) {
+  if (!firebaseAdminConfigured()) return;
+  try {
+    const auth = await firebaseAuth();
+    const uid = firebaseUid ?? (await firebaseUserByEmail(normalizeEmail(email)))?.uid;
+    if (uid) await auth.deleteUser(uid);
+  } catch (e) {
+    console.error("[auth] could not delete Firebase user:", (e as Error).message);
+  }
 }

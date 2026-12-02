@@ -17,7 +17,7 @@ export type ScoreItem = {
   tags: string | null; source_type: "pdf" | "site" | "drive"; source_url: string | null; favorite?: boolean; recommended?: number;
 };
 export type ScoreDetail = ScoreItem & { orchestra_id: string; file_name: string | null; embed_url: string | null; can_delete: boolean; favorite: boolean;
-  can_edit: boolean; collection_ids: string[]; hymn_number: number | null; source_id: number | null };
+  can_edit: boolean; collection_ids: string[]; instrument_key?: string | null; part?: string | null; hymn_number: number | null; source_id: number | null };
 export type Collection = { id: string; orchestra_id: string; name: string; shared: boolean; score_count: number; can_edit: boolean };
 
 export type Part = ScoreItem & { instrument_key: string | null; part: string | null; snippet: string; hymn_number: number | null };
@@ -29,7 +29,7 @@ export type WorksPage = { works: WorkItem[]; total: number; page: number; pageSi
 
 // Tela inicial (GET /api/me/home)
 export type HomeScore = {
-  id: string; title: string; hymn_number: number | null; instrument: string | null; source_type: "pdf" | "site" | "drive";
+  id: string; title: string; hymn_number: number | null; instrument: string | null; instrument_key?: string | null; part?: string | null; source_type: "pdf" | "site" | "drive";
   orchestra_id: string; orchestra_name: string; at: string;
 };
 export type HomeCollection = { id: string; name: string; shared: boolean; orchestra_id: string; orchestra_name: string; score_count: number };

@@ -51,7 +51,12 @@ export function useAddScore(orchestraId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (fd: FormData) => api.post(`orchestras/${orchestraId}/scores`, { body: fd, timeout: 120_000 }).json<{ id: string }>(),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["scores", orchestraId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["scores", orchestraId] });
+      // the score count on the home screen and the orchestra's plan usage change too
+      qc.invalidateQueries({ queryKey: ["orchestras"] });
+      qc.invalidateQueries({ queryKey: ["orchestra", orchestraId] });
+    },
   });
 }
 
@@ -143,6 +148,7 @@ export function useToggleFavorite() {
       qc.invalidateQueries({ queryKey: ["home"] });
       qc.invalidateQueries({ queryKey: ["score", id] });
       qc.invalidateQueries({ queryKey: ["scores"] });
+      qc.invalidateQueries({ queryKey: ["home"] }); // recent/favorite cards show the title and instrument
     },
   });
 }

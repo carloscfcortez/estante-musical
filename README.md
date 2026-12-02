@@ -9,7 +9,7 @@ Banco: **Neon (PostgreSQL)**. Arquivos: **Firebase Storage** (bucket privado; os
 
 ## O que já funciona
 
-- Login com Google ou com e-mail e senha, com recuperação de senha (web: NextAuth; app: troca o login por um token da API).
+- Login com Google, Apple ou e-mail e senha pelo **Firebase Authentication**, com recuperação de senha (e-mail do Firebase). Os dados dos usuários continuam no Neon (`users.firebase_uid`).
 - Cadastrar orquestra, código de convite (copiar/compartilhar, gerar novo), entrar com código, lista de membros.
 - Configurações da orquestra (aba ⚙︎ Configurações): renomear, adicionar membros por e-mail (convite pendente para quem ainda não tem conta), remover membros, trocar papéis, transferir posse e apagar a orquestra.
 - Perfil com o instrumento que a pessoa toca (e parte, ex. violino 2ª). Na busca, a partitura do instrumento dela vem no topo como "Seu instrumento".
@@ -31,9 +31,8 @@ npm run dev                  # http://localhost:3000 (escuta em 0.0.0.0, acessí
 ```
 
 - As tabelas são criadas sozinhas na primeira requisição, e as migrações de dados (tabela `schema_migrations`) também rodam sozinhas.
-- Para testar sem Google, use `DEV_LOGIN=true` no `.env.local` (só em desenvolvimento).
-- Sem as variáveis do Firebase, os PDFs ficam em `web/data/uploads` (só em desenvolvimento).
-- Sem `RESEND_API_KEY`, o link de recuperação de senha aparece no terminal.
+- O login precisa do Firebase configurado (`NEXT_PUBLIC_FIREBASE_*` e `FIREBASE_SERVICE_ACCOUNT`, veja "Login (Firebase Authentication)").
+- Sem `FIREBASE_STORAGE_BUCKET`, os PDFs ficam em `web/data/uploads` (só em desenvolvimento).
 
 ### 2. App (Expo)
 
@@ -42,7 +41,7 @@ cd mobile
 cp .env.example .env
 npm install                  # também aplica os patches de mobile/patches (patch-package)
 npx expo start -c            # Expo Go: login com e-mail e senha
-npx expo run:ios             # build nativo: necessário para o login com Google
+npx expo run:ios             # build nativo: necessário para o login com Google e Apple
 npx expo run:android
 ```
 
@@ -59,7 +58,7 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 ### Logs
 
 - **App** (terminal do `npx expo start`): `[api] servidor: ...` ao abrir, `[api] → POST /api/...` em cada chamada, `[api] ← 200 ... (120 ms)` na resposta e `[api] ✕` em timeout ou erro de rede. Timeout de 20 s (envio de PDF: 120 s).
-- **Servidor** (terminal do `npm run dev`): `[api] POST /api/auth/mobile 200 120ms`, uma linha por chamada (aviso se passar de 3 s ou der erro 500). No login Google do app, também `[auth/mobile] ...` com o tempo do Google e o motivo de uma recusa.
+- **Servidor** (terminal do `npm run dev`): `[api] POST /api/auth/session 200 120ms`, uma linha por chamada (aviso se passar de 3 s ou der erro 500). Token do Firebase recusado aparece como `[auth] invalid Firebase ID token: <código>`.
 - Os logs nunca mostram token, senha nem corpo da requisição.
 
 ## Variáveis de ambiente
@@ -69,12 +68,11 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 | Variável | Para quê |
 | --- | --- |
 | `DATABASE_URL` | Neon (connection string *pooled*) |
-| `NEXTAUTH_SECRET`, `NEXTAUTH_URL` | Sessão do NextAuth e token do app |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Login Google no web |
-| `GOOGLE_MOBILE_CLIENT_IDS` | IDs dos clientes iOS e Android do app, separados por vírgula |
-| `FIREBASE_STORAGE_BUCKET`, `FIREBASE_SERVICE_ACCOUNT` | Storage dos PDFs |
-| `DEV_LOGIN` | `true` só em desenvolvimento (login de teste) |
-| `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` | E-mail de recuperação de senha |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | Login no navegador (Firebase Authentication, app da Web). Valores públicos |
+| `NEXT_PUBLIC_FIREBASE_APPLE_ENABLED` | `true` mostra "Entrar com Apple" no site (precisa do Services ID da Apple) |
+| `FIREBASE_SERVICE_ACCOUNT` | Conta de serviço do Firebase: verifica o login (web e app) e acessa o Storage. Obrigatória |
+| `FIREBASE_STORAGE_BUCKET` | Storage dos PDFs |
+| `APP_URL` | Opcional: endereço público usado no retorno do Stripe |
 | `NEXT_PUBLIC_TOLGEE_API_URL`, `NEXT_PUBLIC_TOLGEE_API_KEY` | Opcional: editar traduções no Tolgee (ver `i18n/README.md`) |
 | `NEXT_PUBLIC_SITE_URL` | Endereço público do site para canonical, Open Graph, `robots.txt` e `sitemap.xml` (padrão `https://estantemusical.com`) |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | E-mail de contato do rodapé, da página `/contact` e do JSON-LD (padrão `carlos.cfcortez@gmail.com`) |
@@ -84,35 +82,33 @@ Depois de mudar o `.env`, reinicie com `npx expo start -c`. No celular físico, 
 | Variável | Para quê |
 | --- | --- |
 | `EXPO_PUBLIC_API_URL` | Endereço da API (tabela acima) |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Login Google no app |
-| `EXPO_PUBLIC_DEV_LOGIN` | `true` mostra o login de teste (o servidor também precisa de `DEV_LOGIN=true`) |
+| `EXPO_PUBLIC_FIREBASE_API_KEY`, `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`, `EXPO_PUBLIC_FIREBASE_PROJECT_ID`, `EXPO_PUBLIC_FIREBASE_APP_ID` | Firebase Authentication no app (os mesmos valores do app da Web) |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Login Google no app (o `id_token` do Google entra no Firebase) |
 
 ## Configuração das contas
 
-- **Google OAuth** (Google Cloud Console > APIs e serviços > Credenciais):
-  - Web: cliente "Aplicativo da Web" com redirect `http://localhost:3000/api/auth/callback/google`.
-  - iOS: cliente "iOS" com bundle ID `com.connectblue.estantemusical`.
-  - Android: cliente "Android" com pacote `com.connectblue.estantemusical` e o SHA-1 de debug (`cd mobile/android && ./gradlew signingReport`). Em configurações avançadas, ative "Esquema de URI personalizado".
-  - Coloque os IDs iOS e Android em `GOOGLE_MOBILE_CLIENT_IDS` (web) e nos `EXPO_PUBLIC_GOOGLE_*` (mobile).
 - **Neon**: crie o projeto e copie a connection string *pooled* para `DATABASE_URL`.
-- **Firebase**: ative o Storage, gere uma chave de conta de serviço e cole o JSON em `FIREBASE_SERVICE_ACCOUNT`; `FIREBASE_STORAGE_BUCKET` = nome do bucket. Deixe as regras do Storage bloqueando acesso direto (`allow read, write: if false;`).
+- **Firebase**: Storage e Authentication no mesmo projeto. Gere uma chave de conta de serviço e cole o JSON em `FIREBASE_SERVICE_ACCOUNT`; `FIREBASE_STORAGE_BUCKET` = nome do bucket. Deixe as regras do Storage bloqueando acesso direto (`allow read, write: if false;`).
 
-### Login com Google em produção (TestFlight / App Store / Play)
+### Login (Firebase Authentication)
 
-O app manda o `id_token` do Google para `POST /api/auth/mobile`, e o servidor confere o token no Google. O campo `aud` do token, que é o client ID que gerou o login, precisa estar na lista do servidor. Se o login falhar, a tela do app mostra o motivo:
+Como funciona:
+- **Web:** o navegador entra pelo SDK do Firebase (Google e Apple em pop-up, ou e-mail e senha) e troca o ID token por um cookie de sessão httpOnly (`POST /api/auth/session`, cookie `__session`, 14 dias). Sair = `DELETE /api/auth/session`.
+- **App:** entra pelo SDK JS do Firebase (sessão guardada no AsyncStorage). Google usa o `id_token` do `expo-auth-session`; Apple usa `expo-apple-authentication` (só iOS). Toda chamada da API leva o ID token do Firebase como `Authorization: Bearer`.
+- **Servidor:** confere o token com o Firebase Admin (`FIREBASE_SERVICE_ACCOUNT`) e acha o usuário por `users.firebase_uid`. Na primeira vez, liga a conta antiga pelo e-mail, mas só se o Firebase garantir o e-mail (Google, Apple ou e-mail verificado). Um cadastro com senha usando o e-mail de uma conta antiga recebe `emailAlreadyRegistered`.
 
-| Mensagem no app | O que conferir |
-| --- | --- |
-| "Este app (client ID …xxxxxx) não está liberado no servidor" | No **servidor de produção**, `GOOGLE_MOBILE_CLIENT_IDS` precisa ter o client ID **iOS** (e o Android), separados por vírgula. Reinicie ou faça redeploy depois de mudar. O final mostrado (`…xxxxxx`) é o do client ID que o build usou. |
-| "token de login é inválido ou expirou" | O relógio do aparelho, ou um login antigo. Tente de novo. |
-| "não conseguiu falar com o Google" | Rede do servidor (saída para `oauth2.googleapis.com`). |
+Passo a passo no [Console do Firebase](https://console.firebase.google.com) (projeto do Storage):
+1. **Authentication › Primeiros passos**, depois **Sign-in method**, e ative:
+   - **E-mail/senha**.
+   - **Google**. Em "Lista de permissões de IDs do cliente de projetos externos", adicione os client IDs **iOS**, **Android** e **Web** que estão nos `EXPO_PUBLIC_GOOGLE_*` se eles foram criados em outro projeto do Google Cloud. Se forem do mesmo projeto, não precisa.
+   - **Apple**. Para o app iOS basta ativar (o bundle `com.connectblue.estantemusical` precisa da capability "Sign in with Apple" no Apple Developer; o EAS liga sozinho com `ios.usesAppleSignIn`). Para o site, preencha Services ID, Team ID, Key ID e a chave privada da Apple, cadastre na Apple o domínio e o retorno `https://<projeto>.firebaseapp.com/__/auth/handler`, e ligue `NEXT_PUBLIC_FIREBASE_APPLE_ENABLED=true`.
+2. **Authentication › Configurações › Domínios autorizados:** adicione `estantemusical.com` (e `www.estantemusical.com`, se usar). `localhost` já vem na lista.
+3. **Authentication › Configurações › Contas de usuário:** deixe "Vincular contas que usam o mesmo e-mail" (uma conta por e-mail), que é o padrão.
+4. **Configurações do projeto › Seus apps › Adicionar app › Web:** copie `apiKey`, `authDomain`, `projectId` e `appId` para `NEXT_PUBLIC_FIREBASE_*` (web) e `EXPO_PUBLIC_FIREBASE_*` (mobile e expo.dev › Environment variables). Não é preciso `GoogleService-Info.plist` nem `google-services.json`: o app usa o SDK JS.
+5. **Authentication › Modelos › Redefinição de senha:** opcional, troque o nome do remetente e o idioma (pt-BR). O link do e-mail abre a página do Firebase para criar a senha.
+6. **Google Cloud › Credenciais:** os clientes OAuth atuais continuam (iOS e Android para o app; o cliente Web do NextAuth não é mais usado pelo site, pode ficar).
 
-O que precisa bater entre os lugares:
-1. **Google Cloud**: cliente **iOS** com bundle ID `com.connectblue.estantemusical` (o App Store ID e o Team ID são opcionais).
-2. **Build do app (expo.dev)**: `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` = esse client ID, e `EXPO_PUBLIC_API_URL` = URL de produção. No EAS, o `.env` local não vai junto com o build: cadastre as variáveis em expo.dev › projeto › Environment variables (ambiente `production`) e gere um build novo. As variáveis `EXPO_PUBLIC_*` entram no build e não mudam depois.
-3. **Servidor de produção**: o mesmo client ID em `GOOGLE_MOBILE_CLIENT_IDS`.
-
-Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CLIENT_ID / GOOGLE_MOBILE_CLIENT_IDS` quando o problema é esse.
+**Senhas das contas antigas.** As senhas que já existiam (scrypt em `users.password_hash`) passam para o Firebase sozinhas no primeiro login: o Firebase recusa, o cliente chama `POST /api/auth/password/legacy`, o servidor confere a senha antiga, cria a conta no Firebase com a mesma senha e apaga o hash. Quem não lembrar a senha usa "Esqueci minha senha" (o servidor cria a conta no Firebase sem senha e o Firebase manda o e-mail).
 
 ## Site público e SEO
 
@@ -134,7 +130,7 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 
 ### Sempre (app mobile)
 
-- **Login Google só funciona no build nativo.** O Google recusa o redirect `exp://` do Expo Go (erro 400 `invalid_request`). No Expo Go, entre com e-mail e senha.
+- **Login Google e Apple só funcionam no build nativo.** O Google recusa o redirect `exp://` do Expo Go (erro 400 `invalid_request`). No Expo Go, entre com e-mail e senha.
 - **Mudou `bundleIdentifier`, `package` ou `scheme` no `app.json`?** Rode `npx expo prebuild --clean` antes do `npx expo run:ios` / `run:android`. O `scheme` inclui `com.connectblue.estantemusical`, que é para onde o Google devolve o login.
 - **Patch `expo-modules-jsi` (Xcode 26).** O Expo SDK 58 é feito para o Xcode 27. No Xcode 26 o build falha com `sending 'slot' risks causing data races` (xcodebuild exit 65). O arquivo `mobile/patches/expo-modules-jsi+58.0.24.patch` corrige isso e é aplicado sozinho no `npm install` (`postinstall: patch-package`). Ao atualizar o Expo ou o Xcode 27, confira se o patch ainda é necessário. Se a versão do pacote mudar, o `patch-package` avisa e o patch precisa ser refeito ou apagado.
 - **Logo / ícone do app.** Fonte única: `web/public/icon.svg` (cópia em `mobile/assets/logo.svg`). Os PNGs (`mobile/assets/icon.png`, ícones Android, splash, `web/public/icon-*.png`) são gerados a partir dele. Depois de trocar o ícone, rode `npx expo prebuild --clean` e `npx expo run:ios` / `run:android`. No Expo Go o ícone não muda.
@@ -204,3 +200,15 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 - **Editor:** web usa Tiptap (`web/src/components/RichTextEditor.tsx`). O app usa o mesmo editor numa WebView, pela página nova `/embed/editor` (sem login; o app injeta o conteúdo e recebe cada mudança por `postMessage`). Rode `npm install` em `web/`.
 - **App:** o seletor de arquivo aceita PDF e imagens (vários de uma vez) com o `expo-document-picker` que já existia, então **não precisa de novo build nativo**. No iPhone ele abre o app Arquivos; escolher direto da galeria de Fotos ou tirar foto precisaria do `expo-image-picker` (novo build).
 - Atualize web e app juntos. Traduções novas: `addScore.*`, `editor.*`, `score.imageError|textSmaller|textBigger`, `source.image|text`, `editScore.content` e `errors.*` (importar no Tolgee).
+
+### 2026-12-02: login pelo Firebase Authentication (sai o NextAuth)
+
+- **Configure o Firebase antes do deploy** (seção "Login (Firebase Authentication)"): provedores Google, E-mail/senha e Apple, domínio `estantemusical.com` autorizado e o app da Web.
+- **Variáveis novas:** web `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_APP_ID` (e `NEXT_PUBLIC_FIREBASE_APPLE_ENABLED`); app `EXPO_PUBLIC_FIREBASE_*` (no `.env` e em expo.dev › Environment variables). `FIREBASE_SERVICE_ACCOUNT` agora é obrigatória.
+- **Variáveis que saem:** `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_MOBILE_CLIENT_IDS`, `DEV_LOGIN`, `RESEND_API_KEY`, `EMAIL_FROM` (web) e `EXPO_PUBLIC_DEV_LOGIN` (app). O login de teste acabou; para testar sem Google, crie uma conta com e-mail e senha.
+- **Banco:** coluna nova `users.firebase_uid` (índice único), criada sozinha no boot. Nada a migrar à mão: cada conta é ligada no primeiro login (pelo e-mail). `users.password_hash` e `password_resets` ficam só para as contas antigas.
+- **Rotas:** novas `POST/DELETE /api/auth/session` e `POST /api/auth/password/legacy`; `POST /api/auth/password/forgot` só prepara contas antigas (o e-mail sai pelo Firebase). Saíram `/api/auth/[...nextauth]`, `/api/auth/mobile`, `/api/auth/signup`, `/api/auth/password/reset` e a página `/reset-password`.
+- **Todo mundo entra de novo uma vez** (web e app): as sessões do NextAuth e os tokens antigos do app deixam de valer.
+- **App:** precisa de **build nativo novo** (pacotes `firebase`, `@react-native-async-storage/async-storage`, `expo-apple-authentication` e a capability Sign in with Apple). Rode `npm install` e `npx expo prebuild --clean` antes de `npx expo run:ios` / `run:android`. O app antigo da loja para de entrar quando o servidor novo for publicado.
+- **Excluir conta** também apaga o usuário no Firebase Authentication.
+- **i18n:** chaves novas `errors.emailAlreadyRegistered`, `accountExistsOtherProvider`, `popupBlocked`, `authNotConfigured`, `loginFailed`, `auth.login.withApple`, `auth.signup.withApple`; saíram `auth.reset.*`, `email.*`, `auth.login.dev*` e os erros `google*` do login antigo. Importe no Tolgee de novo.

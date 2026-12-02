@@ -12,6 +12,11 @@ export function useUpdateMe() {
   });
 }
 
+// Deletes the signed-in account (DELETE /api/account). The caller signs out afterwards.
+export function useDeleteAccount() {
+  return useMutation({ mutationFn: () => api.delete("account").json<{ ok: true; deletedOrchestras: number }>() });
+}
+
 export const useOrchestras = () =>
   useQuery({ queryKey: ["orchestras"], queryFn: () => api.get("orchestras").json<OrchestraSummary[]>() });
 

@@ -265,7 +265,15 @@
     "instrument": "Instrument I play",
     "part": "Part (optional)",
     "hint": "In search, scores for your instrument show up first, marked as recommended.",
-    "hintApp": "In search, scores for your instrument show up first."
+    "hintApp": "In search, scores for your instrument show up first.",
+    "deleteTitle": "Delete account",
+    "deleteHint": "Permanently deletes your account and your personal data (favorites, personal collections, history). Orchestras you own alone are deleted with all of their scores and files. Scores you added to other orchestras stay with the group. This cannot be undone.",
+    "deleteOwnerHint": "If you own an orchestra that has other members, transfer ownership in its settings (or delete it) first.",
+    "deleteConfirmPlaceholder": "Type DELETE to confirm",
+    "deleteConfirmWord": "DELETE",
+    "deleteSubmit": "Delete my account",
+    "deleteConfirm": "Delete your account permanently? This cannot be undone.",
+    "deleting": "Deleting…"
   },
   "settings": {
     "title": "Settings",
@@ -414,7 +422,8 @@
     "planStorageLimit": "This orchestra reached the free plan limit of {maxMb} MB of PDFs. Google Drive and website links are still unlimited.",
     "billingNotConfigured": "Online payment is not available yet. Contact us to activate the Pro plan.",
     "billingNoSubscription": "This orchestra has no subscription to manage.",
-    "alreadyPro": "This orchestra is already Pro."
+    "alreadyPro": "This orchestra is already Pro.",
+    "accountOwnsOrchestras": "You own orchestras that still have other members: {names}. Transfer ownership or delete them before deleting your account."
   },
   "email": {
     "resetSubject": "Create a new password · Estante Musical",
@@ -642,7 +651,7 @@
     },
     "s8": {
       "title": "8. Termination",
-      "text": "You can stop using the service and ask for your account to be deleted at any time. We may suspend accounts that break these terms."
+      "text": "You can stop using the service and delete your account at any time, in the app or on the site (My profile → Delete account). We may suspend accounts that break these terms."
     },
     "s9": {
       "title": "9. Liability",
@@ -682,11 +691,11 @@
     },
     "s6": {
       "title": "6. How long we keep it",
-      "text": "For as long as your account is active. When you ask for deletion, we delete or anonymize your data within 30 days, except what the law requires us to keep. Sheet music uploaded to an orchestra may remain available to the group, without a link to you."
+      "text": "For as long as your account is active. You can delete your account at any time under My profile → Delete account, in the app or on the site; your account and personal data are deleted right away, and any remaining copies (such as backups) within 30 days, except what the law requires us to keep. Sheet music uploaded to an orchestra may remain available to the group, without a link to you."
     },
     "s7": {
       "title": "7. Your rights",
-      "text": "You can ask for access, correction, portability or deletion of your data, learn who it is shared with and withdraw consent. To do so, write to the e-mail on the contact page."
+      "text": "You can ask for access, correction, portability or deletion of your data, learn who it is shared with and withdraw consent. You can delete your account yourself under My profile → Delete account; for the other requests, write to the e-mail on the contact page."
     },
     "s8": {
       "title": "8. Security",

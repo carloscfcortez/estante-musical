@@ -13,6 +13,7 @@ Banco: **Neon (PostgreSQL)**. Arquivos: **Firebase Storage** (bucket privado; os
 - Cadastrar orquestra, código de convite (copiar/compartilhar, gerar novo), entrar com código, lista de membros.
 - Configurações da orquestra (aba ⚙︎ Configurações): renomear, adicionar membros por e-mail (convite pendente para quem ainda não tem conta), remover membros, trocar papéis, transferir posse e apagar a orquestra.
 - Perfil com o instrumento que a pessoa toca (e parte, ex. violino 2ª). Na busca, a partitura do instrumento dela vem no topo como "Seu instrumento".
+- Excluir a própria conta em Meu perfil → Excluir conta (web e app), exigida pela App Store (regra 5.1.1(v)).
 - Enviar PDF (até 30 MB) ou cadastrar link de site / Google Drive.
 - Busca (módulo `web/src/lib/search`): título, compositor, número do hino, instrumento e texto do PDF, sem acento e tolerante a erro de digitação. Fontes (site / pasta do Drive) com sincronização em `/api/sources`.
 - Visualizador de PDF (pdf.js) com rolagem, zoom e tela cheia. No app, o mesmo leitor abre em uma WebView.
@@ -177,3 +178,12 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 - **No GTM:** a tag do GA4 já respeita o Consent Mode (consentimento integrado do Google). Em *Admin > Configurações do contêiner*, ative "Ativar visão geral do consentimento" e confira que a tag GA4 não tem "consentimento adicional" exigindo algo além de `analytics_storage`. Não precisa de gatilho novo; publique uma nova versão do contêiner se mudar algo.
 - A política de privacidade (pt-BR e en) agora cita o Google Analytics, os cookies `_ga`/`_ga_<ID>` e a base legal (consentimento). As novas chaves `cookies.*` e os textos de `privacy.s1`–`s5` precisam ser importados no Tolgee de novo.
 - O aviso só aparece no `npm run dev` se `NEXT_PUBLIC_GTM_ID` estiver no `.env.local`; o GTM continua carregando só em produção.
+
+### 2026-12-02: Excluir conta (App Store 5.1.1(v))
+
+- Novo endpoint `DELETE /api/account` (sessão da web ou token `Bearer` do app), com a lógica em `web/src/lib/account.ts`. Se a pessoa é dona de uma orquestra que ainda tem outros membros, a API responde 409 `accountOwnsOrchestras`: é preciso transferir a posse ou apagar a orquestra antes. Orquestras em que ela é a única pessoa são apagadas com partituras, fontes e PDFs do Storage. Partituras que ela criou em outras orquestras continuam lá, no nome do dono da orquestra. Convites, membros, favoritos, coleções pessoais, histórico e links de senha saem junto com o usuário.
+- Assinatura Stripe de uma orquestra apagada não é cancelada automaticamente (o mesmo vale para "Apagar orquestra"). Com `NEXT_PUBLIC_PRICING_ENABLED=true`, confira no painel do Stripe.
+- Web: seção "Excluir conta" em `/profile`. App: mesma seção na tela de perfil. Nos dois é preciso digitar DELETE (ou EXCLUIR em pt-BR) e confirmar.
+- Novas chaves `profile.delete*` e `errors.accountOwnsOrchestras`, e textos novos em `terms.s*` e `privacy.s*` (exclusão pelo app). Importe no Tolgee de novo.
+- **App Store:** o build que está no App Store Connect não tem essa tela. Depois do merge, gere um build novo (`eas build -p ios` ou Xcode → Archive) e troque o build da versão antes de mandar para revisão.
+- Teste: `web/src/lib/__tests__/account.test.ts` roda num Postgres descartável (`TEST_DATABASE_URL`, as tabelas são recriadas) e é pulado sem essa variável.

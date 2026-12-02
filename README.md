@@ -169,3 +169,11 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 
 - Nova variável `NEXT_PUBLIC_GTM_ID` (ex.: `GTM-5BFPL9MD`). Defina também na hospedagem (ex.: Vercel) antes do build, porque `NEXT_PUBLIC_*` entra no build. O GTM só carrega em produção (`next build` + `next start`), não no `npm run dev`. Deixe vazia para desligar.
 - O GA4 é configurado dentro do GTM (tag "Google Analytics: GA4 Configuration" com o ID `G-...`), não no código.
+
+### 2026-12-02: Consentimento de cookies (Consent Mode v2)
+
+- O site mostra um aviso de cookies (Aceitar / Recusar) quando `NEXT_PUBLIC_GTM_ID` está definida. A escolha fica no `localStorage` (`cookie-consent`) e pode ser mudada em "Preferências de cookies" no rodapé ou na seção Cookies de `/privacy`.
+- Antes do GTM carregar, o código define o padrão do Google Consent Mode v2 com tudo `denied` (`analytics_storage`, `ad_storage`, `ad_user_data`, `ad_personalization`). Ao aceitar, envia `gtag('consent','update',{analytics_storage:'granted'})` e o evento `cookie_consent_update` no `dataLayer`. Ao recusar, apaga os cookies `_ga*`.
+- **No GTM:** a tag do GA4 já respeita o Consent Mode (consentimento integrado do Google). Em *Admin > Configurações do contêiner*, ative "Ativar visão geral do consentimento" e confira que a tag GA4 não tem "consentimento adicional" exigindo algo além de `analytics_storage`. Não precisa de gatilho novo; publique uma nova versão do contêiner se mudar algo.
+- A política de privacidade (pt-BR e en) agora cita o Google Analytics, os cookies `_ga`/`_ga_<ID>` e a base legal (consentimento). As novas chaves `cookies.*` e os textos de `privacy.s1`–`s5` precisam ser importados no Tolgee de novo.
+- O aviso só aparece no `npm run dev` se `NEXT_PUBLIC_GTM_ID` estiver no `.env.local`; o GTM continua carregando só em produção.

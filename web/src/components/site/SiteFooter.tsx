@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useTranslate } from "@tolgee/react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { CookiePreferencesButton } from "@/components/CookieConsent";
 import { PRICING_ENABLED } from "@/lib/features";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { IosBetaFooter } from "./IosBeta";
@@ -64,6 +65,11 @@ export default function SiteFooter() {
                   )}
                 </li>
               ))}
+              {c.title === "site.footer.legal" && (
+                <li>
+                  <CookiePreferencesButton className="text-left text-slate-600 hover:text-slate-900" />
+                </li>
+              )}
             </ul>
           </nav>
         ))}

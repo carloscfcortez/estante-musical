@@ -6,5 +6,5 @@ export async function generateMetadata() {
 }
 
 export default function PrivacyPage() {
-  return <LegalPage ns="privacy" sections={10} />;
+  return <LegalPage ns="privacy" sections={10} cookiesSection="privacy.s5" />;
 }

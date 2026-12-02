@@ -339,7 +339,11 @@
       "0": "Só esta página",
       "1": "Esta página + subpáginas",
       "2": "Até 2 níveis de subpáginas"
-    }
+    },
+    "collection": "Coleção (opcional)",
+    "collectionPlaceholder": "Ex.: Hinos da Harpa",
+    "collectionHint": "As partituras indexadas entram nesta coleção da orquestra. Se o nome não existir, a coleção é criada.",
+    "noCollection": "Sem coleção"
   },
   "errors": {
     "loginRequired": "Faça login.",

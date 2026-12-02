@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTolgee, useTranslate } from "@tolgee/react";
 import { errorMessage, http } from "@/lib/http";
+import { useCollections } from "@/lib/queries";
 
 /** Fontes da orquestra + auto indexador (cadastrar URL, frequência, subpáginas, indexar agora). */
 
@@ -12,6 +13,7 @@ export type Source = {
   id: number; kind: "website" | "gdrive"; name: string; location: string; category: string;
   auto_sync_hours: number; crawl_depth: number; last_sync: string | null; next_sync_at: string | null;
   last_report: Report | null; score_count: number; job: Job | null;
+  collection_id: string | null; collection_name: string | null;
 };
 
 // Labels in i18n: sources.freq.<hours> and sources.depth.<levels>
@@ -34,9 +36,13 @@ export default function SourcesPanel({ orchestraId, isAdmin }: { orchestraId: st
   const freqLabel = (h: number) => (FREQ.includes(h) ? t(`sources.freq.${h}`) : t("sources.everyHours", { hours: h }));
   const qc = useQueryClient();
   const { data: sources, isLoading } = useSources(orchestraId);
+  const { data: allCollections } = useCollections(orchestraId);
+  const shared = allCollections?.filter((c) => c.shared) ?? [];
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["sources", orchestraId] });
     qc.invalidateQueries({ queryKey: ["scores", orchestraId] });
+    qc.invalidateQueries({ queryKey: ["collections", orchestraId] });
+    qc.invalidateQueries({ queryKey: ["home"] });
   };
   const [err, setErr] = useState<string | null>(null);
   const onError = async (e: unknown) => setErr(await errorMessage(e, t));
@@ -47,12 +53,12 @@ export default function SourcesPanel({ orchestraId, isAdmin }: { orchestraId: st
   });
   const sync = useMutation({ mutationFn: (id: number) => http.post(`sources/${id}/sync`).json(), onSuccess: refresh, onError });
   const update = useMutation({
-    mutationFn: ({ id, ...b }: { id: number; autoSyncHours?: number; crawlDepth?: number }) => http.patch(`sources/${id}`, { json: b }).json(),
+    mutationFn: ({ id, ...b }: { id: number; autoSyncHours?: number; crawlDepth?: number; collectionId?: string | null }) => http.patch(`sources/${id}`, { json: b }).json(),
     onSuccess: refresh, onError,
   });
   const remove = useMutation({ mutationFn: (id: number) => http.delete(`sources/${id}`).json(), onSuccess: refresh, onError });
 
-  const empty = { name: "", location: "", category: "worship", autoSyncHours: 24, crawlDepth: 0 };
+  const empty = { name: "", location: "", category: "worship", autoSyncHours: 24, crawlDepth: 0, collectionName: "" };
   const [form, setForm] = useState(empty);
   const kind = /drive\.google\.com\/(drive\/(u\/\d+\/)?folders|embeddedfolderview)/.test(form.location) ? "gdrive" : "website";
 
@@ -91,6 +97,15 @@ export default function SourcesPanel({ orchestraId, isAdmin }: { orchestraId: st
               <select className="input" value={form.autoSyncHours} onChange={(e) => setForm({ ...form, autoSyncHours: Number(e.target.value) })}>
                 {FREQ.map((h) => <option key={h} value={h}>{freqLabel(h)}</option>)}
               </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="label">{t("sources.collection")}</label>
+              <input className="input" list={`source-collections-${orchestraId}`} maxLength={80} placeholder={t("sources.collectionPlaceholder")}
+                value={form.collectionName} onChange={(e) => setForm({ ...form, collectionName: e.target.value })} />
+              <datalist id={`source-collections-${orchestraId}`}>
+                {shared.map((c) => <option key={c.id} value={c.name} />)}
+              </datalist>
+              <p className="mt-1 text-xs text-slate-500">{t("sources.collectionHint")}</p>
             </div>
             {kind === "website" && (
               <div>
@@ -155,6 +170,13 @@ export default function SourcesPanel({ orchestraId, isAdmin }: { orchestraId: st
                     {DEPTH.map((d) => <option key={d} value={d}>{t(`sources.depth.${d}`)}</option>)}
                   </select>
                 )}
+                {isAdmin ? (
+                  <select className="max-w-48 rounded border border-slate-200 bg-white px-1 py-0.5" value={s.collection_id ?? ""} aria-label={t("sources.collection")}
+                    onChange={(e) => update.mutate({ id: s.id, collectionId: e.target.value || null })}>
+                    <option value="">{t("sources.noCollection")}</option>
+                    {shared.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                ) : s.collection_name ? <span>{s.collection_name}</span> : null}
                 <span>{t("sources.last", { date: fmt(s.last_sync, locale) })}</span>
                 {s.auto_sync_hours > 0 && <span>{t("sources.next", { date: fmt(s.next_sync_at, locale) })}</span>}
                 {r && <span>{t("sources.report", { added: r.added, unchanged: r.unchanged, removed: r.removed })}</span>}

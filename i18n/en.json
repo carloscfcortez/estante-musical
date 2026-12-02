@@ -339,7 +339,11 @@
       "0": "This page only",
       "1": "This page + subpages",
       "2": "Up to 2 levels of subpages"
-    }
+    },
+    "collection": "Collection (optional)",
+    "collectionPlaceholder": "E.g.: Hymnal",
+    "collectionHint": "Indexed scores go into this orchestra collection. If the name doesn't exist, it is created.",
+    "noCollection": "No collection"
   },
   "errors": {
     "loginRequired": "Please sign in.",

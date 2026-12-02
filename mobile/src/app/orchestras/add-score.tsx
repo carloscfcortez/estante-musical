@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { errorMessage } from "@/lib/api";
+import { readFileAsBlob } from "@/lib/files";
 import { INSTRUMENTS } from "@/lib/instruments";
 import { useAddScore } from "@/lib/queries";
 import { Button, C, Card, Input, s } from "@/lib/ui";
@@ -37,11 +38,16 @@ export default function AddScore() {
     fd.append("instrument", inst);
     if (mode === "file") {
       if (!file) return setErr(t("addScore.pickPdfError"));
-      if (Platform.OS === "web" && file.file) fd.append("file", file.file);
-      // React Native aceita { uri, name, type } no FormData
-      else fd.append("file", { uri: file.uri, name: file.name, type: "application/pdf" } as unknown as Blob);
     } else fd.append("url", url);
-    try { await add.mutateAsync(fd); router.back(); } catch (e) { setErr(await errorMessage(e, t)); }
+    try {
+      if (mode === "file" && file) {
+        // Web gets a real File; native needs the local URI loaded into a Blob (see readFileAsBlob).
+        if (Platform.OS === "web" && file.file) fd.append("file", file.file);
+        else fd.append("file", await readFileAsBlob(file.uri), file.name);
+      }
+      await add.mutateAsync(fd);
+      router.back();
+    } catch (e) { setErr(await errorMessage(e, t)); }
   }
 
   return (

@@ -124,7 +124,7 @@ export default function OrchestraPage({ params }: { params: Promise<{ id: string
                 {INSTRUMENTS.map((i) => <option key={i.key} value={i.key}>{instrumentLabel(t, i.key)}</option>)}
               </select>
               <select className="input sm:w-32" value={source} onChange={(e) => setSource(e.target.value)}>
-                <option value="">{t("source.all")}</option><option value="pdf">{t("source.pdf")}</option><option value="drive">{t("source.drive")}</option><option value="site">{t("source.site")}</option>
+                <option value="">{t("source.all")}</option><option value="pdf">{t("source.pdf")}</option><option value="image">{t("source.image")}</option><option value="text">{t("source.text")}</option><option value="drive">{t("source.drive")}</option><option value="site">{t("source.site")}</option>
               </select>
               <select className="input sm:w-44" value={collection} onChange={(e) => setCollection(e.target.value)} aria-label={t("collections.title")}>
                 <option value="">{t("collections.all")}</option>

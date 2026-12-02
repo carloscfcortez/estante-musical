@@ -7,6 +7,7 @@ import { INSTRUMENTS } from "@/lib/instruments";
 import { useCollections, useCreateCollection, useScore, useToggleCollectionScore, useUpdateScore } from "@/lib/queries";
 import { Button, C, Card, Input, s } from "@/lib/ui";
 import { instrumentLabel, scoreInstrumentLabel } from "@/i18n/labels";
+import RichTextEditor from "@/components/RichTextEditor";
 
 // Detalhes da partitura: coleções em que ela está e, para quem pode, edição das informações.
 export default function ScoreDetails() {
@@ -22,6 +23,7 @@ export default function ScoreDetails() {
   const [shared, setShared] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [form, setForm] = useState<Record<string, string> | null>(null);
+  const [content, setContent] = useState<string | null>(null); // só muda quando o texto foi editado
 
   useEffect(() => {
     if (score && !form) setForm({
@@ -34,7 +36,8 @@ export default function ScoreDetails() {
   const inside = new Set(score.collection_ids);
   const editable = (collections ?? []).filter((c) => c.can_edit);
   const canShare = score.can_delete; // arquivista ou acima pode criar coleções da orquestra
-  const linkEditable = score.source_type !== "pdf" && !score.source_id;
+  const linkEditable = (score.source_type === "site" || score.source_type === "drive") && !score.source_id;
+  const isText = score.source_type === "text";
   const known = INSTRUMENTS.some((i) => i.key === score.instrument);
   const set = (k: string) => (v: string) => setForm((f) => ({ ...(f ?? {}), [k]: v }));
 
@@ -90,6 +93,12 @@ export default function ScoreDetails() {
           <Input placeholder={t("addScore.composer")} value={form.composer} onChangeText={set("composer")} />
           <Input placeholder={t("editScore.hymnNumber")} keyboardType="number-pad" value={form.hymn_number} onChangeText={set("hymn_number")} />
           <Input placeholder={t("addScore.tags")} value={form.tags} onChangeText={set("tags")} />
+          {isText && (
+            <>
+              <Text style={s.h2}>{t("editScore.content")}</Text>
+              <RichTextEditor initialHtml={score.content_html ?? ""} onChange={setContent} />
+            </>
+          )}
           {linkEditable && <Input placeholder={t("editScore.link")} autoCapitalize="none" keyboardType="url" value={form.source_url} onChangeText={set("source_url")} />}
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Chip label={t("category.worship")} active={form.category === "worship"} onPress={() => set("category")("worship")} />
@@ -104,7 +113,11 @@ export default function ScoreDetails() {
           <Button title={update.isPending ? t("editScore.saving") : t("editScore.save")} disabled={update.isPending || !form.title.trim()} onPress={async () => {
             setErr(null);
             const { source_url, ...rest } = form;
-            try { await update.mutateAsync({ id, ...rest, ...(linkEditable ? { source_url } : {}) }); router.back(); }
+            if (isText && content === "") return setErr(t("addScore.textError"));
+            try {
+              await update.mutateAsync({ id, ...rest, ...(linkEditable ? { source_url } : {}), ...(isText && content !== null ? { content } : {}) });
+              router.back();
+            }
             catch (e) { setErr(await errorMessage(e, t)); }
           }} />
         </Card>

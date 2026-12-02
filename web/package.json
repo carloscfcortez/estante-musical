@@ -11,9 +11,16 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
+    "@tiptap/extension-text-align": "^3.35.1",
+    "@tiptap/extension-text-style": "^3.35.1",
+    "@tiptap/extensions": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
     "@tolgee/format-icu": "^7.3.0",
     "@tolgee/react": "^7.3.0",
     "firebase-admin": "^14.5.1",
+    "heic-convert": "^2.1.0",
     "jose": "^5.10.0",
     "ky": "^1.14.3",
     "next": "^15.5.29",
@@ -23,6 +30,7 @@
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sanitize-html": "^2.18.2",
     "unpdf": "^2.2.3"
   },
   "devDependencies": {
@@ -30,6 +38,7 @@
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
+    "@types/sanitize-html": "^2.16.2",
     "pdf-lib": "^1.17.1",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",

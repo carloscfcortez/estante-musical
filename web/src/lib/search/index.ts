@@ -23,6 +23,8 @@ export type { SourceKind, SourceRow, SyncReport, TextMode } from "./indexer";
 
 /** Depois do upload: `await indexUploadedPdf(scoreId, buffer)` */
 export const indexUploadedPdf = async (scoreId: string, pdf: Buffer | Uint8Array) => idx.indexUploadedPdf(await withDb(), scoreId, pdf);
+/** Partitura de texto (letra/cifra): indexa o texto puro. */
+export const indexTextScore = async (scoreId: string, text: string) => idx.indexTextScore(await withDb(), scoreId, text);
 /** Depois de editar o instrumento/título de uma partitura. */
 export const refreshInstrument = async (scoreId: string) => idx.refreshInstrument(await withDb(), scoreId);
 export const searchScores = async (p: s.SearchParams) => s.searchScores(await withDb(), p);

@@ -10,7 +10,7 @@ import { Button, C, FavoriteStar, Input, s } from "@/lib/ui";
 import { inviteUrl } from "@/lib/pendingInvite";
 import CollectionsPanel from "@/components/CollectionsPanel";
 
-const SOURCE_BADGE = { pdf: "PDF", drive: "DRIVE", site: "SITE" } as const;
+const SOURCE_BADGE = { pdf: "PDF", image: "IMG", text: "TXT", drive: "DRIVE", site: "SITE" } as const;
 const partLabel = (t: TFn, p: Part) => [instrumentLabel(t, p.instrument_key ?? p.instrument) ?? t("instrument.fullScoreShort"), p.part].filter(Boolean).join(" ");
 const openPart = (p: Part, title: string) => router.push({ pathname: "/scores/[id]", params: { id: p.id, title } });
 

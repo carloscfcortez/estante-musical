@@ -193,3 +193,14 @@ Os logs do servidor mostram `[auth/mobile] client ID ... não está em GOOGLE_CL
 - **Instrumento traduzido:** partituras com instrumento detectado (ex.: "Trompete (Sib) 1") agora aparecem no idioma do usuário na tela inicial, nos detalhes e na edição. `GET /api/me/home` e `GET /api/scores/:id` passaram a devolver `instrument_key` e `part`. O valor salvo no banco não muda.
 - **Contagem de partituras:** depois de enviar uma partitura no app, a contagem na lista de orquestras e a tela inicial se atualizam sozinhas.
 - As mudanças do app só chegam aos usuários num **novo build iOS/Android**. Publique o web primeiro, porque o app novo usa os campos novos da API (o app antigo continua funcionando).
+
+### 2026-12-02: partituras em imagem e em texto formatado
+
+- **Novos tipos de partitura** (`scores.source_type`): `image` (uma ou mais imagens, uma por página) e `text` (letra/cifra com formatação). Colunas novas `scores.page_keys TEXT[]` e `scores.content_html TEXT`, criadas sozinhas no boot (`ALTER TABLE … ADD COLUMN IF NOT EXISTS`). Nada a migrar.
+- **Upload** (`POST /api/orchestras/:id/scores`): o campo `file` agora aceita um PDF **ou** até 30 imagens (JPG, PNG, WEBP, GIF, HEIC/HEIF; 30 MB no total). O formato é conferido pelo conteúdo do arquivo. HEIC (fotos do iPhone) vira JPEG no servidor (`heic-convert`, em `serverExternalPackages`). Novo campo `content` (HTML do editor) cria uma partitura de texto; o HTML é sanitizado no servidor (`web/src/lib/richText.ts`, lista fechada de tags/estilos) ao salvar e ao ler.
+- **Storage:** imagens ficam em `orchestras/<orquestra>/<partitura>/page-N.<ext>` e `file_key` aponta para a página 1. Apagar esse `file_key` (`deleteFile`/`deletePdf`) apaga a pasta inteira, então excluir partitura, orquestra ou conta continua limpando tudo sem mudança nesses fluxos.
+- **API:** `GET /api/scores/:id/file?page=N` devolve a página N das imagens. `GET /api/scores/:id` devolve também `page_count` e `content_html`. `PATCH /api/scores/:id` aceita `content` em partituras de texto (reindexa a busca).
+- **Busca:** o texto puro das partituras de texto vai para `text_content` (mesmo índice dos PDFs). Imagens não têm OCR: a busca usa título, compositor, instrumento e tags.
+- **Editor:** web usa Tiptap (`web/src/components/RichTextEditor.tsx`). O app usa o mesmo editor numa WebView, pela página nova `/embed/editor` (sem login; o app injeta o conteúdo e recebe cada mudança por `postMessage`). Rode `npm install` em `web/`.
+- **App:** o seletor de arquivo aceita PDF e imagens (vários de uma vez) com o `expo-document-picker` que já existia, então **não precisa de novo build nativo**. No iPhone ele abre o app Arquivos; escolher direto da galeria de Fotos ou tirar foto precisaria do `expo-image-picker` (novo build).
+- Atualize web e app juntos. Traduções novas: `addScore.*`, `editor.*`, `score.imageError|textSmaller|textBigger`, `source.image|text`, `editScore.content` e `errors.*` (importar no Tolgee).

@@ -2,7 +2,9 @@ import { route, json, requireMember, HttpError } from "@/lib/api";
 import { one, sql, type Score } from "@/lib/db";
 import { embedUrl } from "@/lib/sources";
 import { can } from "@/lib/roles";
-import { deletePdf } from "@/lib/storage";
+import { deleteFile } from "@/lib/storage";
+import { afterTextChange } from "@/lib/indexing";
+import { MAX_RICH_TEXT_LENGTH, richTextToPlain, sanitizeRichText } from "@/lib/richText";
 import { refreshInstrument } from "@/lib/search";
 import { instrumentSearchText, parseInstrument } from "@/lib/search/instruments";
 
@@ -12,9 +14,10 @@ type Ctx = { params: Promise<{ id: string }> };
 const canEdit = (role: string, createdBy: string | null, userId: string) => can(role, "manageScores") || createdBy === userId;
 
 async function load(id: string, userId: string) {
-  const s = await one<Score & { created_by: string; hymn_number: number | null; source_id: number | null }>(
+  const s = await one<Score & { created_by: string; hymn_number: number | null; source_id: number | null;
+    page_keys: string[] | null; content_html: string | null }>(
     `SELECT id, orchestra_id, title, composer, category, instrument, instrument_key, part, tags, source_type, source_url, file_key, file_name, created_by, created_at,
-            hymn_number, source_id
+            hymn_number, source_id, page_keys, content_html
      FROM scores WHERE id = $1`,
     [id]
   );
@@ -26,7 +29,7 @@ async function load(id: string, userId: string) {
 export const GET = route<Ctx>(async (_req, { params }, user) => {
   const { id } = await params;
   const { s, m } = await load(id, user.id);
-  const { file_key: _k, ...rest } = s;
+  const { file_key: _k, page_keys, content_html, ...rest } = s;
   // guarda como "aberta recentemente" (falha aqui não impede abrir a partitura)
   await sql(
     `INSERT INTO score_views (user_id, score_id) VALUES ($1, $2)
@@ -35,6 +38,9 @@ export const GET = route<Ctx>(async (_req, { params }, user) => {
   return json({
     ...rest,
     embed_url: s.source_url ? embedUrl(s.source_type, s.source_url) : null,
+    page_count: page_keys?.length ?? (s.file_key ? 1 : 0),
+    // sanitizado ao salvar e de novo ao ler (dados antigos ou gravados por fora da API)
+    content_html: s.source_type === "text" ? sanitizeRichText(content_html ?? "") : null,
     can_delete: can(m.role, "manageScores"),
     favorite: !!(await one("SELECT 1 FROM score_favorites WHERE user_id = $1 AND score_id = $2", [user.id, id])),
     can_edit: canEdit(m.role, s.created_by, user.id),
@@ -50,11 +56,12 @@ export const DELETE = route<Ctx>(async (_req, { params }, user) => {
   const { s, m } = await load(id, user.id);
   if (!can(m.role, "manageScores")) throw new HttpError(403, "forbiddenDeleteScores");
   await sql("DELETE FROM scores WHERE id = $1", [id]);
-  if (s.file_key) await deletePdf(s.file_key);
+  if (s.file_key) await deleteFile(s.file_key); // imagens: apaga a pasta com todas as páginas
   return json({ ok: true });
 });
 
-// Edita as informações: { title, composer, category, instrument, tags, hymn_number, source_url }.
+// Edita as informações: { title, composer, category, instrument, tags, hymn_number, source_url, content }.
+// content (HTML do editor) só em partituras de texto.
 export const PATCH = route<Ctx>(async (req, { params }, user) => {
   const { id } = await params;
   const { s, m } = await load(id, user.id);
@@ -81,10 +88,19 @@ export const PATCH = route<Ctx>(async (req, { params }, user) => {
     set.hymn_number = n;
   }
   // o link só muda em partituras de site/Drive cadastradas à mão (não nas que vêm de uma fonte sincronizada)
-  if (b.source_url !== undefined && s.source_type !== "pdf" && !s.source_id) {
+  if (b.source_url !== undefined && (s.source_type === "site" || s.source_type === "drive") && !s.source_id) {
     const url = text(b.source_url);
     if (!url || !/^https?:\/\//i.test(url)) throw new HttpError(400, "linkInvalid");
     set.source_url = url;
+  }
+  let plain: string | null = null;
+  if (b.content !== undefined && s.source_type === "text") {
+    const raw = String(b.content ?? "");
+    if (raw.length > MAX_RICH_TEXT_LENGTH) throw new HttpError(400, "textTooLong");
+    const html = sanitizeRichText(raw);
+    plain = richTextToPlain(html);
+    if (!plain) throw new HttpError(400, "textRequired");
+    set.content_html = html;
   }
   const keys = Object.keys(set);
   if (keys.length) {
@@ -95,6 +111,7 @@ export const PATCH = route<Ctx>(async (req, { params }, user) => {
       await sql("UPDATE scores SET instrument_key = $1, instrument_terms = $2, part = $3 WHERE id = $4",
         [inst?.key ?? null, instrumentSearchText(inst?.key), inst?.part || null, id]);
     }
+    if (plain !== null) await afterTextChange(id, plain);
   }
   return json({ ok: true });
 });

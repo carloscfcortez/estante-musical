@@ -65,7 +65,9 @@
     "pdf": "PDF",
     "drive": "Drive",
     "site": "Website",
-    "all": "Any source"
+    "all": "Any source",
+    "image": "Image",
+    "text": "Text"
   },
   "role": {
     "label": "Role",
@@ -239,7 +241,10 @@
     "pdfError": "Could not open the PDF.",
     "zoomOut": "Zoom out",
     "zoomIn": "Zoom in",
-    "fullscreen": "Full screen"
+    "fullscreen": "Full screen",
+    "imageError": "Could not open the image.",
+    "textSmaller": "Smaller text",
+    "textBigger": "Bigger text"
   },
   "addScore": {
     "title": "New score",
@@ -258,7 +263,19 @@
     "instrument": "Score instrument",
     "tags": "Tags (optional)",
     "tagsPlaceholder": "christmas, communion, key of G…",
-    "submit": "Save score"
+    "submit": "Save score",
+    "uploadFile": "File (PDF or image)",
+    "uploadFileShort": "File",
+    "text": "Text",
+    "fileLabel": "PDF or images",
+    "fileHint": "One PDF, or one or more images (JPG, PNG, WEBP, HEIC) in page order.",
+    "pickFile": "Choose PDF or images",
+    "pickFileError": "Choose a PDF or images.",
+    "filesSelected": "{count, plural, one {# file selected} other {# files selected}}",
+    "textLabel": "Lyrics / chords",
+    "textHint": "Paste text from a website or document (formatting is kept) or type and format it here.",
+    "textPlaceholder": "Paste or type the lyrics, chords…",
+    "textError": "Type or paste the text."
   },
   "profile": {
     "title": "My profile",
@@ -423,7 +440,15 @@
     "billingNotConfigured": "Online payment is not available yet. Contact us to activate the Pro plan.",
     "billingNoSubscription": "This orchestra has no subscription to manage.",
     "alreadyPro": "This orchestra is already Pro.",
-    "accountOwnsOrchestras": "You own orchestras that still have other members: {names}. Transfer ownership or delete them before deleting your account."
+    "accountOwnsOrchestras": "You own orchestras that still have other members: {names}. Transfer ownership or delete them before deleting your account.",
+    "fileTooLarge": "Files are larger than {maxMb} MB in total.",
+    "onePdfOnly": "Upload a single PDF (or several images).",
+    "tooManyPages": "Upload at most {max} images per score.",
+    "fileInvalid": "The file is not a PDF or a supported image (JPG, PNG, WEBP, GIF, HEIC).",
+    "filesInvalid": "Some file is not a supported image (JPG, PNG, WEBP, GIF, HEIC).",
+    "textTooLong": "Text is too long.",
+    "textRequired": "Type or paste the text.",
+    "fileTextOrLinkRequired": "Upload a file, paste a text or enter a link."
   },
   "email": {
     "resetSubject": "Create a new password · Estante Musical",
@@ -764,7 +789,8 @@
     "hymnNumber": "Hymn number",
     "link": "Link",
     "currentInstrument": "Current: {value}",
-    "saved": "Details saved."
+    "saved": "Details saved.",
+    "content": "Text"
   },
   "join": {
     "title": "Invitation to {name}",
@@ -849,5 +875,28 @@
     "accept": "Accept",
     "reject": "Reject",
     "preferences": "Cookie preferences"
+  },
+  "editor": {
+    "toolbar": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strike": "Strikethrough",
+    "paragraph": "Normal text",
+    "heading1": "Heading 1",
+    "heading2": "Heading 2",
+    "heading3": "Heading 3",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "blockquote": "Quote",
+    "chords": "Chords (monospace)",
+    "alignLeft": "Align left",
+    "alignCenter": "Center",
+    "alignRight": "Align right",
+    "color": "Text color",
+    "colorDefault": "Default color",
+    "clear": "Clear formatting",
+    "undo": "Undo",
+    "redo": "Redo"
   }
 }

@@ -1,6 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import PdfViewer from "./PdfViewer";
+import ImageViewer from "./ImageViewer";
+import TextScoreViewer from "./TextScoreViewer";
 import FavoriteButton from "./FavoriteButton";
 import EditScore from "./EditScore";
 import CollectionsMenu from "./CollectionsMenu";
@@ -47,7 +49,7 @@ export default function ScoreView({ scoreId, embedded = false, back }: { scoreId
                     {t("collections.addTo")}{s.collection_ids.length ? ` (${s.collection_ids.length})` : ""}
                   </button>
                   {s.can_edit && <button role="menuitem" className={item} onClick={() => setPanel((p) => (p === "edit" ? null : "edit"))}>{t("editScore.edit")}</button>}
-                  {s.source_type === "pdf" && <a role="menuitem" className={item} href={`/api/scores/${s.id}/file`} download={s.file_name ?? undefined}>{t("score.download")}</a>}
+                  {(s.source_type === "pdf" || (s.source_type === "image" && s.page_count === 1)) && <a role="menuitem" className={item} href={`/api/scores/${s.id}/file`} download={s.file_name ?? undefined}>{t("score.download")}</a>}
                   {s.source_url && <a role="menuitem" className={item} href={s.source_url} target="_blank" rel="noreferrer">{t("score.openSource")}</a>}
                   {s.can_delete && (
                     <button role="menuitem" className={`${item} text-red-600`} onClick={async () => {
@@ -72,6 +74,10 @@ export default function ScoreView({ scoreId, embedded = false, back }: { scoreId
       )}
       {s.source_type === "pdf" ? (
         <PdfViewer scoreId={s.id} />
+      ) : s.source_type === "image" ? (
+        <ImageViewer scoreId={s.id} pages={s.page_count} />
+      ) : s.source_type === "text" ? (
+        <TextScoreViewer html={s.content_html ?? ""} />
       ) : s.embed_url ? (
         <iframe src={s.embed_url} className="min-h-0 w-full flex-1 border-0 bg-white" allow="fullscreen" />
       ) : (

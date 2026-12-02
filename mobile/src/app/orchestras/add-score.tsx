@@ -9,13 +9,20 @@ import { useAddScore } from "@/lib/queries";
 import { Button, C, Card, Input, s } from "@/lib/ui";
 import { useTranslate } from "@tolgee/react";
 import { instrumentLabel } from "@/i18n/labels";
+import RichTextEditor from "@/components/RichTextEditor";
+
+// PDF ou imagens (uma por página, na ordem escolhida; HEIC vira JPEG no servidor).
+const FILE_TYPES = ["application/pdf", "image/*"];
+
+const isImage = (f: DocumentPicker.DocumentPickerAsset) => (f.mimeType ?? "").startsWith("image/") || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name);
 
 export default function AddScore() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslate();
   const add = useAddScore(id);
-  const [mode, setMode] = useState<"file" | "url">("file");
-  const [file, setFile] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
+  const [mode, setMode] = useState<"file" | "text" | "url">("file");
+  const [files, setFiles] = useState<DocumentPicker.DocumentPickerAsset[]>([]);
+  const [content, setContent] = useState("");
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [composer, setComposer] = useState("");
@@ -37,13 +44,18 @@ export default function AddScore() {
     fd.append("category", category);
     fd.append("instrument", inst);
     if (mode === "file") {
-      if (!file) return setErr(t("addScore.pickPdfError"));
+      if (!files.length) return setErr(t("addScore.pickFileError"));
+    } else if (mode === "text") {
+      if (!content) return setErr(t("addScore.textError"));
+      fd.append("content", content);
     } else fd.append("url", url);
     try {
-      if (mode === "file" && file) {
+      if (mode === "file") {
         // Web gets a real File; native needs the local URI loaded into a Blob (see readFileAsBlob).
-        if (Platform.OS === "web" && file.file) fd.append("file", file.file);
-        else fd.append("file", await readFileAsBlob(file.uri), file.name);
+        for (const file of files) {
+          if (Platform.OS === "web" && file.file) fd.append("file", file.file);
+          else fd.append("file", await readFileAsBlob(file.uri), file.name);
+        }
       }
       await add.mutateAsync(fd);
       router.back();
@@ -53,15 +65,30 @@ export default function AddScore() {
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: "row", gap: 8 }}>
-        <Chip label={t("addScore.uploadPdf")} active={mode === "file"} onPress={() => setMode("file")} />
+        <Chip label={t("addScore.uploadFileShort")} active={mode === "file"} onPress={() => setMode("file")} />
+        <Chip label={t("addScore.text")} active={mode === "text"} onPress={() => setMode("text")} />
         <Chip label={t("addScore.linkShort")} active={mode === "url"} onPress={() => setMode("url")} />
       </View>
       <Card>
         {mode === "file" ? (
-          <Button variant="ghost" title={file ? `📄 ${file.name}` : t("addScore.pickPdf")} onPress={async () => {
-            const r = await DocumentPicker.getDocumentAsync({ type: "application/pdf", copyToCacheDirectory: true });
-            if (!r.canceled) { setFile(r.assets[0]); if (!title) setTitle(r.assets[0].name.replace(/\.pdf$/i, "")); }
-          }} />
+          <>
+            <Button variant="ghost" title={
+              files.length === 1 ? `${isImage(files[0]) ? "🖼️" : "📄"} ${files[0].name}`
+                : files.length > 1 ? `🖼️ ${t("addScore.filesSelected", { count: files.length })}` : t("addScore.pickFile")
+            } onPress={async () => {
+              const r = await DocumentPicker.getDocumentAsync({ type: FILE_TYPES, multiple: true, copyToCacheDirectory: true });
+              if (!r.canceled && r.assets.length) {
+                setFiles(r.assets);
+                if (!title) setTitle(r.assets[0].name.replace(/\.(pdf|jpe?g|png|webp|gif|heic|heif)$/i, ""));
+              }
+            }} />
+            <Text style={s.muted}>{t("addScore.fileHint")}</Text>
+          </>
+        ) : mode === "text" ? (
+          <>
+            <RichTextEditor onChange={setContent} />
+            <Text style={s.muted}>{t("addScore.textHint")}</Text>
+          </>
         ) : (
           <Input placeholder="https://drive.google.com/file/d/…" autoCapitalize="none" keyboardType="url" value={url} onChangeText={setUrl} />
         )}

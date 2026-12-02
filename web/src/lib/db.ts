@@ -44,7 +44,7 @@ const SCHEMA = `
     category TEXT NOT NULL DEFAULT 'worship', -- 'worship' | 'orchestra'
     instrument TEXT,                         -- chave de INSTRUMENTS (ex.: 'violin')
     tags TEXT,
-    source_type TEXT NOT NULL,               -- 'pdf' | 'site' | 'drive'
+    source_type TEXT NOT NULL,               -- 'pdf' | 'image' | 'text' | 'site' | 'drive'
     source_url TEXT,
     file_key TEXT,                           -- caminho no Firebase Storage
     file_name TEXT,
@@ -92,6 +92,9 @@ const SCHEMA = `
   ALTER TABLE orchestras ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT;
   ALTER TABLE orchestras ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT;
   ALTER TABLE scores ADD COLUMN IF NOT EXISTS file_size BIGINT;    -- bytes of the uploaded PDF (NULL for links)
+  -- Image scores: one stored file per page (file_key = first page). Text scores: sanitized HTML.
+  ALTER TABLE scores ADD COLUMN IF NOT EXISTS page_keys TEXT[];
+  ALTER TABLE scores ADD COLUMN IF NOT EXISTS content_html TEXT;
 
   CREATE TABLE IF NOT EXISTS password_resets (
     token_hash TEXT PRIMARY KEY,
@@ -250,10 +253,11 @@ export function newInviteCode() {
 }
 
 export type User = { id: string; email: string; name: string | null; image: string | null; instrument: string | null };
+export type SourceType = "pdf" | "image" | "text" | "site" | "drive";
 export type Score = {
   id: string; orchestra_id: string; title: string; composer: string | null;
   category: string; instrument: string | null; tags: string | null;
-  source_type: "pdf" | "site" | "drive"; source_url: string | null;
+  source_type: SourceType; source_url: string | null;
   file_key: string | null; file_name: string | null; created_at: string;
 };
 

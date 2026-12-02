@@ -141,12 +141,8 @@
       "forgotPassword": "Esqueci minha senha",
       "noAccount": "Ainda não tem conta?",
       "createAccount": "Criar conta",
-      "signupDone": "Conta criada! Entre com seu e-mail e senha.",
-      "passwordChanged": "Senha alterada! Entre com a nova senha.",
-      "devTitle": "Login de teste (somente desenvolvimento)",
-      "devPlaceholder": "voce@exemplo.com",
-      "devSubmit": "Entrar para testar",
-      "googleNeedsDevBuild": "O login com Google não funciona no Expo Go. Use e-mail e senha aqui, ou rode o app com npx expo run:ios / run:android."
+      "googleNeedsDevBuild": "O login com Google não funciona no Expo Go. Use e-mail e senha aqui, ou rode o app com npx expo run:ios / run:android.",
+      "withApple": "Entrar com Apple"
     },
     "signup": {
       "title": "Criar conta",
@@ -157,7 +153,8 @@
       "submitting": "Criando…",
       "hasAccount": "Já tem conta?",
       "login": "Entrar",
-      "withGoogle": "Cadastrar com Google"
+      "withGoogle": "Cadastrar com Google",
+      "withApple": "Cadastrar com Apple"
     },
     "forgot": {
       "title": "Esqueci minha senha",
@@ -169,14 +166,6 @@
       "checkSpam": "Confira também a caixa de spam. O link vale por 1 hora.",
       "checkSpamApp": "Abra o link do e-mail, crie a nova senha e volte para entrar. Confira também o spam. O link vale por 1 hora.",
       "backToLogin": "Voltar para entrar"
-    },
-    "reset": {
-      "title": "Criar nova senha",
-      "incompleteLink": "Link incompleto. Peça um novo link de redefinição.",
-      "requestNewLink": "Pedir novo link",
-      "newPasswordHint": "Nova senha (mínimo 8 caracteres)",
-      "confirmNewPassword": "Confirmar nova senha",
-      "submit": "Salvar nova senha"
     }
   },
   "dashboard": {
@@ -405,7 +394,6 @@
     "emailTakenGoogle": "Este e-mail já entra com Google. Entre com Google, ou use \"Esqueci minha senha\" para criar uma senha.",
     "wrongCredentials": "E-mail ou senha incorretos.",
     "loginInvalid": "Login inválido.",
-    "resetLinkExpired": "Este link expirou ou já foi usado. Peça um novo.",
     "fileNotFound": "Arquivo não encontrado.",
     "scoreNotFound": "Partitura não encontrada.",
     "searchInvalid": "Busca inválida: {detail}",
@@ -418,17 +406,10 @@
     "uploadsIndexedOnUpload": "Uploads são indexados no envio.",
     "syncAlreadyRunning": "Já existe uma sincronização desta fonte em andamento.",
     "unauthorized": "Não autorizado.",
-    "googleLoginRejected": "O servidor recusou o login do Google. Veja o terminal do servidor.",
-    "devLoginDisabled": "Login de teste desligado no servidor (DEV_LOGIN).",
     "loginMissingCredentials": "Login inválido: nenhum token ou e-mail enviado.",
     "googleNoToken": "O Google não devolveu o token de login. Tente de novo.",
     "serverTimeout": "O servidor não respondeu em {seconds} s ({url}). Confira se o `npm run dev` está rodando e o EXPO_PUBLIC_API_URL.",
     "networkError": "Sem conexão com {url}. No celular, use o IP do computador no EXPO_PUBLIC_API_URL, não localhost.",
-    "googleUnreachable": "O servidor não conseguiu falar com o Google para validar o login. Tente de novo.",
-    "googleTokenInvalid": "O Google disse que o token de login é inválido ou expirou. Tente entrar de novo.",
-    "googleWrongIssuer": "O token de login não foi emitido pelo Google.",
-    "googleAudience": "Este app (client ID {clientId}) não está liberado no servidor. Adicione o client ID iOS/Android em GOOGLE_MOBILE_CLIENT_IDS no servidor e reinicie.",
-    "googleEmailUnverified": "O e-mail desta conta Google não está verificado.",
     "collectionNotFound": "Coleção não encontrada.",
     "collectionNameRequired": "Dê um nome para a coleção.",
     "forbiddenCollections": "Só arquivista, admin ou dono pode mexer nas coleções da orquestra.",
@@ -448,16 +429,12 @@
     "filesInvalid": "Algum arquivo não é uma imagem suportada (JPG, PNG, WEBP, GIF, HEIC).",
     "textTooLong": "Texto muito longo.",
     "textRequired": "Escreva ou cole o texto.",
-    "fileTextOrLinkRequired": "Envie um arquivo, cole um texto ou informe um link."
-  },
-  "email": {
-    "resetSubject": "Criar nova senha · Estante Musical",
-    "helloName": "Olá, {name}!",
-    "hello": "Olá!",
-    "resetIntro": "Recebemos um pedido para criar uma nova senha na Estante Musical.",
-    "resetButton": "Criar nova senha",
-    "resetFooter": "O link vale por 1 hora. Se não foi você, ignore este e-mail.",
-    "resetText": "Para criar uma nova senha na Estante Musical, abra:"
+    "fileTextOrLinkRequired": "Envie um arquivo, cole um texto ou informe um link.",
+    "emailAlreadyRegistered": "Este e-mail já tem uma conta. Entre do jeito que você já usa (Google, Apple ou e-mail e senha).",
+    "accountExistsOtherProvider": "Este e-mail já entra de outro jeito. Use o mesmo método da primeira vez (Google, Apple ou e-mail e senha).",
+    "popupBlocked": "O navegador bloqueou a janela de login. Permita pop-ups para este site e tente de novo.",
+    "authNotConfigured": "O login ainda não foi configurado (Firebase). Veja o README.",
+    "loginFailed": "Não foi possível entrar. Tente de novo."
   },
   "landing": {
     "nav": {

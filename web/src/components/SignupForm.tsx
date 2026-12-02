@@ -1,16 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslate } from "@tolgee/react";
-import { signIn } from "next-auth/react";
 import AuthCard from "@/components/AuthCard";
-import GoogleButton from "@/components/GoogleButton";
-import { errorMessage, http } from "@/lib/http";
+import SocialSignIn from "@/components/SocialSignIn";
+import { signUpWithPassword } from "@/lib/firebase-client";
+import { errorMessage } from "@/lib/http";
 
-export default function SignupForm({ google }: { google: boolean }) {
+export default function SignupForm() {
   const { t } = useTranslate();
-  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,20 +18,15 @@ export default function SignupForm({ google }: { google: boolean }) {
 
   return (
     <AuthCard title={t("auth.signup.title")} subtitle={t("auth.signup.subtitle")}>
-      {google && (
-        <>
-          <GoogleButton label={t("auth.signup.withGoogle")} onClick={() => signIn("google", { callbackUrl: "/" })} />
-          <div className="flex items-center gap-3 text-xs text-slate-400"><hr className="flex-1" />{t("common.or")}<hr className="flex-1" /></div>
-        </>
-      )}
+      <SocialSignIn mode="signup" busy={busy} setBusy={setBusy} setErr={setErr} />
       <form className="space-y-3" onSubmit={async (e) => {
         e.preventDefault(); setErr(null);
+        if (!name.trim()) return setErr(t("errors.yourNameRequired"));
         if (password !== confirm) return setErr(t("auth.passwordMismatch"));
+        if (password.length < 8) return setErr(t("errors.passwordTooShort"));
         setBusy(true);
-        try {
-          await http.post("auth/signup", { json: { name, email, password } });
-          router.push(`/login?ok=signup&email=${encodeURIComponent(email)}`);
-        } catch (x) { setErr(await errorMessage(x, t)); setBusy(false); }
+        try { await signUpWithPassword(name.trim(), email.trim(), password); window.location.href = "/"; }
+        catch (x) { setErr((await errorMessage(x, t)) || null); setBusy(false); }
       }}>
         <div><label className="label">{t("common.name")}</label><input className="input" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div><label className="label">{t("common.email")}</label><input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>

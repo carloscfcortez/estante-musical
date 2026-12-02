@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { PRICING_ENABLED } from "@/lib/features";
-import { signOut } from "next-auth/react";
+import { signOutSession } from "@/lib/firebase-client";
 import { useTranslate } from "@tolgee/react";
 import { useMe } from "@/lib/queries";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -26,7 +26,7 @@ export default function Header() {
                 {me.image ? <img src={me.image} alt="" className="h-7 w-7 rounded-full" /> : null}
                 <span className="hidden sm:inline">{me.name ?? me.email}</span>
               </Link>
-              <button onClick={() => signOut({ callbackUrl: "/login" })} className="text-slate-500 hover:text-slate-900">{t("common.signOut")}</button>
+              <button onClick={async () => { await signOutSession(); window.location.href = "/login"; }} className="text-slate-500 hover:text-slate-900">{t("common.signOut")}</button>
             </>
           )}
         </div>

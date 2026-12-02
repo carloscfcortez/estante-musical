@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
-import { signOut } from "next-auth/react";
+import { signOutSession } from "@/lib/firebase-client";
 import { useDeleteAccount, useMe, useUpdateMe } from "@/lib/queries";
 import { errorMessage } from "@/lib/http";
 import { INSTRUMENTS } from "@/lib/search/instruments";
@@ -80,7 +80,8 @@ export default function Profile() {
               setDelErr(null);
               try {
                 await del.mutateAsync();
-                await signOut({ callbackUrl: "/" });
+                await signOutSession();
+                window.location.href = "/";
               } catch (e) { setDelErr(await errorMessage(e, t)); }
             }}>{del.isPending ? t("profile.deleting") : t("profile.deleteSubmit")}</button>
         </section>

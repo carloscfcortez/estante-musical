@@ -12,7 +12,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const o = await one<{ plan: string; stripe_customer_id: string | null }>(
     "SELECT plan, stripe_customer_id FROM orchestras WHERE id = $1", [id]);
   if (!o) throw new HttpError(404, "orchestraNotFound");
-  const baseUrl = (process.env.APP_URL || process.env.NEXTAUTH_URL || new URL(req.url).origin).replace(/\/$/, "");
+  const baseUrl = (process.env.APP_URL || new URL(req.url).origin).replace(/\/$/, "");
   if (action === "portal") {
     if (!o.stripe_customer_id) throw new HttpError(400, "billingNoSubscription");
     return json({ url: await createPortal(o.stripe_customer_id, `${baseUrl}/orchestras/${id}?tab=settings`) });

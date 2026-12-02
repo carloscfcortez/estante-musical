@@ -141,12 +141,8 @@
       "forgotPassword": "Forgot my password",
       "noAccount": "Don’t have an account?",
       "createAccount": "Create account",
-      "signupDone": "Account created! Sign in with your email and password.",
-      "passwordChanged": "Password changed! Sign in with your new password.",
-      "devTitle": "Test login (development only)",
-      "devPlaceholder": "you@example.com",
-      "devSubmit": "Sign in to test",
-      "googleNeedsDevBuild": "Google sign-in doesn't work in Expo Go. Use email and password here, or run the app with npx expo run:ios / run:android."
+      "googleNeedsDevBuild": "Google sign-in doesn't work in Expo Go. Use email and password here, or run the app with npx expo run:ios / run:android.",
+      "withApple": "Sign in with Apple"
     },
     "signup": {
       "title": "Create account",
@@ -157,7 +153,8 @@
       "submitting": "Creating…",
       "hasAccount": "Already have an account?",
       "login": "Sign in",
-      "withGoogle": "Sign up with Google"
+      "withGoogle": "Sign up with Google",
+      "withApple": "Sign up with Apple"
     },
     "forgot": {
       "title": "Forgot my password",
@@ -169,14 +166,6 @@
       "checkSpam": "Also check your spam folder. The link is valid for 1 hour.",
       "checkSpamApp": "Open the link in the email, create your new password and come back to sign in. Also check your spam folder. The link is valid for 1 hour.",
       "backToLogin": "Back to sign in"
-    },
-    "reset": {
-      "title": "Create a new password",
-      "incompleteLink": "Incomplete link. Request a new reset link.",
-      "requestNewLink": "Request a new link",
-      "newPasswordHint": "New password (at least 8 characters)",
-      "confirmNewPassword": "Confirm new password",
-      "submit": "Save new password"
     }
   },
   "dashboard": {
@@ -405,7 +394,6 @@
     "emailTakenGoogle": "This email already signs in with Google. Sign in with Google, or use \"Forgot my password\" to create a password.",
     "wrongCredentials": "Wrong email or password.",
     "loginInvalid": "Invalid login.",
-    "resetLinkExpired": "This link has expired or was already used. Request a new one.",
     "fileNotFound": "File not found.",
     "scoreNotFound": "Score not found.",
     "searchInvalid": "Invalid search: {detail}",
@@ -418,17 +406,10 @@
     "uploadsIndexedOnUpload": "Uploads are indexed when they are sent.",
     "syncAlreadyRunning": "A sync of this source is already running.",
     "unauthorized": "Unauthorized.",
-    "googleLoginRejected": "The server rejected the Google sign-in. Check the server terminal.",
-    "devLoginDisabled": "Test login is turned off on the server (DEV_LOGIN).",
     "loginMissingCredentials": "Invalid login: no token or email was sent.",
     "googleNoToken": "Google did not return the sign-in token. Please try again.",
     "serverTimeout": "The server did not respond within {seconds} s ({url}). Check that `npm run dev` is running and EXPO_PUBLIC_API_URL.",
     "networkError": "No connection to {url}. On a phone, use the computer’s IP in EXPO_PUBLIC_API_URL, not localhost.",
-    "googleUnreachable": "The server couldn't reach Google to check the sign-in. Try again.",
-    "googleTokenInvalid": "Google says the sign-in token is invalid or expired. Try signing in again.",
-    "googleWrongIssuer": "The sign-in token was not issued by Google.",
-    "googleAudience": "This app (client ID {clientId}) isn't allowed on the server. Add the iOS/Android client ID to GOOGLE_MOBILE_CLIENT_IDS on the server and restart it.",
-    "googleEmailUnverified": "This Google account's email isn't verified.",
     "collectionNotFound": "Collection not found.",
     "collectionNameRequired": "Give the collection a name.",
     "forbiddenCollections": "Only librarians, admins or the owner can change the orchestra's collections.",
@@ -448,16 +429,12 @@
     "filesInvalid": "Some file is not a supported image (JPG, PNG, WEBP, GIF, HEIC).",
     "textTooLong": "Text is too long.",
     "textRequired": "Type or paste the text.",
-    "fileTextOrLinkRequired": "Upload a file, paste a text or enter a link."
-  },
-  "email": {
-    "resetSubject": "Create a new password · Estante Musical",
-    "helloName": "Hi {name}!",
-    "hello": "Hi!",
-    "resetIntro": "We received a request to create a new password for Estante Musical.",
-    "resetButton": "Create new password",
-    "resetFooter": "The link is valid for 1 hour. If this wasn’t you, ignore this email.",
-    "resetText": "To create a new password for Estante Musical, open:"
+    "fileTextOrLinkRequired": "Upload a file, paste a text or enter a link.",
+    "emailAlreadyRegistered": "This email already has an account. Sign in the way you already use (Google, Apple or email and password).",
+    "accountExistsOtherProvider": "This email already signs in another way. Use the same method as the first time (Google, Apple or email and password).",
+    "popupBlocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
+    "authNotConfigured": "Sign-in is not configured yet (Firebase). See the README.",
+    "loginFailed": "Could not sign in. Please try again."
   },
   "landing": {
     "nav": {

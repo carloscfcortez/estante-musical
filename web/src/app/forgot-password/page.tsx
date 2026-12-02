@@ -4,7 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useTranslate } from "@tolgee/react";
 import AuthCard from "@/components/AuthCard";
-import { errorMessage, http } from "@/lib/http";
+import { errorMessage } from "@/lib/http";
+import { sendPasswordReset } from "@/lib/firebase-client";
 
 function Form() {
   const { t } = useTranslate();
@@ -25,8 +26,8 @@ function Form() {
     <>
       <form className="space-y-3" onSubmit={async (e) => {
         e.preventDefault(); setErr(null); setBusy(true);
-        try { await http.post("auth/password/forgot", { json: { email } }); setSent(true); }
-        catch (x) { setErr(await errorMessage(x, t)); }
+        try { await sendPasswordReset(email.trim()); setSent(true); }
+        catch (x) { setErr((await errorMessage(x, t)) || null); }
         setBusy(false);
       }}>
         <div><label className="label">{t("auth.forgot.emailLabel")}</label><input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>

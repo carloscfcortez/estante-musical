@@ -96,6 +96,11 @@ const SCHEMA = `
   ALTER TABLE scores ADD COLUMN IF NOT EXISTS page_keys TEXT[];
   ALTER TABLE scores ADD COLUMN IF NOT EXISTS content_html TEXT;
 
+  -- Firebase Authentication: users are linked to their Firebase account on first login (lib/auth.ts).
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS firebase_uid TEXT;
+  CREATE UNIQUE INDEX IF NOT EXISTS users_firebase_uid_idx ON users (firebase_uid);
+
+  -- Legacy (before Firebase Authentication); kept so old rows and account deletion keep working.
   CREATE TABLE IF NOT EXISTS password_resets (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

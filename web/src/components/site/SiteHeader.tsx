@@ -51,8 +51,8 @@ export default function SiteHeader() {
           ))}
         </ul>
         <div className="flex items-center gap-2 text-sm">
-          <LanguageSwitcher className="hidden sm:block" />
-          <Link href="/login" className="btn-primary">{t("landing.nav.login")}</Link>
+          <div className="hidden sm:block"><LanguageSwitcher /></div>
+          <Link href="/login" className="btn-primary whitespace-nowrap">{t("landing.nav.login")}</Link>
           <button
             type="button"
             className="grid h-9 w-9 place-items-center rounded-md text-slate-700 hover:bg-slate-100 md:hidden"

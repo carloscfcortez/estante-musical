@@ -7,6 +7,7 @@ import { PRICING_ENABLED } from "@/lib/features";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { IosBetaFooter } from "./IosBeta";
 import SiteLogo from "./SiteLogo";
+import HeartIcon from "./HeartIcon";
 
 const columns = [
   {
@@ -60,6 +61,11 @@ export default function SiteFooter() {
                 <li key={l.href}>
                   {l.href.endsWith(".xml") ? (
                     <a href={l.href} className="text-slate-600 hover:text-slate-900">{t(l.label)}</a>
+                  ) : l.href === "/donate" ? (
+                    <Link href={l.href} className="inline-flex items-center gap-1.5 text-rose-700 hover:text-rose-900">
+                      <HeartIcon className="h-4 w-4 text-rose-500" />
+                      {t(l.label)}
+                    </Link>
                   ) : (
                     <Link href={l.href} className="text-slate-600 hover:text-slate-900">{t(l.label)}</Link>
                   )}

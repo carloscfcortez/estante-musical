@@ -17,7 +17,7 @@ Banco: **Neon (PostgreSQL)**. Arquivos: **Firebase Storage** (bucket privado; os
 - Enviar PDF (até 30 MB) ou cadastrar link de site / Google Drive.
 - Busca (módulo `web/src/lib/search`): título, compositor, número do hino, instrumento e texto do PDF, sem acento e tolerante a erro de digitação. Fontes (site / pasta do Drive) com sincronização em `/api/sources`.
 - Visualizador de PDF (pdf.js) com rolagem, zoom e tela cheia. No app, o mesmo leitor abre em uma WebView.
-- Interface em português (pt-BR) e inglês (en), com seletor de idioma com bandeira na web e no app. Traduções em `i18n/`, compatíveis com o Tolgee (veja "Idiomas e Tolgee").
+- Interface em português (pt-BR) e inglês (en), com seletor de idioma com bandeira na web e no app. Traduções em `i18n/<namespace>/<idioma>.json`, compatíveis com o Tolgee (namespaces; veja `i18n/README.md`).
 
 ## Rodar localmente
 
@@ -112,7 +112,7 @@ Passo a passo no [Console do Firebase](https://console.firebase.google.com) (pro
 
 ## Site público e SEO
 
-- Páginas públicas: `/` (landing), `/about`, `/contact`, `/terms`, `/privacy`, `/login`, `/signup`. Textos nas chaves `about`, `contact`, `terms`, `privacy` e `site` de `i18n/*.json`.
+- Páginas públicas: `/` (landing), `/about`, `/contact`, `/terms`, `/privacy`, `/login`, `/signup`. Textos nas chaves `landing`, `site`, `about` e `contact` de `i18n/site/*.json` e `terms`, `privacy` de `i18n/legal/*.json`. O menu do topo das páginas públicas fica em `web/src/components/site/SiteHeader.tsx` e o carrossel da landing em `HeroCarousel.tsx`.
 - **`LEGAL_IS_DRAFT`** em `web/src/lib/site.ts`: enquanto for `true`, Termos e Privacidade mostram o aviso de rascunho. Depois da revisão jurídica, mude para `false` e atualize `LEGAL_UPDATED_AT`.
 - Versão em inglês para buscadores: `?lang=en` (`web/src/middleware.ts`; só vale se o visitante ainda não escolheu idioma).
 - Áreas logadas têm `noindex` e ficam bloqueadas no `robots.txt`. Página pública nova: adicione em `PUBLIC_PAGES` (`web/src/lib/site.ts`) para entrar no sitemap.
@@ -213,3 +213,11 @@ Passo a passo no [Console do Firebase](https://console.firebase.google.com) (pro
 - **Excluir conta** também apaga o usuário no Firebase Authentication.
 - **Node:** o `firebase-admin` pede Node 22+. O `jwks-rsa` (usado para conferir o token) depende do `jose` 6, que é só ESM e quebra com `ERR_REQUIRE_ESM` em Node abaixo de 22.12. Por isso o `web/package.json` tem um `overrides` que usa o `jose` 5 (CommonJS) dentro do `jwks-rsa`. Depois de atualizar, rode `npm install` no `web`.
 - **i18n:** chaves novas `errors.emailAlreadyRegistered`, `accountExistsOtherProvider`, `popupBlocked`, `authNotConfigured`, `loginFailed`, `auth.login.withApple`, `auth.signup.withApple`; saíram `auth.reset.*`, `email.*`, `auth.login.dev*` e os erros `google*` do login antigo. Importe no Tolgee de novo.
+
+### 2026-12-03: traduções por namespace, menu do site e carrossel
+
+- **Traduções divididas por namespace:** `i18n/pt-BR.json` e `i18n/en.json` saíram. Agora são `i18n/<namespace>/<idioma>.json` com os namespaces `common`, `auth`, `app`, `errors`, `site` e `legal`. As chaves continuam iguais (`t("dashboard.title")` funciona sem mudar nada). O app só empacota `common`, `auth`, `app` e `errors`.
+- **Tolgee:** ligue *Use namespaces* nas configurações do projeto e importe de novo (`npx @tolgee/cli push` já manda cada arquivo para o namespace certo). Depois apague as chaves antigas sem namespace. Passo a passo em `i18n/README.md`.
+- **Se você tem outro branch** que mexe em `i18n/pt-BR.json`/`en.json`, mova as chaves novas para o arquivo do namespace certo ao fazer o merge.
+- **App:** só muda JavaScript (não precisa de build nativo). Reinicie o Metro com `npx expo start -c` para ele ver as pastas novas.
+- **Site:** textos de login ficaram genéricos (Google, Apple ou e-mail e senha), menu do topo com Sobre e Contato (e menu no celular), coração no "Apoie o projeto" e carrossel de 3 slides no topo da landing. Os botões de começar da landing agora levam para `/signup`. Chaves novas: `landing.nav.about|contact|menu|openMenu|closeMenu`, `landing.carousel.*`, `landing.features.access.*` (sai `landing.features.google.*`).

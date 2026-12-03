@@ -1,6 +1,6 @@
 // Orchestra roles in the app. What each role can do comes from the API (`permissions`),
 // following web/src/lib/roles.ts. Labels and descriptions are translated
-// (role.<role> and role.description.<role> in i18n/*.json; see src/i18n/labels.ts).
+// (role.<role> and role.description.<role> in i18n/*/*.json; see src/i18n/labels.ts).
 export const ROLES = ["owner", "admin", "librarian", "musician"] as const;
 export type Role = (typeof ROLES)[number];
 export const ASSIGNABLE_ROLES: Role[] = ["admin", "librarian", "musician"];

@@ -6,7 +6,7 @@ export type Role = (typeof ROLES)[number];
 // Roles an owner/admin can hand out. "owner" only changes through a transfer.
 export const ASSIGNABLE_ROLES: Role[] = ["admin", "librarian", "musician"];
 
-// Labels and descriptions are translated: role.<role> and role.description.<role> in i18n/*.json.
+// Labels and descriptions are translated: role.<role> and role.description.<role> in i18n/*/*.json.
 
 export type Permission = "manageOrchestra" | "manageMembers" | "manageScores" | "manageSources" | "deleteOrchestra" | "transferOwnership";
 

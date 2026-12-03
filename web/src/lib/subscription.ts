@@ -6,7 +6,7 @@ import { ensureInvites } from "./invites";
 import { pdfSize } from "./storage";
 
 // Server side of the plans: reads the orchestra's plan and usage, and blocks actions over the limit.
-// Errors use stable codes (errors.plan* in i18n/*.json) so web and app show translated messages.
+// Errors use stable codes (errors.plan* in i18n/*/*.json) so web and app show translated messages.
 
 export async function getPlan(orchestraId: string): Promise<{ plan: Plan; source: PlanSource }> {
   const r = await one<{ plan: string; plan_source: string | null }>("SELECT plan, plan_source FROM orchestras WHERE id = $1", [orchestraId]);

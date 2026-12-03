@@ -18,7 +18,7 @@ export const http = ky.create({
   },
 });
 
-// API errors carry a stable `code` (key under "errors." in i18n/*.json); `error` is the
+// API errors carry a stable `code` (key under "errors." in i18n/*/*.json); `error` is the
 // Portuguese text, used as fallback.
 export async function errorMessage(e: unknown, t: TFn) {
   if (e instanceof HTTPError) {

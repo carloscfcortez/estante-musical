@@ -1,5 +1,5 @@
 // Same keys and order as the web list (web/src/lib/search/instruments.ts).
-// Names are translated: instrument.<key> in i18n/*.json (see src/i18n/labels.ts).
+// Names are translated: instrument.<key> in i18n/*/*.json (see src/i18n/labels.ts).
 export const INSTRUMENTS: { key: string }[] = [
   { key: "full-score" },
   { key: "chords" },

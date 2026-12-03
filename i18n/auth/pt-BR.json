@@ -1,0 +1,54 @@
+{
+  "auth": {
+    "subtitle": "Estante Musical · orquestra e louvores",
+    "tagline": "Orquestra e louvores, tudo em um lugar.",
+    "passwordMismatch": "As senhas não conferem.",
+    "wrongCredentials": "E-mail ou senha incorretos.",
+    "login": {
+      "title": "Entrar",
+      "withGoogle": "Entrar com Google",
+      "submit": "Entrar",
+      "submitting": "Entrando…",
+      "forgotPassword": "Esqueci minha senha",
+      "noAccount": "Ainda não tem conta?",
+      "createAccount": "Criar conta",
+      "googleNeedsDevBuild": "O login com Google não funciona no Expo Go. Use e-mail e senha aqui, ou rode o app com npx expo run:ios / run:android.",
+      "withApple": "Entrar com Apple"
+    },
+    "signup": {
+      "title": "Criar conta",
+      "subtitle": "Cadastre-se com e-mail e senha",
+      "passwordHint": "Senha (mínimo 8 caracteres)",
+      "confirmPassword": "Confirmar senha",
+      "submit": "Criar conta",
+      "submitting": "Criando…",
+      "hasAccount": "Já tem conta?",
+      "login": "Entrar",
+      "withGoogle": "Cadastrar com Google",
+      "withApple": "Cadastrar com Apple"
+    },
+    "forgot": {
+      "title": "Esqueci minha senha",
+      "subtitle": "Enviamos um link para você criar uma nova senha",
+      "emailLabel": "E-mail da sua conta",
+      "intro": "Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha.",
+      "submit": "Enviar link",
+      "sent": "Se o e-mail estiver cadastrado, enviamos um link para criar uma nova senha.",
+      "checkSpam": "Confira também a caixa de spam. O link vale por 1 hora.",
+      "checkSpamApp": "Abra o link do e-mail, crie a nova senha e volte para entrar. Confira também o spam. O link vale por 1 hora.",
+      "backToLogin": "Voltar para entrar"
+    }
+  },
+  "join": {
+    "title": "Convite para {name}",
+    "subtitle": "Entre ou crie sua conta para participar desta orquestra. Você entra como Músico.",
+    "login": "Já tenho conta",
+    "signup": "Criar conta",
+    "openApp": "Abrir no app",
+    "invalidTitle": "Convite inválido",
+    "invalid": "Este link de convite não vale mais. Peça um novo link para quem administra a orquestra.",
+    "goHome": "Ir para o início",
+    "joining": "Entrando na orquestra…",
+    "pendingNotice": "Depois de entrar, você será adicionado a {name}."
+  }
+}

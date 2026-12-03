@@ -43,7 +43,7 @@ export const api = ky.create({
   },
 });
 
-// API errors carry a stable `code` (key under "errors." in i18n/*.json); `error` is the fallback text.
+// API errors carry a stable `code` (key under "errors." in i18n/*/*.json); `error` is the fallback text.
 export async function errorMessage(e: unknown, t: TFn) {
   if (e instanceof HTTPError) {
     const body = (await e.response.json().catch(() => null)) as { error?: string; code?: string; params?: Record<string, string | number> } | null;

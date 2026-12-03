@@ -4,10 +4,9 @@ import { Tolgee, TolgeeProvider, useTolgee } from "@tolgee/react";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
-import en from "../../../i18n/en.json";
-import ptBR from "../../../i18n/pt-BR.json";
+import { NAMESPACES, TOLGEE_STATIC_DATA } from "./messages";
 
-// Same translation files as the web app (i18n/*.json at the repo root, imported into Tolgee).
+// Same translation files as the web app (i18n/<namespace>/<locale>.json, imported into Tolgee).
 export const LOCALES = ["pt-BR", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "pt-BR";
@@ -34,7 +33,12 @@ export const tolgee = Tolgee()
     availableLanguages: [...LOCALES],
     defaultLanguage: DEFAULT_LOCALE,
     fallbackLanguage: DEFAULT_LOCALE,
-    staticData: { "pt-BR": ptBR, en },
+    // Keys are looked up in every namespace, so t("dashboard.title") needs no `ns`.
+    ns: [...NAMESPACES],
+    defaultNs: NAMESPACES[0],
+    fallbackNs: [...NAMESPACES],
+    availableNs: [...NAMESPACES],
+    staticData: TOLGEE_STATIC_DATA,
   });
 
 /** Current language, also sent to the API (Accept-Language) and to the score viewer. */

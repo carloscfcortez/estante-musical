@@ -1,0 +1,262 @@
+{
+  "landing": {
+    "nav": {
+      "features": "Recursos",
+      "howItWorks": "Como funciona",
+      "faq": "Perguntas",
+      "login": "Entrar",
+      "pricing": "Preços",
+      "about": "Sobre",
+      "contact": "Contato",
+      "menu": "Menu",
+      "openMenu": "Abrir menu",
+      "closeMenu": "Fechar menu"
+    },
+    "hero": {
+      "badge": "Para orquestras e grupos de louvor",
+      "title": "Todas as partituras da sua igreja, na estante certa.",
+      "text": "O Estante Musical guarda os PDFs, organiza os hinos que estão em sites e no Google Drive e encontra a partitura do seu instrumento em segundos, no ensaio ou no culto.",
+      "start": "Começar agora",
+      "seeHow": "Ver como funciona",
+      "note": "Crie sua conta grátis. Funciona no computador e no celular."
+    },
+    "preview": {
+      "orchestra": "Orquestra da Igreja",
+      "badge": "🎻 Violino 2",
+      "query": "castelo forte",
+      "row1": "Hino 15 · Castelo Forte",
+      "row2": "Hino 150 · Gloriosa Esperança",
+      "violin2": "Violino 2",
+      "fullScore": "Grade completa",
+      "trumpet": "Trompete em Si♭",
+      "footer": "Fonte: Hinos da Harpa (site + Google Drive) · sincronizado"
+    },
+    "problems": {
+      "q1": "“Alguém tem a parte do violino?”",
+      "a1": "Partituras espalhadas em grupos, e-mails e pastas.",
+      "q2": "“Qual é a versão certa?”",
+      "a2": "Cada músico com um arquivo diferente no ensaio.",
+      "q3": "“Achei o hino, mas não a minha parte.”",
+      "a3": "Sites e pastas do Drive difíceis de navegar no celular."
+    },
+    "features": {
+      "title": "Feito para quem toca",
+      "subtitle": "Do regente ao músico que chegou ontem, todo mundo encontra o que precisa sem perguntar no grupo.",
+      "repertoire": {
+        "title": "Todo o repertório em um lugar",
+        "text": "Envie PDFs ou cole links de sites e pastas do Google Drive. Nada de procurar partitura em grupo de WhatsApp."
+      },
+      "search": {
+        "title": "Busca que conhece o seu instrumento",
+        "text": "Procure por título, número do hino ou autor. A partitura do seu instrumento aparece primeiro."
+      },
+      "sources": {
+        "title": "Fontes que se atualizam sozinhas",
+        "text": "Adicione uma fonte, como um site de hinos com pastas no Drive, e o Estante Musical indexa tudo e acompanha as novidades."
+      },
+      "orchestra": {
+        "title": "Sua orquestra, seus músicos",
+        "text": "Crie a orquestra ou o grupo de louvor e compartilhe um código. Quem entra já vê o repertório."
+      },
+      "viewer": {
+        "title": "Visualizador de partitura",
+        "text": "Abra o PDF direto no navegador ou no celular, com zoom e páginas, sem baixar nada."
+      },
+      "access": {
+        "title": "Acesso simples e seguro",
+        "text": "Cada músico entra com a própria conta, do jeito que preferir, no computador ou no celular."
+      }
+    },
+    "autoSources": {
+      "title": "Conecte uma fonte uma vez. O Estante Musical cuida do resto.",
+      "text": "Muitos hinários estão publicados em sites com pastas do Google Drive para cada instrumento. Cole o link e o Estante Musical percorre as páginas, encontra os PDFs, identifica o hino e o instrumento de cada arquivo e deixa tudo pronto para a busca.",
+      "point1": "✓ Sites, Google Sites e pastas públicas do Drive",
+      "point2": "✓ Reconhece instrumentos pelo nome do arquivo",
+      "point3": "✓ Sincroniza de novo quando a fonte muda",
+      "newSource": "+ Nova fonte",
+      "hymnsFound": "↳ 640 hinos encontrados",
+      "pdfsIndexed": "↳ 3.200 PDFs indexados",
+      "instrumentsFound": "↳ 14 instrumentos reconhecidos",
+      "synced": "● Sincronizado"
+    },
+    "steps": {
+      "title": "Comece em três passos",
+      "s1": {
+        "title": "Crie sua conta",
+        "text": "Escolha o seu instrumento no perfil, por exemplo Violino 2 ou Trompete."
+      },
+      "s2": {
+        "title": "Crie ou entre numa orquestra",
+        "text": "O regente cria o grupo e passa o código. Os músicos entram com ele."
+      },
+      "s3": {
+        "title": "Adicione as partituras",
+        "text": "Envie PDFs ou conecte fontes como sites e pastas do Drive. A busca cuida do resto."
+      }
+    },
+    "faq": {
+      "title": "Perguntas frequentes",
+      "q1": "Preciso instalar alguma coisa?",
+      "a1": "Não. O Estante Musical funciona no navegador do computador e do celular. O app para iPhone está em teste: peça acesso na seção \"App para iPhone em teste\".",
+      "q2": "De onde vêm as partituras?",
+      "a2": "Da sua orquestra: PDFs que vocês enviam e fontes que vocês adicionam, como sites e pastas públicas do Google Drive.",
+      "q3": "Como a busca sabe qual é o meu instrumento?",
+      "a3": "Você escolhe o instrumento no seu perfil. Quando uma música tem partes separadas, a do seu instrumento vem no topo.",
+      "q4": "Posso participar de mais de uma orquestra?",
+      "a4": "Sim. Você pode criar ou entrar em quantas quiser, por exemplo a orquestra e o grupo de louvor da igreja."
+    },
+    "cta": {
+      "title": "Leve o repertório para o próximo ensaio",
+      "text": "Crie sua conta, cadastre a sua orquestra ou use o código que o regente te passou.",
+      "button": "Criar conta grátis"
+    },
+    "footer": "estantemusical.com · Partituras para orquestras e louvor",
+    "carousel": {
+      "label": "Destaques do Estante Musical",
+      "slideLabel": "{index} de {total}",
+      "previous": "Slide anterior",
+      "next": "Próximo slide",
+      "goTo": "Ir para o slide {index}",
+      "pause": "Pausar troca automática",
+      "play": "Retomar troca automática",
+      "s2": {
+        "badge": "Busca pelo instrumento",
+        "title": "A sua parte primeiro, em segundos.",
+        "text": "Digite o número ou o nome do hino. O Estante Musical mostra primeiro a partitura do seu instrumento, pronta para abrir no celular, no tablet ou no computador.",
+        "cta": "Ver recursos"
+      },
+      "s3": {
+        "badge": "Para toda a orquestra",
+        "title": "Todo mundo afinado no mesmo repertório.",
+        "text": "O regente cria a orquestra e compartilha um código. Cada músico entra, escolhe o instrumento e já vê as partituras do grupo, sempre atualizadas.",
+        "cta": "Criar minha orquestra"
+      },
+      "members": {
+        "title": "Orquestra da igreja",
+        "code": "Código: HARPA-24",
+        "m1": "Regente",
+        "m2": "Violino 1",
+        "m3": "Trompete",
+        "m4": "Saxofone",
+        "joined": "+ 18 músicos"
+      }
+    }
+  },
+  "site": {
+    "footer": {
+      "about": "O Estante Musical ajuda orquestras e grupos de louvor a guardar, organizar e encontrar as partituras certas para cada músico.",
+      "product": "Produto",
+      "project": "Projeto",
+      "legal": "Legal",
+      "features": "Recursos",
+      "howItWorks": "Como funciona",
+      "faq": "Perguntas frequentes",
+      "login": "Entrar",
+      "signup": "Criar conta",
+      "aboutLink": "Sobre o projeto",
+      "contact": "Contato",
+      "terms": "Termos de uso",
+      "privacy": "Política de privacidade",
+      "sitemap": "Mapa do site",
+      "rights": "© {year} Estante Musical. Todos os direitos reservados.",
+      "madeFor": "Feito para quem serve com música.",
+      "pricing": "Planos",
+      "donate": "Apoie o projeto"
+    },
+    "home": "Início",
+    "lastUpdated": "Última atualização: {date}",
+    "draftNotice": "Rascunho: este texto ainda será revisado juridicamente antes da publicação oficial.",
+    "iosBeta": {
+      "badge": "Beta",
+      "title": "App para iPhone em teste",
+      "text": "O app do Estante Musical para iPhone está em fase de testes pelo TestFlight, da Apple. Peça acesso, use no ensaio e ajude a melhorar o app antes do lançamento.",
+      "step1": "Peça acesso pelo botão (abre o WhatsApp) e informe o e-mail da sua conta Apple.",
+      "step2": "Você recebe o convite do TestFlight nesse e-mail.",
+      "step3": "Instale o TestFlight pela App Store e depois o Estante Musical.",
+      "stepLink1": "Abra o link no iPhone e instale o TestFlight pela App Store.",
+      "stepLink2": "Toque em \"Aceitar\" e depois em \"Instalar\" para baixar o Estante Musical.",
+      "request": "Solicitar acesso ao teste",
+      "join": "Entrar no teste pelo TestFlight",
+      "android": "Android: em breve. Enquanto isso, use o Estante Musical pelo navegador do celular.",
+      "footerTitle": "App para iPhone",
+      "emailSubject": "Quero testar o app do Estante Musical para iPhone",
+      "emailBody": "Olá! Quero participar do teste do app Estante Musical para iPhone.\n\nNome:\nE-mail da conta Apple (Apple ID):\nOrquestra ou igreja:\n",
+      "whatsappMessage": "Olá! Quero participar do teste do app Estante Musical para iPhone (TestFlight).\n\nNome:\nE-mail da conta Apple (Apple ID):\nOrquestra ou igreja:"
+    }
+  },
+  "about": {
+    "title": "Sobre o projeto",
+    "lead": "O Estante Musical nasceu dentro de uma orquestra de igreja, de um problema simples: no ensaio, ninguém achava a partitura certa.",
+    "s1": {
+      "title": "O problema",
+      "text": "As partituras ficam espalhadas em grupos de mensagem, e-mails, pastas do Google Drive e sites de hinários. Cada músico tem uma versão diferente, e encontrar a parte do próprio instrumento no celular, minutos antes do culto, é difícil."
+    },
+    "s2": {
+      "title": "O que o Estante Musical faz",
+      "text": "Reúne o repertório de cada orquestra ou grupo de louvor em um só lugar. Você envia PDFs ou conecta fontes, como sites e pastas públicas do Drive, e o Estante Musical indexa tudo. A busca entende números de hinos, títulos e autores, e mostra primeiro a partitura do seu instrumento."
+    },
+    "s3": {
+      "title": "Para quem é",
+      "text": "Para regentes, músicos e líderes de louvor de igrejas e projetos sociais: orquestras, bandas, grupos de câmara e corais com acompanhamento instrumental."
+    },
+    "s4": {
+      "title": "Como pensamos",
+      "text": "Simplicidade no dia a dia do ensaio, respeito aos direitos de quem escreveu e arranjou cada música e cuidado com os dados de cada pessoa."
+    },
+    "cta": "Começar agora"
+  },
+  "contact": {
+    "title": "Contato",
+    "lead": "Tem uma dúvida, sugestão ou encontrou um problema? Escreva para a gente.",
+    "emailLabel": "E-mail",
+    "topics": "Pode escrever sobre",
+    "topic1": "Dúvidas sobre como usar o app",
+    "topic2": "Sugestões de novos recursos",
+    "topic3": "Problemas técnicos ou erros",
+    "topic4": "Pedidos de remoção de conteúdo ou questões de direitos autorais",
+    "topic5": "Pedidos sobre os seus dados pessoais (LGPD)",
+    "response": "Respondemos em até 5 dias úteis.",
+    "write": "Enviar e-mail"
+  },
+  "pricing": {
+    "title": "Planos",
+    "lead": "Todas as funcionalidades estão em todos os planos. O plano Pro é para orquestras maiores, que precisam de mais membros e espaço.",
+    "perMonth": "/mês por orquestra",
+    "priceSoon": "Sob consulta",
+    "freePrice": "R$ 0",
+    "freeDesc": "Para começar e para grupos pequenos.",
+    "proDesc": "Para orquestras grandes ou com muitos PDFs.",
+    "allFeatures": "Todas as funcionalidades: busca, visualizador, coleções, favoritos, app no celular",
+    "orchestras": "{max, plural, one {# orquestra criada por pessoa} other {# orquestras criadas por pessoa}}",
+    "orchestrasUnlimited": "Cada orquestra Pro não conta no limite de orquestras",
+    "members": "Até {max} membros por orquestra",
+    "membersUnlimited": "Membros ilimitados",
+    "storage": "{size} de PDFs enviados",
+    "storageUnlimited": "Armazenamento de PDFs ilimitado",
+    "links": "Links do Google Drive e de sites ilimitados",
+    "startFree": "Começar grátis",
+    "getPro": "Quero o Pro",
+    "proHow": "Para ativar, abra a orquestra › Configurações › Plano e uso.",
+    "founders": "Orquestras criadas antes dos planos continuam com tudo ilimitado, sem custo.",
+    "donateTitle": "Prefere apenas ajudar?",
+    "donateText": "O Estante Musical é feito por voluntários. Uma doação ajuda a pagar servidor e armazenamento.",
+    "donateCta": "Apoie o projeto"
+  },
+  "donate": {
+    "title": "Apoie o Estante Musical",
+    "lead": "O Estante Musical é gratuito para a maioria das orquestras e grupos de louvor. Sua doação ajuda a manter o servidor, o armazenamento dos PDFs e novas funcionalidades.",
+    "pixTitle": "Doar com Pix",
+    "pixKey": "Chave Pix",
+    "copy": "Copiar chave",
+    "copied": "Copiado!",
+    "linkTitle": "Doar com cartão",
+    "linkText": "Doação única ou mensal, pelo pagamento seguro.",
+    "linkCta": "Doar agora",
+    "soon": "As formas de doação estão sendo preparadas. Enquanto isso, escreva para {email}.",
+    "where": "Para onde vai sua doação",
+    "w1": "Servidor e banco de dados",
+    "w2": "Armazenamento dos PDFs das orquestras",
+    "w3": "Novas funcionalidades e o app no celular",
+    "thanks": "Obrigado por servir com música!"
+  }
+}

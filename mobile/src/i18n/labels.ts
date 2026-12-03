@@ -1,6 +1,6 @@
 // Labels for values stored in English (roles, categories, instruments).
 import type { useTranslate } from "@tolgee/react";
-import ptBR from "../../../i18n/pt-BR.json";
+import { PT_BR as ptBR } from "./messages";
 
 export type TFn = ReturnType<typeof useTranslate>["t"];
 

@@ -6,6 +6,7 @@ import { useTranslate } from "@tolgee/react";
 import { useMe } from "@/lib/queries";
 import LanguageSwitcher from "./LanguageSwitcher";
 import BrandMark from "@/components/BrandMark";
+import HeartIcon from "@/components/site/HeartIcon";
 
 export default function Header() {
   const { data: me } = useMe();
@@ -18,7 +19,7 @@ export default function Header() {
         </Link>
         <div className="flex items-center gap-3 text-sm">
           {PRICING_ENABLED && <Link href="/pricing" className="text-slate-600 hover:text-slate-900">{t("landing.nav.pricing")}</Link>}
-          <Link href="/donate" className="hidden rounded-full border border-rose-200 px-3 py-1 text-rose-700 hover:bg-rose-50 sm:inline">♥ {t("common.supportProject")}</Link>
+          <Link href="/donate" className="hidden items-center gap-1.5 rounded-full border border-rose-200 px-3 py-1 text-rose-700 hover:bg-rose-50 sm:inline-flex"><HeartIcon className="h-3.5 w-3.5 text-rose-500" />{t("common.supportProject")}</Link>
           <LanguageSwitcher />
           {me && (
             <>

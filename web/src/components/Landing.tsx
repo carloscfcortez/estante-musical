@@ -1,14 +1,13 @@
 "use client";
 import Link from "next/link";
-import { PRICING_ENABLED } from "@/lib/features";
 import { useTranslate } from "@tolgee/react";
-import LanguageSwitcher from "./LanguageSwitcher";
 import SiteFooter from "./site/SiteFooter";
+import SiteHeader from "./site/SiteHeader";
+import HeroCarousel, { type HeroSlide } from "./site/HeroCarousel";
 import { IosBetaSection } from "./site/IosBeta";
-import BrandMark from "@/components/BrandMark";
 
 // Landing pública do Estante Musical (mostrada em "/" para quem não está logado).
-// Os botões "Entrar" levam para /login.
+// "Entrar" leva para /login; os botões de começar levam para /signup.
 
 const features = [
   { icon: "📚", id: "repertoire" },
@@ -16,20 +15,10 @@ const features = [
   { icon: "🔄", id: "sources" },
   { icon: "👥", id: "orchestra" },
   { icon: "📖", id: "viewer" },
-  { icon: "🔐", id: "google" },
+  { icon: "🔐", id: "access" },
 ] as const;
 const steps = ["s1", "s2", "s3"] as const;
 const faq = ["1", "2", "3", "4"] as const;
-
-function Logo({ className = "" }: { className?: string }) {
-  const { t } = useTranslate();
-  return (
-    <span className={`flex items-center gap-2 font-semibold tracking-tight ${className}`}>
-      <BrandMark size={32} />
-      {t("common.appName")}
-    </span>
-  );
-}
 
 function AppPreview() {
   const { t } = useTranslate();
@@ -70,45 +59,98 @@ function AppPreview() {
   );
 }
 
-export default function Landing() {
+function ScorePreview() {
   const { t } = useTranslate();
   return (
+    <div className="relative mx-auto w-full max-w-md" aria-hidden>
+      <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-amber-100 via-rose-50 to-indigo-100 blur-2xl" />
+      <div className="card overflow-hidden shadow-xl">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3 text-xs">
+          <span className="font-medium text-slate-700">{t("landing.preview.row1")}</span>
+          <span className="rounded-full bg-indigo-600 px-2 py-0.5 font-medium text-white">{t("landing.preview.violin2")}</span>
+        </div>
+        <div className="space-y-5 bg-[#fffdf7] px-6 py-6">
+          {[0, 1, 2, 3].map((line) => (
+            <div key={line} className="relative h-10">
+              {[0, 1, 2, 3, 4].map((l) => <div key={l} className="absolute inset-x-0 h-px bg-slate-300" style={{ top: `${l * 25}%` }} />)}
+              {[12, 26, 38, 52, 64, 78, 90].map((x, n) => (
+                <span key={x} className="absolute h-2.5 w-3 -rotate-12 rounded-full bg-slate-800" style={{ left: `${x}%`, top: `${((n * 3 + line * 2) % 7) * 12}%` }} />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OrchestraPreview() {
+  const { t } = useTranslate();
+  const members = [
+    { icon: "🎼", label: t("landing.carousel.members.m1") },
+    { icon: "🎻", label: t("landing.carousel.members.m2") },
+    { icon: "🎺", label: t("landing.carousel.members.m3") },
+    { icon: "🎷", label: t("landing.carousel.members.m4") },
+  ];
+  return (
+    <div className="relative mx-auto w-full max-w-md" aria-hidden>
+      <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-emerald-100 via-sky-100 to-indigo-200 blur-2xl" />
+      <div className="card space-y-4 p-5 shadow-xl">
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-semibold text-slate-800">{t("landing.carousel.members.title")}</span>
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">{t("landing.carousel.members.code")}</span>
+        </div>
+        <ul className="grid grid-cols-2 gap-2">
+          {members.map((m) => (
+            <li key={m.label} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">
+              <span className="text-lg">{m.icon}</span>{m.label}
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-emerald-700">{t("landing.carousel.members.joined")}</p>
+      </div>
+    </div>
+  );
+}
+
+export default function Landing() {
+  const { t } = useTranslate();
+  const slides: HeroSlide[] = [
+    {
+      id: "store",
+      badge: t("landing.hero.badge"),
+      title: t("landing.hero.title"),
+      text: t("landing.hero.text"),
+      primary: { href: "/signup", label: t("landing.hero.start") },
+      secondary: { href: "#como-funciona", label: t("landing.hero.seeHow") },
+      note: t("landing.hero.note"),
+      visual: <AppPreview />,
+    },
+    {
+      id: "instrument",
+      badge: t("landing.carousel.s2.badge"),
+      title: t("landing.carousel.s2.title"),
+      text: t("landing.carousel.s2.text"),
+      primary: { href: "/signup", label: t("landing.hero.start") },
+      secondary: { href: "#recursos", label: t("landing.carousel.s2.cta") },
+      visual: <ScorePreview />,
+    },
+    {
+      id: "orchestra",
+      badge: t("landing.carousel.s3.badge"),
+      title: t("landing.carousel.s3.title"),
+      text: t("landing.carousel.s3.text"),
+      primary: { href: "/signup", label: t("landing.carousel.s3.cta") },
+      secondary: { href: "#como-funciona", label: t("landing.hero.seeHow") },
+      visual: <OrchestraPreview />,
+    },
+  ];
+  return (
     <div className="bg-white">
-      <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/85 backdrop-blur">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Logo className="text-slate-900" />
-          <div className="flex items-center gap-1 text-sm sm:gap-4">
-            <a href="#recursos" className="hidden px-2 text-slate-600 hover:text-slate-900 sm:inline">{t("landing.nav.features")}</a>
-            <a href="#como-funciona" className="hidden px-2 text-slate-600 hover:text-slate-900 sm:inline">{t("landing.nav.howItWorks")}</a>
-            <a href="#perguntas" className="hidden px-2 text-slate-600 hover:text-slate-900 sm:inline">{t("landing.nav.faq")}</a>
-            {PRICING_ENABLED && <Link href="/pricing" className="px-2 text-slate-600 hover:text-slate-900">{t("landing.nav.pricing")}</Link>}
-            <LanguageSwitcher />
-            <Link href="/login" className="btn-primary">{t("landing.nav.login")}</Link>
-          </div>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main>
-        {/* Hero */}
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 md:grid-cols-2 md:py-24">
-          <div>
-            <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
-              {t("landing.hero.badge")}
-            </span>
-            <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
-              {t("landing.hero.title")}
-            </h1>
-            <p className="mt-5 text-lg text-slate-600">
-              {t("landing.hero.text")}
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/login" className="btn-primary px-6 py-3 text-base">{t("landing.hero.start")}</Link>
-              <a href="#como-funciona" className="btn-ghost px-6 py-3 text-base">{t("landing.hero.seeHow")}</a>
-            </div>
-            <p className="mt-4 text-sm text-slate-500">{t("landing.hero.note")}</p>
-          </div>
-          <AppPreview />
-        </section>
+        <HeroCarousel slides={slides} />
 
         {/* Problema */}
         <section className="border-y border-slate-100 bg-slate-50">
@@ -209,7 +251,7 @@ export default function Landing() {
             <p className="mt-4 text-slate-600">
               {t("landing.cta.text")}
             </p>
-            <Link href="/login" className="btn-primary mt-8 px-8 py-3 text-base">{t("landing.cta.button")}</Link>
+            <Link href="/signup" className="btn-primary mt-8 px-8 py-3 text-base">{t("landing.cta.button")}</Link>
           </div>
         </section>
       </main>

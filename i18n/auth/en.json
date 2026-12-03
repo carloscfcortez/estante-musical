@@ -1,0 +1,54 @@
+{
+  "auth": {
+    "subtitle": "Estante Musical · orchestra and worship",
+    "tagline": "Orchestra and worship music, all in one place.",
+    "passwordMismatch": "Passwords do not match.",
+    "wrongCredentials": "Wrong email or password.",
+    "login": {
+      "title": "Sign in",
+      "withGoogle": "Sign in with Google",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgotPassword": "Forgot my password",
+      "noAccount": "Don’t have an account?",
+      "createAccount": "Create account",
+      "googleNeedsDevBuild": "Google sign-in doesn't work in Expo Go. Use email and password here, or run the app with npx expo run:ios / run:android.",
+      "withApple": "Sign in with Apple"
+    },
+    "signup": {
+      "title": "Create account",
+      "subtitle": "Sign up with email and password",
+      "passwordHint": "Password (at least 8 characters)",
+      "confirmPassword": "Confirm password",
+      "submit": "Create account",
+      "submitting": "Creating…",
+      "hasAccount": "Already have an account?",
+      "login": "Sign in",
+      "withGoogle": "Sign up with Google",
+      "withApple": "Sign up with Apple"
+    },
+    "forgot": {
+      "title": "Forgot my password",
+      "subtitle": "We’ll send you a link to create a new password",
+      "emailLabel": "Your account email",
+      "intro": "Enter your account email. We’ll send you a link to create a new password.",
+      "submit": "Send link",
+      "sent": "If this email is registered, we sent a link to create a new password.",
+      "checkSpam": "Also check your spam folder. The link is valid for 1 hour.",
+      "checkSpamApp": "Open the link in the email, create your new password and come back to sign in. Also check your spam folder. The link is valid for 1 hour.",
+      "backToLogin": "Back to sign in"
+    }
+  },
+  "join": {
+    "title": "Invitation to {name}",
+    "subtitle": "Log in or create your account to join this orchestra. You will join as a Musician.",
+    "login": "I have an account",
+    "signup": "Create account",
+    "openApp": "Open in the app",
+    "invalidTitle": "Invalid invitation",
+    "invalid": "This invite link is no longer valid. Ask the orchestra's administrator for a new link.",
+    "goHome": "Go to home",
+    "joining": "Joining the orchestra…",
+    "pendingNotice": "After you log in, you will be added to {name}."
+  }
+}

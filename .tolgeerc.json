@@ -3,12 +3,78 @@
   "format": "JSON_ICU",
   "push": {
     "files": [
-      { "path": "i18n/pt-BR.json", "language": "pt-BR" },
-      { "path": "i18n/en.json", "language": "en" }
+      {
+        "path": "i18n/common/pt-BR.json",
+        "language": "pt-BR",
+        "namespace": "common"
+      },
+      {
+        "path": "i18n/common/en.json",
+        "language": "en",
+        "namespace": "common"
+      },
+      {
+        "path": "i18n/auth/pt-BR.json",
+        "language": "pt-BR",
+        "namespace": "auth"
+      },
+      {
+        "path": "i18n/auth/en.json",
+        "language": "en",
+        "namespace": "auth"
+      },
+      {
+        "path": "i18n/app/pt-BR.json",
+        "language": "pt-BR",
+        "namespace": "app"
+      },
+      {
+        "path": "i18n/app/en.json",
+        "language": "en",
+        "namespace": "app"
+      },
+      {
+        "path": "i18n/errors/pt-BR.json",
+        "language": "pt-BR",
+        "namespace": "errors"
+      },
+      {
+        "path": "i18n/errors/en.json",
+        "language": "en",
+        "namespace": "errors"
+      },
+      {
+        "path": "i18n/site/pt-BR.json",
+        "language": "pt-BR",
+        "namespace": "site"
+      },
+      {
+        "path": "i18n/site/en.json",
+        "language": "en",
+        "namespace": "site"
+      },
+      {
+        "path": "i18n/legal/pt-BR.json",
+        "language": "pt-BR",
+        "namespace": "legal"
+      },
+      {
+        "path": "i18n/legal/en.json",
+        "language": "en",
+        "namespace": "legal"
+      }
     ]
   },
   "pull": {
     "path": "./i18n",
-    "fileStructureTemplate": "{languageTag}.{extension}"
+    "fileStructureTemplate": "{namespace}/{languageTag}.{extension}",
+    "namespaces": [
+      "common",
+      "auth",
+      "app",
+      "errors",
+      "site",
+      "legal"
+    ]
   }
 }

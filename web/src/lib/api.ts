@@ -5,7 +5,7 @@ import { can, type Permission } from "./roles";
 import { DEFAULT_LOCALE, MESSAGES, requestLocale, type Locale } from "@/i18n/config";
 import { translate, type Params } from "@/i18n/messages";
 
-/** Error codes = keys under "errors" in i18n/*.json. Clients translate `code`; `error` is a readable fallback. */
+/** Error codes = keys under "errors" in i18n/errors/*.json. Clients translate `code`; `error` is a readable fallback. */
 export type ErrorCode = keyof (typeof MESSAGES)["pt-BR"]["errors"];
 
 export class HttpError extends Error {

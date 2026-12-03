@@ -1,0 +1,94 @@
+{
+  "terms": {
+    "title": "Terms of use",
+    "intro": "These terms govern the use of Estante Musical (estantemusical.com and the mobile app). By creating an account or using the service, you agree to them.",
+    "s1": {
+      "title": "1. The service",
+      "text": "Estante Musical lets orchestras and worship teams store, organize, search and view sheet music. The service may change, gain or lose features over time."
+    },
+    "s2": {
+      "title": "2. Account",
+      "text": "You sign in with one of the options offered on the sign-in screen. You are responsible for activity on your account and for keeping your access secure. Let us know if you suspect misuse."
+    },
+    "s3": {
+      "title": "3. Orchestras and roles",
+      "text": "Whoever creates an orchestra is its administrator and can invite members with a code, set roles and remove people or content. Members see the repertoire of the orchestras they belong to."
+    },
+    "s4": {
+      "title": "4. Content and copyright",
+      "text": "Only upload or connect sheet music you have the right to use and share with your group, such as public domain works, your own arrangements or material shared with the authors' permission. Content remains the property of its creators. Estante Musical claims no ownership of it and removes material when it receives a substantiated request from the rights holder."
+    },
+    "s5": {
+      "title": "5. External sources",
+      "text": "When you add a website or a public Drive folder as a source, you confirm your group is allowed to use that material. Estante Musical only indexes and organizes the files for your group and is not responsible for the content of third-party websites."
+    },
+    "s6": {
+      "title": "6. Acceptable use",
+      "text": "You may not use the service to distribute unauthorized material, upload malicious files, try to access other orchestras' data or overload the system."
+    },
+    "s7": {
+      "title": "7. Availability",
+      "text": "The service is provided as is. We work to keep it online and secure, but we do not guarantee it will be error-free or always available. Keep copies of your important sheet music."
+    },
+    "s8": {
+      "title": "8. Termination",
+      "text": "You can stop using the service and delete your account at any time, in the app or on the site (My profile → Delete account). We may suspend accounts that break these terms."
+    },
+    "s9": {
+      "title": "9. Liability",
+      "text": "To the extent permitted by law, Estante Musical is not liable for indirect damages arising from the use of, or inability to use, the service."
+    },
+    "s10": {
+      "title": "10. Changes and governing law",
+      "text": "We may update these terms and will let you know about important changes. These terms are governed by the laws of Brazil."
+    },
+    "s11": {
+      "title": "11. Contact",
+      "text": "Questions about these terms can be sent to the e-mail on the contact page."
+    }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "This policy explains what personal data Estante Musical collects, why, and what your rights are, under Brazil's General Data Protection Law (LGPD, Law 13,709/2018).",
+    "s1": {
+      "title": "1. Data we collect",
+      "text": "Account data: name, e-mail and photo, received from the provider you use to sign in or entered when you sign up (passwords are stored encrypted by Firebase Authentication). App data: the instrument chosen in your profile, the orchestras you belong to and your role in them, sheet music you upload and sources you add. Technical data: basic access and error logs, used for security and to fix problems. Browsing data, only if you accept analytics cookies: pages visited, time spent, device and browser type, and approximate region, collected by Google Analytics."
+    },
+    "s2": {
+      "title": "2. How we use it",
+      "text": "To create and keep your account, show your orchestras' repertoire, rank search results by your instrument, send service e-mails (such as password reset) and keep the system secure. With your consent, we use aggregated usage statistics (Google Analytics) to learn which features are used and improve the site. We do not use your data for advertising and we do not sell it."
+    },
+    "s3": {
+      "title": "3. Legal basis",
+      "text": "We process data to provide the service you asked for when creating your account and, for technical logs, under our legitimate interest in keeping the service secure. Analytics cookies (Google Analytics) depend on your consent, which you can give or withdraw at any time."
+    },
+    "s4": {
+      "title": "4. Who we share it with",
+      "text": "Your name, photo and instrument are visible to members of the orchestras you belong to. We use providers to run the service, such as Google (sign-in and file storage on Firebase and, if you accept, usage statistics through Google Analytics and Google Tag Manager), Apple (if you sign in with it), Neon (database) and our e-mail delivery service. These providers may store data outside Brazil, with the safeguards required by the LGPD."
+    },
+    "s5": {
+      "title": "5. Cookies",
+      "text": "Necessary cookies (always on): the session cookie, which keeps you signed in, and the language cookie, which remembers your language. We also store your cookie choice in your browser. Analytics cookies (optional): if you click \"Accept\" on the cookie notice, Google Analytics sets the _ga and _ga_<ID> cookies, which last up to 2 years, to count visits and understand how the site is used. Until you accept, and if you reject, these cookies are not set; Google may only receive cookieless signals with no identifier (Google Consent Mode). We do not use advertising cookies. You can change your choice at any time under \"Cookie preferences\", in the site footer or right below. Learn how Google uses data at policies.google.com/technologies/partner-sites."
+    },
+    "s6": {
+      "title": "6. How long we keep it",
+      "text": "For as long as your account is active. You can delete your account at any time under My profile → Delete account, in the app or on the site; your account and personal data are deleted right away, and any remaining copies (such as backups) within 30 days, except what the law requires us to keep. Sheet music uploaded to an orchestra may remain available to the group, without a link to you."
+    },
+    "s7": {
+      "title": "7. Your rights",
+      "text": "You can ask for access, correction, portability or deletion of your data, learn who it is shared with and withdraw consent. You can delete your account yourself under My profile → Delete account; for the other requests, write to the e-mail on the contact page."
+    },
+    "s8": {
+      "title": "8. Security",
+      "text": "We use encrypted connections (HTTPS), hashed passwords and restricted access to data. No system is completely immune to failures, but we will notify you and the competent authority of any relevant incident."
+    },
+    "s9": {
+      "title": "9. Children and teenagers",
+      "text": "People under 18 should use the service with the permission and supervision of their parents or guardians, as they would in the church orchestra."
+    },
+    "s10": {
+      "title": "10. Changes",
+      "text": "We may update this policy. The date of the last update is shown at the top of the page, and we will let you know about important changes."
+    }
+  }
+}

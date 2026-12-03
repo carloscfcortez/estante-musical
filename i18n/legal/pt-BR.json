@@ -1,0 +1,94 @@
+{
+  "terms": {
+    "title": "Termos de uso",
+    "intro": "Estes termos regem o uso do Estante Musical (estantemusical.com e o app para celular). Ao criar uma conta ou usar o serviço, você concorda com eles.",
+    "s1": {
+      "title": "1. O serviço",
+      "text": "O Estante Musical permite que orquestras e grupos de louvor guardem, organizem, busquem e visualizem partituras. O serviço pode mudar, ganhar ou perder recursos ao longo do tempo."
+    },
+    "s2": {
+      "title": "2. Conta",
+      "text": "Você entra com uma das formas de acesso oferecidas na tela de entrada. Você é responsável pelas atividades feitas na sua conta e por manter seu acesso seguro. Informe a gente se suspeitar de uso indevido."
+    },
+    "s3": {
+      "title": "3. Orquestras e papéis",
+      "text": "Quem cria uma orquestra é o seu administrador e pode convidar membros por código, definir papéis e remover pessoas ou conteúdos. Os membros veem o repertório da orquestra da qual participam."
+    },
+    "s4": {
+      "title": "4. Conteúdo e direitos autorais",
+      "text": "Você só deve enviar ou conectar partituras que tenha direito de usar e compartilhar com o seu grupo, como obras em domínio público, arranjos próprios ou materiais com permissão dos autores. O conteúdo continua sendo de quem o criou. O Estante Musical não reivindica propriedade sobre ele e remove materiais quando recebe um pedido fundamentado do titular dos direitos."
+    },
+    "s5": {
+      "title": "5. Fontes externas",
+      "text": "Ao adicionar um site ou uma pasta pública do Drive como fonte, você confirma que o uso daquele material pelo seu grupo é permitido. O Estante Musical apenas indexa e organiza os arquivos para o seu grupo e não é responsável pelo conteúdo de sites de terceiros."
+    },
+    "s6": {
+      "title": "6. Uso aceitável",
+      "text": "Não é permitido usar o serviço para distribuir material sem autorização, enviar arquivos maliciosos, tentar acessar dados de outras orquestras ou sobrecarregar o sistema."
+    },
+    "s7": {
+      "title": "7. Disponibilidade",
+      "text": "O serviço é oferecido como está. Trabalhamos para mantê-lo no ar e seguro, mas não garantimos que estará livre de falhas ou disponível o tempo todo. Mantenha cópias das suas partituras importantes."
+    },
+    "s8": {
+      "title": "8. Encerramento",
+      "text": "Você pode deixar de usar o serviço e excluir sua conta a qualquer momento, no app ou no site (Meu perfil → Excluir conta). Podemos suspender contas que violem estes termos."
+    },
+    "s9": {
+      "title": "9. Responsabilidade",
+      "text": "Na medida permitida pela lei, o Estante Musical não responde por danos indiretos decorrentes do uso ou da impossibilidade de uso do serviço."
+    },
+    "s10": {
+      "title": "10. Alterações e lei aplicável",
+      "text": "Podemos atualizar estes termos e avisaremos sobre mudanças importantes. Estes termos seguem as leis do Brasil."
+    },
+    "s11": {
+      "title": "11. Contato",
+      "text": "Dúvidas sobre estes termos podem ser enviadas para o e-mail da página de contato."
+    }
+  },
+  "privacy": {
+    "title": "Política de privacidade",
+    "intro": "Esta política explica quais dados pessoais o Estante Musical coleta, por que, e quais são os seus direitos, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).",
+    "s1": {
+      "title": "1. Dados que coletamos",
+      "text": "Dados da conta: nome, e-mail e foto, recebidos do provedor que você usar para entrar ou informados no cadastro (senhas são guardadas de forma criptografada pelo Firebase Authentication). Dados de uso do app: instrumento escolhido no perfil, orquestras das quais participa e seu papel nelas, partituras enviadas e fontes adicionadas. Dados técnicos: registros básicos de acesso e erros, usados para segurança e para corrigir problemas. Dados de navegação, só se você aceitar os cookies de análise: páginas visitadas, tempo de uso, tipo de dispositivo e navegador, e região aproximada, coletados pelo Google Analytics."
+    },
+    "s2": {
+      "title": "2. Para que usamos",
+      "text": "Para criar e manter sua conta, mostrar o repertório das suas orquestras, ordenar a busca pelo seu instrumento, enviar e-mails do serviço (como redefinição de senha) e manter o sistema seguro. Com o seu consentimento, usamos estatísticas de uso agregadas (Google Analytics) para entender quais recursos são usados e melhorar o site. Não usamos seus dados para publicidade e não os vendemos."
+    },
+    "s3": {
+      "title": "3. Base legal",
+      "text": "Tratamos os dados para executar o serviço que você pediu ao criar a conta e, no caso de registros técnicos, pelo legítimo interesse de manter o serviço seguro. Os cookies de análise (Google Analytics) dependem do seu consentimento, que você pode dar ou retirar a qualquer momento."
+    },
+    "s4": {
+      "title": "4. Com quem compartilhamos",
+      "text": "Seu nome, foto e instrumento ficam visíveis para os membros das orquestras em que você está. Usamos fornecedores para operar o serviço, como Google (login e armazenamento de arquivos no Firebase e, se você aceitar, estatísticas de uso pelo Google Analytics e Google Tag Manager), Apple (se você entrar com ela), Neon (banco de dados) e o serviço de envio de e-mails. Esses fornecedores podem armazenar dados fora do Brasil, com as garantias previstas na LGPD."
+    },
+    "s5": {
+      "title": "5. Cookies",
+      "text": "Cookies necessários (sempre ativos): o de sessão, que mantém você logado, e o de idioma, que lembra a língua escolhida. Também guardamos no seu navegador a sua escolha sobre cookies. Cookies de análise (opcionais): se você clicar em \"Aceitar\" no aviso de cookies, o Google Analytics grava os cookies _ga e _ga_<ID>, que duram até 2 anos, para contar visitas e entender o uso do site. Até você aceitar, e se recusar, esses cookies não são gravados; o Google pode receber apenas sinais sem cookies e sem identificador (Modo de Consentimento do Google). Não usamos cookies de publicidade. Você pode mudar sua escolha a qualquer momento em \"Preferências de cookies\", no rodapé do site ou logo abaixo. Saiba mais sobre como o Google usa os dados em policies.google.com/technologies/partner-sites."
+    },
+    "s6": {
+      "title": "6. Por quanto tempo guardamos",
+      "text": "Enquanto sua conta estiver ativa. Você pode excluir sua conta a qualquer momento em Meu perfil → Excluir conta, no app ou no site; a conta e os dados pessoais são apagados na hora, e cópias restantes (como backups) em até 30 dias, exceto o que a lei exigir que seja mantido. Partituras enviadas a uma orquestra podem continuar disponíveis para o grupo, sem vínculo com você."
+    },
+    "s7": {
+      "title": "7. Seus direitos",
+      "text": "Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados, saber com quem eles são compartilhados e revogar consentimentos. A exclusão da conta você mesmo faz em Meu perfil → Excluir conta; para os outros pedidos, escreva para o e-mail da página de contato."
+    },
+    "s8": {
+      "title": "8. Segurança",
+      "text": "Usamos conexões criptografadas (HTTPS), senhas protegidas por hash e acesso restrito aos dados. Nenhum sistema é totalmente imune a falhas, mas avisaremos você e a autoridade competente em caso de incidente relevante."
+    },
+    "s9": {
+      "title": "9. Crianças e adolescentes",
+      "text": "Menores de 18 anos devem usar o serviço com autorização e acompanhamento dos pais ou responsáveis, como acontece na orquestra da igreja."
+    },
+    "s10": {
+      "title": "10. Alterações",
+      "text": "Podemos atualizar esta política. A data da última atualização fica no topo da página, e avisaremos sobre mudanças importantes."
+    }
+  }
+}
